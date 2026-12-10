@@ -43,15 +43,16 @@ Sellers think in shelves and price tickets, so the product looks like a shop she
 
 **Landing `/`**
 ```
-[MarketMind]                          Pricing  Sign in
-#### yellow #########################################
+( [MarketMind]        How it works  Pricing  Sign in )   floats
+#### yellow, fading to white #########################
 Should you sell it?
-Four AI agents check the competition...
-[ Product name or link               ][Research it]
-Try: posture corrector / ice roller / dog car seat
------ sample report (labelled "Sample") -------------
-GO 74   "reason"            price shelf ||  | |    |
-What each agent does (sequence)      Free / Pro / Max
+Type a product...       [ Product name or link ][Research it]
+----- real sample report in a frame, tilts in --------
+9 marketplaces    ~60s per report    GO RISKY NO-GO
+#### navy: four agents + animated scan demo ##########
+Trending checks: 3 real reports, 3 products to try
+<-- data points, two rows, opposite directions -->
+Free / Pro (glow) / Max, comparison table, FAQ
 ```
 
 **Login `/login`:** one column. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".

@@ -2,26 +2,26 @@ import type { Verdict } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 import { GO_SCORE, RISKY_SCORE } from "@/lib/verdict";
 import { ScoreRing } from "./score-ring";
+import { VERDICT_FILL } from "./verdict-badge";
 
-const VERDICTS: Record<Verdict, { fill: string; meaning: string }> = {
-  GO: { fill: "bg-go text-paper", meaning: "Worth selling" },
-  RISKY: { fill: "bg-amber text-ink", meaning: "Could work, with care" },
-  "NO-GO": { fill: "bg-nogo text-paper", meaning: "Skip this one" },
+const MEANINGS: Record<Verdict, string> = {
+  GO: "Worth selling",
+  RISKY: "Could work, with care",
+  "NO-GO": "Skip this one",
 };
 
 type VerdictTicketProps = { verdict: Verdict; score: number; reason: string };
 
 export function VerdictTicket({ verdict, score, reason }: VerdictTicketProps) {
-  const { fill, meaning } = VERDICTS[verdict];
   return (
     <section
       id="verdict"
       aria-label="Verdict"
-      className={cn("ticket-shape animate-rise scroll-mt-20 p-5 sm:p-8", fill)}
+      className={cn("ticket-shape animate-rise scroll-mt-20 p-5 sm:p-8", VERDICT_FILL[verdict])}
     >
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-lg font-bold">{meaning}</p>
+          <p className="text-lg font-bold">{MEANINGS[verdict]}</p>
           <p className="label-type mt-1 text-6xl whitespace-nowrap sm:text-9xl">{verdict}</p>
         </div>
         <figure className="text-center text-sm sm:pr-6">

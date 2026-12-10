@@ -27,7 +27,7 @@ Archivo variable, one family. Headings and numerals use `label-type`: 75% width,
 
 ## Shape and space
 
-Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and inputs use 8px. Content is 1080px wide at most, left-aligned. Space and headings divide a page. Cards are only for things you can open.
+Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and inputs use 8px. The floating bar, sample frame and demo panel use 16px. Content is 1080px wide at most, left-aligned. Space and headings divide a page. Cards are only for things you can open.
 
 ## Signature
 
@@ -43,7 +43,12 @@ Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and
 | `animate-scan` | The scanner beam, only while something is really being scanned | 1.6s loop |
 | transitions | Hover, focus, press | 150 to 200ms |
 
-Motion means something happened. Animate only transform and opacity (and the score ring's stroke). Reduced motion shows the end state at once.
+| `Reveal` | Landing sections fading and sliding up once, 80ms apart | 600ms |
+| `TiltIn` | The sample report rising into place, tied to scroll | scroll |
+| `ScanDemo` | The landing demo: marketplaces light up, tags drop, ring fills, verdict pops | 5.5s, once |
+| `animate-marquee` | The landing strip. Pauses on hover | 60s loop |
+
+Motion means something happened. The landing page may also move to show how the product works. Landing animation uses framer-motion, loaded after first paint. Animate only transform and opacity (and the score ring's stroke, and the FAQ's row height). Reduced motion shows the end state at once.
 
 ## Rules
 
