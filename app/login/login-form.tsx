@@ -3,8 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GOOGLE_CLIENT_ID } from "@/lib/public-env";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
+import { GoogleButton } from "./google-button";
 
 type FormState = { step: "idle" | "sending" | "sent"; error: string | null };
 
@@ -18,7 +20,8 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
   const [email, setEmail] = useState("");
   const [state, setState] = useState<FormState>({ step: "idle", error: null });
 
-  async function signInWithGoogle() {
+  /** Only used until the Google client ID is set. Google names Supabase on this route. */
+  async function signInThroughSupabase() {
     const { error } = await createBrowserSupabase().auth.signInWithOAuth({
       provider: "google",
       // Without the prompt, Google silently reuses the last account.
@@ -58,8 +61,9 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
 
   return (
     <div className="mt-8 space-y-6">
-      {withGoogle && (
-        <Button className="w-full" onClick={signInWithGoogle}>
+      {withGoogle && GOOGLE_CLIENT_ID && <GoogleButton clientId={GOOGLE_CLIENT_ID} nextPath={nextPath} />}
+      {withGoogle && !GOOGLE_CLIENT_ID && (
+        <Button className="w-full" onClick={signInThroughSupabase}>
           Continue with Google
         </Button>
       )}

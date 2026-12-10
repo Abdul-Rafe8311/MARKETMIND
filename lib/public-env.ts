@@ -7,6 +7,9 @@ const values = {
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 };
 
+/** Empty until it's set, so sign-in can fall back to Supabase's Google page. */
+export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
+
 export function publicEnv(key: keyof typeof values): string {
   const value = values[key];
   if (!value) throw new Error(`Missing ${key}. Add it to .env (see .env.example).`);
