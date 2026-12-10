@@ -44,18 +44,27 @@ flowchart LR
 
 **AD-11: Mock mode.** With `MOCK_MODE=true`, every outside call answers from `/fixtures`, recorded from one real "posture corrector" report (`RECORD_FIXTURES=true` re-records). It is one switch, in `lib/fixtures.ts`, used by `cachedList` and `ask`. It is ignored on the live site, where made-up results would look real. Whatever you type, mock mode researches a posture corrector.
 
+**AD-12: Price watch is one daily job.** Vercel Cron calls `/api/cron/price-watch`, which checks up to 40 products, longest unchecked first, one at a time to stay under Groq's limit. It skips the 7-day cache and costs one Google Shopping search per product. Limits: changes show in the app only (no email), and the AI's filtering of look-alikes can shift the median slightly from day to day.
+
+**AD-13: Samples are files.** The three public reports at `/sample/*` are real reports saved in `samples/`, checked against the same schema as live ones. Viewing them costs nothing.
+
 ## Folders
 
 ```
 app/                    pages and route handlers
   api/research          start a report
   api/stripe/{checkout,portal,webhook}
+  api/reports/[id]/{pdf,watch}
+  api/cron/price-watch  daily price check
+  sample/[slug]         public sample reports
   auth/callback         exchange sign-in code
-agents/                 search, sources, competitors, reviews, strategist, pipeline
+agents/                 search, sources, competitors, reviews, strategist, pipeline, price-watch
 lib/supabase/           browser, server, admin clients and row types
 lib/schemas/            Zod: agents.ts, report.ts
 lib/{serper,apify,amazon,aliexpress,tiktok,tavily,shopify,ai,cache,stripe,env}.ts
 components/             ui/ (shadcn), report/, and shared pieces
+fixtures/               saved answers for mock mode
+samples/                public sample reports
 supabase/migrations/    schema and RLS
 ```
 
@@ -124,7 +133,7 @@ Limits per report: 8 Amazon products and 20 reviews. `npm test` spends nothing; 
 
 ## Stripe
 
-1. `POST /api/stripe/checkout`: signed-in user, subscription mode, `client_reference_id` = user id, takes `plan: pro | max`, returns to the report they came from. Pro to Max opens a Stripe page that changes the existing subscription; a second checkout would charge for both.
+1. `POST /api/stripe/checkout`: signed-in user, subscription mode, `client_reference_id` = user id, takes `plan: pro | max`, returns to the report they came from. Pro to Max opens a Stripe page that changes the existing subscription; a second checkout would charge for both. The app creates its own billing portal settings the first time, so nothing needs setting up in Stripe's dashboard.
 2. `POST /api/stripe/webhook`: verify the signature on the **raw** body, skip ids already in `stripe_events`, then:
 
 | Event | Effect |

@@ -10,6 +10,8 @@ import { LockedInsights } from "@/components/report/locked-insights";
 import { MarketplaceChecklist } from "@/components/report/marketplace-checklist";
 import { MarketSection } from "@/components/report/market-section";
 import { MaxOffer } from "@/components/report/max-offer";
+import { Notes } from "@/components/report/notes";
+import { PriceWatch } from "@/components/report/price-watch";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { Button } from "@/components/ui/button";
@@ -55,6 +57,11 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
   return (
     <>
       <VerdictTicket verdict={report.verdict} score={report.score} reason={reason} />
+      {includesPlan(plan, "max") && (
+        <Button asChild variant="outline" className="mt-5">
+          <a href={`/api/reports/${report.id}/pdf`}>Download PDF</a>
+        </Button>
+      )}
       <MarketSection market={market} competitors={competitors} trend={trend} />
       <MarketplaceChecklist scans={scans} />
       <CompetitorTable competitors={competitors} />
@@ -81,19 +88,8 @@ async function UnlockedInsights({ reportId, plan }: { reportId: string; plan: Pl
   return (
     <>
       <InsightsSections insights={insights.data} margin={margin.data ?? null} />
-      {!includesPlan(plan, "max") && <MaxOffer reportId={reportId} />}
+      {includesPlan(plan, "max") ? <PriceWatch reportId={reportId} /> : <MaxOffer reportId={reportId} />}
     </>
-  );
-}
-
-function Notes({ notes }: { notes: string[] }) {
-  if (notes.length === 0) return null;
-  return (
-    <div className="mt-14 border-t border-line pt-4 text-sm text-muted">
-      {notes.map((note) => (
-        <p key={note}>{note}</p>
-      ))}
-    </div>
   );
 }
 

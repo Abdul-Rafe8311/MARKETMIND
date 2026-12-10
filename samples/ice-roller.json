@@ -1,0 +1,265 @@
+{
+  "verdict": "GO",
+  "score": 75,
+  "result": {
+    "product": "ice roller",
+    "market": {
+      "competitorCount": 47,
+      "minPrice": 5,
+      "medianPrice": 14.99,
+      "maxPrice": 99,
+      "reviewVolume": 67139
+    },
+    "competitors": [
+      {
+        "name": "ESARORA Ice Roller for Face & Eye, Puffiness, Migraine, Pain Relief and Minor Injury, Skin Care Products",
+        "store": "Amazon",
+        "price": 18.99,
+        "rating": 4.6,
+        "reviewCount": 22824,
+        "link": "https://www.amazon.com/dp/B01E8IZ4ZA",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 10,
+          "category": "Facial Rollers"
+        }
+      },
+      {
+        "name": "LATME Ice Roller for Face Eyes,Womens Gifts,Facial Massager Beauty Skin Care Tool,Soothes Puffiness & Discomfort,Reusable Ice Face Roller Massager for Self Care",
+        "store": "Amazon",
+        "price": 8.75,
+        "rating": 4.7,
+        "reviewCount": 16607,
+        "link": "https://www.amazon.com/dp/B082F35K87",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 23,
+          "category": "Facial Rollers"
+        }
+      },
+      {
+        "name": "BAIMEI IcyMe Ice Roller for Face & Gua Sha Set, Depuff & Migraine Relief",
+        "store": "Amazon",
+        "price": 7.97,
+        "rating": 4.5,
+        "reviewCount": 8084,
+        "link": "https://www.amazon.com/dp/B09R1KX4C2",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 2,
+          "category": "Gua Sha Therapy Products"
+        }
+      },
+      {
+        "name": "Ice Roller for Face , Eye & Neck Massager, Skin Care Tools Gifts for Women , Naturally Conditioning and Skin Care,De-Puff Eye Bags,Reduce Migraine Pain, Silicone Ice Mold, Preppy Cute Stuff for Beauty",
+        "store": "Amazon",
+        "price": 5.99,
+        "rating": 4.4,
+        "reviewCount": 6975,
+        "link": "https://www.amazon.com/dp/B09P88SVSR",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 8,
+          "category": "Facial Rollers"
+        }
+      },
+      {
+        "name": "Kitsch Ice Roller",
+        "store": "Nordstrom Rack",
+        "price": 18,
+        "rating": 4.7,
+        "reviewCount": 818,
+        "link": "https://www.google.com/search?ibp=oshop&q=ice+roller&prds=localAnnotatedOfferId:1,catalogid:7927735027441351840,gpcid:10843226327900081799,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "Skin Gym CryoGel Ice Roller",
+        "store": "Target",
+        "price": 20,
+        "rating": 4,
+        "reviewCount": 107,
+        "link": "https://www.google.com/search?ibp=oshop&q=ice+roller&prds=localAnnotatedOfferId:1,catalogid:18339755044241299616,gpcid:3701418663290499039,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Target",
+        "bestSellerRank": null
+      },
+      {
+        "name": "Skin Gym CryoRoll Ice Facial",
+        "store": "Ulta Beauty",
+        "price": 18,
+        "rating": 4.5,
+        "reviewCount": 79,
+        "link": "https://www.google.com/search?ibp=oshop&q=ice+roller&prds=localAnnotatedOfferId:1,catalogid:7193529130340671461,gpcid:4472238569208469313,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "Doré Le Glaçon Facial Ice Roller",
+        "store": "Ulta Beauty",
+        "price": 22,
+        "rating": 4.8,
+        "reviewCount": 64,
+        "link": "https://www.google.com/search?ibp=oshop&q=ice+roller&prds=localAnnotatedOfferId:1,catalogid:18120650631017446833,gpcid:1545080354716655756,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "Ice Baby Cryo Facial Roller",
+        "store": "C.O. Bigelow",
+        "price": 29,
+        "rating": 4.5,
+        "reviewCount": 55,
+        "link": "https://www.google.com/search?ibp=oshop&q=ice+roller&prds=localAnnotatedOfferId:1,catalogid:3562276892758620941,gpcid:7419135162023156553,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "All In Motion Cold Therapy Massage Roller Ball",
+        "store": "Target",
+        "price": 9,
+        "rating": 4.2,
+        "reviewCount": 43,
+        "link": "https://www.google.com/search?ibp=oshop&q=ice+roller&prds=localAnnotatedOfferId:1,catalogid:6679078480120192287,gpcid:4681376423503021808,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Target",
+        "bestSellerRank": null
+      }
+    ],
+    "reason": "High review volume shows strong demand, but recurring complaints about mold and noise reveal a clear gap for a cleaner, quieter product.",
+    "complaintCount": 5,
+    "praiseCount": 5,
+    "scans": [
+      {
+        "name": "Amazon",
+        "status": "found",
+        "count": 8
+      },
+      {
+        "name": "Walmart",
+        "status": "found",
+        "count": 3
+      },
+      {
+        "name": "eBay",
+        "status": "found",
+        "count": 2
+      },
+      {
+        "name": "Target",
+        "status": "found",
+        "count": 4
+      },
+      {
+        "name": "Etsy",
+        "status": "empty",
+        "count": 0
+      },
+      {
+        "name": "Shopify",
+        "status": "empty",
+        "count": 0
+      },
+      {
+        "name": "Other",
+        "status": "found",
+        "count": 30
+      },
+      {
+        "name": "AliExpress",
+        "status": "found",
+        "count": 9
+      },
+      {
+        "name": "TikTok",
+        "status": "found",
+        "count": 8
+      }
+    ],
+    "trend": {
+      "videoCount": 8,
+      "recentCount": 1,
+      "views": 9820400
+    },
+    "notes": []
+  },
+  "insights": {
+    "complaints": [
+      {
+        "theme": "mold contamination",
+        "detail": "Customers report mold inside the roller and poor response from the company.",
+        "quote": "I noticed the moment I opened it, it looked like there was mold inside the plastic roller attachment.",
+        "sourceUrl": "https://www.amazon.com/gp/customer-reviews/R25T6X9U4Q96MN"
+      },
+      {
+        "theme": "loud squeaking noise",
+        "detail": "The roller makes a loud squeaking sound that users find irritating.",
+        "quote": "Item works okay but unfortunately it squeaks so much while rolling. It's like a smoke alarm constantly going off haha.",
+        "sourceUrl": "https://www.amazon.com/gp/customer-reviews/R3TDKWADOKCX6J"
+      },
+      {
+        "theme": "oversized for facial use",
+        "detail": "The roller head is too large and bulky for precise eye and facial application.",
+        "quote": "It’s okay I got this for my neck and face. It’s alright, but a little too big/awkward to use on your face. Especially around your eyes.",
+        "sourceUrl": "https://www.amazon.com/gp/customer-reviews/R33AB963UJXXZ8"
+      },
+      {
+        "theme": "hair entanglement and noise",
+        "detail": "When moved, the roller can snag hair and produce an annoying noise, especially problematic for migraine sufferers.",
+        "quote": null,
+        "sourceUrl": null
+      },
+      {
+        "theme": "hard plastic, leaks",
+        "detail": "The plastic feels hard with no give and can leak, reducing comfort around eyes and nose.",
+        "quote": "It is hard plastic. There is no give at all to get nicely around eyes and nose. It was a little leaky out of the ...",
+        "sourceUrl": "https://www.amazon.com/gp/customer-reviews/R3RQM0312YHDOB"
+      }
+    ],
+    "praises": [
+      {
+        "theme": "reduces puffiness",
+        "detail": "Users say the roller instantly reduces under‑eye puffiness and gives a refreshed look.",
+        "quote": "I originally bought it because I had been using ice cubes to help with under-eye puffiness and wake up my skin in the morning.",
+        "sourceUrl": "https://www.amazon.com/gp/customer-reviews/R3BD8KHN9301CX"
+      },
+      {
+        "theme": "soothing for migraines",
+        "detail": "The cold roller provides relief for migraine pain and headache tension.",
+        "quote": null,
+        "sourceUrl": null
+      },
+      {
+        "theme": "pain and swelling relief",
+        "detail": "Helps reduce inflammation, soreness, and swelling in muscles and joints.",
+        "quote": null,
+        "sourceUrl": null
+      },
+      {
+        "theme": "cooling sensation",
+        "detail": "The steel roller head stays cold for a long time, giving a refreshing feeling.",
+        "quote": "The steel roller head stays cold for a good amount of time and feels so refreshing.",
+        "sourceUrl": "https://www.amazon.com/gp/customer-reviews/RSRGXF92J3QG8"
+      },
+      {
+        "theme": "multifunctional health tool",
+        "detail": "Used beyond skincare for sinus relief, fascia tension, and general health benefits.",
+        "quote": "I love this ice roller for health reasons, primarily. I always have swollen sinuses and tight muscles/fascia due to autoimmune conditions.",
+        "sourceUrl": "https://www.amazon.com/gp/customer-reviews/R3U1RMNRARER5V"
+      }
+    ],
+    "strategy": {
+      "suggestedPrice": 12,
+      "priceRationale": "Position between the low‑cost bulk options and premium branded rolls to capture value‑seeking shoppers.",
+      "angle": "Focus on a hygienic, mold‑free ice roller made from antimicrobial silicone that stays cold longer and eliminates the loud squeak, targeting users frustrated with mold and noise issues.",
+      "hooks": [
+        "Mold‑free cooling for flawless skin",
+        "Silence the squeak, enjoy pure relief",
+        "Long‑lasting chill, no leaks"
+      ]
+    }
+  },
+  "margin": {
+    "supplierCost": 1.33,
+    "profit": 10.67,
+    "percent": 89
+  }
+}

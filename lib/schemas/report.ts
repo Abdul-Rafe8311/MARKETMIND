@@ -97,3 +97,15 @@ export const insightsSchema = z.object({
   strategy: strategySchema,
 });
 export type Insights = z.infer<typeof insightsSchema>;
+
+export const VERDICTS = ["GO", "RISKY", "NO-GO"] as const;
+
+/** A finished report with nothing held back, for samples and PDFs. */
+export const fullReportSchema = z.object({
+  verdict: z.enum(VERDICTS),
+  score: z.number().int(),
+  result: reportResultSchema,
+  insights: insightsSchema,
+  margin: marginSchema.nullable(),
+});
+export type FullReport = z.infer<typeof fullReportSchema>;

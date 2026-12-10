@@ -7,6 +7,8 @@ import { estimateMargin, verdictFor } from "@/agents/strategist";
 import { safeNextPath } from "@/lib/paths";
 import { competitorSchema, type Competitor } from "@/lib/schemas/report";
 import { includesPlan, reportsLeft, unlockingPlan } from "@/lib/plans";
+import { pdfText } from "@/lib/pdf-text";
+import { describePriceChange } from "@/lib/price-change";
 import { marketplaceOf, parsePrice } from "@/lib/serper";
 import { isPublicHost, matchesQuery } from "@/lib/shopify";
 import { measureTrend } from "@/lib/tiktok";
@@ -89,6 +91,24 @@ describe("plans", () => {
     expect(unlockingPlan("max", "pro")).toBe("max");
     expect(unlockingPlan("max", "max")).toBeNull();
     expect(unlockingPlan("anything", "free")).toBeNull();
+  });
+});
+
+describe("price watch", () => {
+  const checks = (...prices: number[]) => prices.map((median_price) => ({ median_price }));
+
+  it.each([
+    [checks(), "First check coming up"],
+    [checks(20), "Median $20.00"],
+    [checks(20, 20), "Median $20.00, no change"],
+    [checks(20, 30, 18), "Median $18.00, down $2.00 since you started"],
+    [checks(20, 21.5), "Median $21.50, up $1.50 since you started"],
+  ])("%j reads as %s", (snapshots, words) => expect(describePriceChange(snapshots)).toBe(words));
+});
+
+describe("PDF text", () => {
+  it("swaps or drops what the font can't draw", () => {
+    expect(pdfText("under\u2011arm \u201cpain\u201d \u{1F600} $5\u202f$6")).toBe("under-arm \u201cpain\u201d $5 $6");
   });
 });
 

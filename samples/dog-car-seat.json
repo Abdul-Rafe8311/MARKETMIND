@@ -1,0 +1,265 @@
+{
+  "verdict": "RISKY",
+  "score": 65,
+  "result": {
+    "product": "dog car seat",
+    "market": {
+      "competitorCount": 45,
+      "minPrice": 19.99,
+      "medianPrice": 55.19,
+      "maxPrice": 250,
+      "reviewVolume": 39630
+    },
+    "competitors": [
+      {
+        "name": "URPOWER 4 in 1 Dog Car Seat Cover for Back Seat, Waterproof Hammock",
+        "store": "Amazon",
+        "price": 19.99,
+        "rating": 4.5,
+        "reviewCount": 11347,
+        "link": "https://www.amazon.com/dp/B0FRMBCHQL",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 5,
+          "category": "Dog Car Seat Covers"
+        }
+      },
+      {
+        "name": "BurgeonNest Dog Car Seat for Small Dogs & Cats Under 25 lbs,Black",
+        "store": "Amazon",
+        "price": 39.99,
+        "rating": 4.5,
+        "reviewCount": 10515,
+        "link": "https://www.amazon.com/dp/B08LG9NJN7",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 4,
+          "category": "Dog Booster & Car Seats"
+        }
+      },
+      {
+        "name": "Lealchum Dog Booster Car Seat for S/M Dogs Up to 35lbs,Soft 6in Elevated Cushion,Fits in Front/Back Seat,Fully Detachable and Washable,2 Storage Pockets & 3 Straps,Easy to Install (Black/Brown,Medium)",
+        "store": "Amazon",
+        "price": 62.99,
+        "rating": 4.7,
+        "reviewCount": 3088,
+        "link": "https://www.amazon.com/dp/B0DD7X8Y22",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 2,
+          "category": "Dog Booster & Car Seats"
+        }
+      },
+      {
+        "name": "JOEJOY Elevated Dog Car Seat for Small/Medium Dogs up to 35 lbs, Memory Foam Booster Seat with Detachable Washable Cover, Travel-Safe Car Bed with Safety Belts & Storage Pockets, Grey",
+        "store": "Amazon",
+        "price": 49.99,
+        "rating": 4.4,
+        "reviewCount": 1864,
+        "link": "https://www.amazon.com/dp/B0DS5WHTX4",
+        "marketplace": "Amazon",
+        "bestSellerRank": {
+          "rank": 1,
+          "category": "Dog Booster & Car Seats"
+        }
+      },
+      {
+        "name": "Snoozer Lookout I Dog Car Seat",
+        "store": "Snoozer Pet Products",
+        "price": 95.96,
+        "rating": 4.7,
+        "reviewCount": 1300,
+        "link": "https://www.google.com/search?ibp=oshop&q=dog+car+seat&prds=localAnnotatedOfferId:1,catalogid:6796030160674293648,gpcid:2636209188994411688,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "PetSafe Tagalong Booster Seat",
+        "store": "Tractor Supply Company",
+        "price": 42.99,
+        "rating": 4.3,
+        "reviewCount": 752,
+        "link": "https://www.google.com/search?ibp=oshop&q=dog+car+seat&prds=localAnnotatedOfferId:1,catalogid:7371638006048191834,gpcid:3295928299038939633,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "Luther Bennett Dog Car Seat & Travel Bed Elevated Dog Car Bed for Small & Medium Dogs up to 36 lb",
+        "store": "Luther Bennett",
+        "price": 237,
+        "rating": 4.8,
+        "reviewCount": 702,
+        "link": "https://www.google.com/search?ibp=oshop&q=dog+car+seat&prds=localAnnotatedOfferId:1,catalogid:12966039004568587688,gpcid:4949196023427063454,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "Snoozer Lookout II Dog Car Seat",
+        "store": "Snoozer Pet Products",
+        "price": 142.36,
+        "rating": 4.7,
+        "reviewCount": 630,
+        "link": "https://www.google.com/search?ibp=oshop&q=dog+car+seat&prds=localAnnotatedOfferId:1,catalogid:10044097552635044101,gpcid:16312560574026493987,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Other",
+        "bestSellerRank": null
+      },
+      {
+        "name": "PETSFIT Small Dog Booster Car Seat with Safety Buckles & Tether",
+        "store": "Walmart - PETSFIT",
+        "price": 44.97,
+        "rating": 4.6,
+        "reviewCount": 192,
+        "link": "https://www.google.com/search?ibp=oshop&q=dog+car+seat&prds=localAnnotatedOfferId:1,catalogid:15418409155133511821,gpcid:17854550932863392260,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Walmart",
+        "bestSellerRank": null
+      },
+      {
+        "name": "Petsfit Dog Car Booster Seat with 2 Clip-On Safety Leashes",
+        "store": "Walmart - PETSFIT",
+        "price": 55.19,
+        "rating": 4.2,
+        "reviewCount": 77,
+        "link": "https://www.google.com/search?ibp=oshop&q=dog+car+seat&prds=localAnnotatedOfferId:1,catalogid:7046837871067551697,gpcid:1419830771822533094,pvo:2,pvt:hg&gl=us&udm=28&pvorigin=2",
+        "marketplace": "Walmart",
+        "bestSellerRank": null
+      }
+    ],
+    "reason": "Demand is solid with 39,630 reviews, but many competitors lack proven safety and durability, making a premium, safety‑focused seat appealing.",
+    "complaintCount": 5,
+    "praiseCount": 5,
+    "scans": [
+      {
+        "name": "Amazon",
+        "status": "found",
+        "count": 8
+      },
+      {
+        "name": "Walmart",
+        "status": "found",
+        "count": 3
+      },
+      {
+        "name": "eBay",
+        "status": "empty",
+        "count": 0
+      },
+      {
+        "name": "Target",
+        "status": "empty",
+        "count": 0
+      },
+      {
+        "name": "Etsy",
+        "status": "empty",
+        "count": 0
+      },
+      {
+        "name": "Shopify",
+        "status": "found",
+        "count": 4
+      },
+      {
+        "name": "Other",
+        "status": "found",
+        "count": 35
+      },
+      {
+        "name": "AliExpress",
+        "status": "found",
+        "count": 10
+      },
+      {
+        "name": "TikTok",
+        "status": "found",
+        "count": 8
+      }
+    ],
+    "trend": {
+      "videoCount": 8,
+      "recentCount": 6,
+      "views": 6256419
+    },
+    "notes": []
+  },
+  "insights": {
+    "complaints": [
+      {
+        "theme": "safety concerns crash",
+        "detail": "Customers say car seats may be unsafe in accidents and can cause crashes.",
+        "quote": "Car seats are not good for dogs. I found out that they're better and more safe in a cage. I crashed one with my dog in her car seat and she",
+        "sourceUrl": "https://www.reddit.com/r/dogs/comments/18rat1p/what_is_a_safe_car_seat_for_a_dog"
+      },
+      {
+        "theme": "jostling and accident risk",
+        "detail": "Customers note the seat does not prevent dogs from being jostled and seems unsafe in a crash.",
+        "quote": "it won't prevent your dog being jostled around. It also seems kind of unsafe if you get into an accident. but provides a little more security",
+        "sourceUrl": "https://www.reddit.com/r/dogs/comments/1mt1dsk/is_there_a_dog_car_seat_that_holds_the_dogs_body"
+      },
+      {
+        "theme": "poor material quality",
+        "detail": "Customers report cheap, low‑quality materials that feel flimsy.",
+        "quote": "Terrible! Changed materials to cheap junk! It used to be snug and proper. The foam used to be sturdy and supportive. This is just a total fail.",
+        "sourceUrl": "https://www.petco.com/shop/en/petcostore/product/kandh-gray-collapsible-bucket-booster-car-seat-for-dogs?msockid=21f339616f906e7434c52fb86ed36f7a"
+      },
+      {
+        "theme": "lack of sturdiness and instructions",
+        "detail": "Customers find the seat not sturdy, belts poorly designed, and no instructions provided.",
+        "quote": "It's not as sturdy as the photo looks. The belts are just kinda thrown in there, and you have to figure it out yourself. No instructions came with. :(",
+        "sourceUrl": "https://www.walmart.com/reviews/product/5326091485"
+      },
+      {
+        "theme": "waterproof claims false",
+        "detail": "Customers are disappointed that the seat is not waterproof as advertised.",
+        "quote": null,
+        "sourceUrl": null
+      }
+    ],
+    "praises": [
+      {
+        "theme": "life‑saving safety",
+        "detail": "Customers say the seat saved their dog’s life and is worth the investment.",
+        "quote": "Technically yes, but bear in. Most pet stores seat, and it probably saved his life. Definitely worth investing in!",
+        "sourceUrl": "https://www.reddit.com/r/puppy101/comments/lxm3i4/should_i_get_a_car_seat_thing_for_my_pup"
+      },
+      {
+        "theme": "helps dogs learn car riding",
+        "detail": "Customers find the seat useful for puppies learning to ride in a car.",
+        "quote": "Not necessary but totally worth it and I can see it being really good for a pup, especially as they learn how to ride in a car. Mine clips",
+        "sourceUrl": "https://www.reddit.com/r/Goldendoodles/comments/15neuq2/are_puppy_car_seats_necessary"
+      },
+      {
+        "theme": "prevents seatbelt alarm",
+        "detail": "Customers appreciate that the seat keeps the dog in place and stops the seat‑belt alarm.",
+        "quote": "It keeps our 70lb mixed in his seat as well as ensures that I don't get the \"seatbelt\" alarm going off, which is a bonus.",
+        "sourceUrl": "https://www.reddit.com/r/dogs/comments/1dixqyw/people_who_have_car_seats_in_their_car_what_do"
+      },
+      {
+        "theme": "comfort and anxiety relief",
+        "detail": "Customers report their dogs are happier, more comfortable, and less anxious with the seat.",
+        "quote": "Many reviewers note that they can tell how much happier their dog is sitting in this seat compared to others they’ve bought in the past.",
+        "sourceUrl": "https://www.automoblog.com/reviews/products/best-dog-car-seat"
+      },
+      {
+        "theme": "easy installation and fit",
+        "detail": "Customers praise the seat’s easy installation and good fit in various vehicles.",
+        "quote": "Positive feedback highlights comfort, space, and the way the dock attaches to the vehicle, while some recent customers have raised concerns about the heat retention of the material and the strength or feel of the clips used to sec",
+        "sourceUrl": "https://www.youtube.com/watch?v=5ZBBNYwSAYU"
+      }
+    ],
+    "strategy": {
+      "suggestedPrice": 59.99,
+      "priceRationale": "A mid‑range price leverages the $55 median while signaling higher quality than low‑cost options.",
+      "angle": "Offer a premium, crash‑tested dog car seat with genuine waterproof fabric and clear installation instructions to address safety and quality complaints.",
+      "hooks": [
+        "Crash‑tested safety for peace of mind",
+        "100% waterproof, no soggy seats",
+        "Easy install, fits any car model"
+      ]
+    }
+  },
+  "margin": {
+    "supplierCost": 28.57,
+    "profit": 31.42,
+    "percent": 52
+  }
+}

@@ -1,5 +1,8 @@
 import type { Plan } from "./supabase/types";
 
+/** How many products a Max user can watch. Each costs a search a day. */
+export const MAX_WATCHES = 10;
+
 export type PaidPlan = Exclude<Plan, "free">;
 
 type PlanDetails = { name: string; priceUsd: number; reports: number };

@@ -5,6 +5,7 @@ import { PageShell } from "@/components/page-shell";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { ResearchForm } from "@/components/research-form";
 import { UnlockingNotice } from "@/components/unlocking-notice";
+import { WatchList } from "@/components/watch-list";
 import { monthlyPrice, PLANS, reportsLeft, unlockingPlan, type PaidPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { reportTitle } from "@/lib/report-title";
@@ -28,7 +29,10 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       <h1 className="label-type text-4xl sm:text-5xl">What do you want to sell?</h1>
       <div className="mt-5">{left > 0 ? <ResearchForm initialQuery={q} /> : <OutOfReports plan={profile.plan} query={q} />}</div>
       <div className="mt-14 grid gap-10 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_16rem]">
-        <ReportList reports={reports} />
+        <div>
+          {profile.plan === "max" && <WatchList />}
+          <ReportList reports={reports} />
+        </div>
         <PlanSummary profile={profile} left={left} />
       </div>
     </PageShell>

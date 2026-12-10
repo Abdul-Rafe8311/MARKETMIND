@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { PriceShelf } from "@/components/report/price-shelf";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
-import { EXAMPLE_PRODUCTS, ResearchField } from "@/components/research-field";
+import { ResearchField } from "@/components/research-field";
 import { Button } from "@/components/ui/button";
 import { monthlyPrice, PLANS } from "@/lib/plans";
-import { sampleCompetitors, sampleMarket, sampleVerdict } from "@/lib/sample-report";
+import { SAMPLES, SAMPLES_DATE } from "@/lib/samples";
 
 const AGENTS = [
   { name: "Search", job: "Scans Amazon, Walmart, eBay, Target, Etsy, Shopify stores and AliExpress at once." },
@@ -39,15 +39,14 @@ function Hero() {
           <ResearchField />
         </form>
         <p className="mt-2 flex flex-wrap items-center gap-x-3">
-          <span>First report free. Try</span>
-          {EXAMPLE_PRODUCTS.map((product) => (
+          <span>First report free. Try a sample:</span>
+          {SAMPLES.map(({ slug, name }) => (
             <Link
-              key={product}
-              href={`/dashboard?q=${encodeURIComponent(product)}`}
-              prefetch={false}
+              key={slug}
+              href={`/sample/${slug}`}
               className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
-              {product}
+              {name}
             </Link>
           ))}
         </p>
@@ -57,14 +56,19 @@ function Hero() {
 }
 
 function SampleReport() {
+  const [{ slug, name, report }] = SAMPLES;
+  const { verdict, score, result } = report;
   return (
     <section className="pt-10">
-      <h2 className="mb-4 text-xl font-bold">Sample report: ice roller</h2>
-      <VerdictTicket {...sampleVerdict} />
+      <h2 className="mb-4 text-xl font-bold">Sample report: {name.toLowerCase()}</h2>
+      <VerdictTicket verdict={verdict} score={score} reason={result.reason} />
       <div className="mt-8">
-        <PriceShelf competitors={sampleCompetitors} market={sampleMarket} />
+        <PriceShelf competitors={result.competitors} market={result.market} />
       </div>
-      <p className="mt-1 text-sm text-muted">This sample uses made-up stores and numbers. Your report uses live data.</p>
+      <p className="mt-1 text-sm text-muted">Real results from {SAMPLES_DATE}.</p>
+      <Button asChild variant="outline" className="mt-4">
+        <Link href={`/sample/${slug}`}>Read the full sample</Link>
+      </Button>
     </section>
   );
 }

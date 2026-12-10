@@ -35,8 +35,51 @@ export async function currentPlan(customerId: string): Promise<Plan> {
   return planForPrices(subscriptions.flatMap(({ items }) => items.data.map((item) => item.price.id)));
 }
 
+let portalId: Promise<string> | undefined;
+
+/** Our billing portal settings, made once. Stripe's own default doesn't let people switch plans. */
+function portalConfiguration(): Promise<string> {
+  portalId ??= findOrCreatePortal().catch((error) => {
+    portalId = undefined;
+    throw error;
+  });
+  return portalId;
+}
+
+async function findOrCreatePortal(): Promise<string> {
+  const prices = [priceFor("pro"), priceFor("max")];
+  const marker = prices.join(",");
+  const { data: existing } = await getStripe().billingPortal.configurations.list({ active: true, limit: 100 });
+  const ours = existing.find(({ metadata }) => metadata?.marketmind === marker);
+  if (ours) return ours.id;
+
+  const plans = await Promise.all(prices.map((price) => getStripe().prices.retrieve(price)));
+  const { id } = await getStripe().billingPortal.configurations.create({
+    metadata: { marketmind: marker },
+    features: {
+      invoice_history: { enabled: true },
+      payment_method_update: { enabled: true },
+      subscription_cancel: { enabled: true, mode: "at_period_end" },
+      subscription_update: {
+        enabled: true,
+        default_allowed_updates: ["price"],
+        proration_behavior: "always_invoice",
+        products: plans.map(({ id: price, product }) => ({
+          product: typeof product === "string" ? product : product.id,
+          prices: [price],
+        })),
+      },
+    },
+  });
+  return id;
+}
+
 export async function createPortalUrl(customerId: string, returnUrl: string): Promise<string> {
-  const session = await getStripe().billingPortal.sessions.create({ customer: customerId, return_url: returnUrl });
+  const session = await getStripe().billingPortal.sessions.create({
+    configuration: await portalConfiguration(),
+    customer: customerId,
+    return_url: returnUrl,
+  });
   return session.url;
 }
 
@@ -49,6 +92,7 @@ export async function createUpgradeUrl(customerId: string, returnUrl: string): P
   if (!subscription) throw new Error(`Customer ${customerId} has no subscription to upgrade`);
 
   const session = await getStripe().billingPortal.sessions.create({
+    configuration: await portalConfiguration(),
     customer: customerId,
     return_url: returnUrl,
     flow_data: {

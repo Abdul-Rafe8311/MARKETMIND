@@ -14,7 +14,6 @@ Next.js 15, Supabase, Groq, Serper, Tavily, Apify and Stripe. Design docs are in
    - Providers: turn on Google with a Google Cloud OAuth client. Email works without setup.
 5. **Stripe (test mode):**
    - Create Pro at $10 a month and Max at $30 a month, and copy both price IDs.
-   - In Customer Portal settings, turn on "Customers can switch plans", add both products, and save. "Manage billing" and Pro to Max need this.
    - Add a webhook to `<your URL>/api/stripe/webhook` with `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated` and `customer.subscription.deleted`.
 6. `npm run dev`. With `MOCK_MODE=true` it uses saved results and spends no credits; remove it for real research.
 

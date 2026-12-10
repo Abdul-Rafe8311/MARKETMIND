@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { cachedList } from "./cache";
 import { serverEnv } from "./env";
+import { withFixture } from "./fixtures";
 import { fetchJson } from "./http";
 import { competitorSchema, type Competitor, type Marketplace } from "./schemas/report";
 
@@ -26,18 +27,29 @@ export function searchGoogleShopping(query: string): Promise<Competitor[]> {
     source: "google-shopping",
     input: { query },
     schema: competitorSchema,
-    fetcher: async () => {
-      const data = await fetchJson({
-        url: "https://google.serper.dev/shopping",
-        method: "POST",
-        headers: { "X-API-KEY": serverEnv("SERPER_API_KEY") },
-        body: { q: query, gl: "us", hl: "en" },
-        schema: responseSchema,
-        timeoutMs: 15_000,
-      });
-      return data.shopping.flatMap(toCompetitor);
-    },
+    fetcher: () => fetchListings(query),
   });
+}
+
+/** Today's prices, never from the cache. */
+export function searchGoogleShoppingNow(query: string): Promise<Competitor[]> {
+  return withFixture({
+    name: "google-shopping",
+    schema: competitorSchema.array(),
+    live: () => fetchListings(query),
+  });
+}
+
+async function fetchListings(query: string): Promise<Competitor[]> {
+  const data = await fetchJson({
+    url: "https://google.serper.dev/shopping",
+    method: "POST",
+    headers: { "X-API-KEY": serverEnv("SERPER_API_KEY") },
+    body: { q: query, gl: "us", hl: "en" },
+    schema: responseSchema,
+    timeoutMs: 15_000,
+  });
+  return data.shopping.flatMap(toCompetitor);
 }
 
 /** Reads the first dollar amount, so "$1,299.00 now" becomes 1299. */
