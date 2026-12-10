@@ -12,11 +12,13 @@ import { MarketSection } from "@/components/report/market-section";
 import { MaxOffer } from "@/components/report/max-offer";
 import { Notes } from "@/components/report/notes";
 import { PriceWatch } from "@/components/report/price-watch";
+import { SectionNav } from "@/components/report/section-nav";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { Button } from "@/components/ui/button";
 import { includesPlan, unlockingPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
+import { LOCKED_SECTIONS, PAID_SECTIONS } from "@/lib/report-sections";
 import { reportTitle } from "@/lib/report-title";
 import { insightsSchema, marginSchema, reportResultSchema, type Insights, type Margin } from "@/lib/schemas/report";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -60,6 +62,7 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
   const insights = isPaid ? await loadInsights(report.id) : null;
   return (
     <>
+      <SectionNav sections={isPaid ? PAID_SECTIONS : LOCKED_SECTIONS} />
       <VerdictTicket verdict={report.verdict} score={report.score} reason={reason} />
       {includesPlan(plan, "max") && (
         <Button asChild variant="outline" className="mt-5">

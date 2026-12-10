@@ -7,8 +7,10 @@ import { InsightsSections } from "@/components/report/insights-sections";
 import { MarketplaceChecklist } from "@/components/report/marketplace-checklist";
 import { MarketSection } from "@/components/report/market-section";
 import { Notes } from "@/components/report/notes";
+import { SectionNav } from "@/components/report/section-nav";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { Button } from "@/components/ui/button";
+import { PAID_SECTIONS } from "@/lib/report-sections";
 import { PLANS } from "@/lib/plans";
 import { findSample, SAMPLES, SAMPLES_DATE } from "@/lib/samples";
 
@@ -39,6 +41,7 @@ export default async function SamplePage({ params }: SamplePageProps) {
         </Link>
       </p>
       <h1 className="label-type mb-5 text-3xl text-balance sm:text-4xl">{sample.name}: should you sell it?</h1>
+      <SectionNav sections={PAID_SECTIONS} />
       <VerdictTicket verdict={verdict} score={score} reason={result.reason} />
       <MarketSection market={result.market} competitors={result.competitors} trend={result.trend} suggestedPrice={insights.strategy.suggestedPrice} />
       <MarketplaceChecklist scans={result.scans} />

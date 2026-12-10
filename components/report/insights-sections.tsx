@@ -6,13 +6,13 @@ export function InsightsSections({ insights, margin }: { insights: Insights; mar
   const { complaints, praises, strategy } = insights;
   return (
     <>
-      <Section title="What customers say">
+      <Section id="customers" title="What customers say">
         <div className="grid gap-10 sm:grid-cols-2">
           <ThemeList title="What they complain about" themes={complaints} />
           <ThemeList title="What they like" themes={praises} />
         </div>
       </Section>
-      <Section title="How to win">
+      <Section id="strategy" title="How to win">
         <div className="grid gap-8 sm:grid-cols-[auto_1fr]">
           <div className="ticket-shape self-start bg-ticket p-5 pr-10 sm:max-w-64">
             <p>Sell it for</p>

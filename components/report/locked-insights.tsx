@@ -17,7 +17,7 @@ export function LockedInsights({ reportId, complaintCount, praiseCount }: Locked
       : "Your pricing and ad strategy are ready.";
 
   return (
-    <Section title="How to beat them" intro={found}>
+    <Section id="strategy" title="How to beat them" intro={found}>
       <div className="relative overflow-hidden bg-shelf">
         <div aria-hidden className="grid gap-8 p-6 blur-sm select-none sm:grid-cols-2">
           <PlaceholderText />

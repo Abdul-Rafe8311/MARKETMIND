@@ -4,7 +4,7 @@ import { Section } from "./section";
 
 export function CompetitorTable({ competitors }: { competitors: Competitor[] }) {
   return (
-    <Section title="Who you're up against" intro="The competitors with the most reviews.">
+    <Section id="rivals" title="Who you're up against" intro="The competitors with the most reviews.">
       <table className="w-full table-fixed text-left">
         <thead>
           <tr className="border-b-2 border-ink">
