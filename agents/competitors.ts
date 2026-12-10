@@ -10,8 +10,8 @@ const MAX_SHOWN_PER_MARKETPLACE = 4;
 export async function runCompetitors(search: SearchOutput): Promise<CompetitorsOutput> {
   const candidates = dedupe(search.listings).slice(0, MAX_CANDIDATES);
   const [relevant, suppliers] = await Promise.all([
-    keepRelevant(search.product, candidates),
-    keepRelevant(search.product, search.suppliers),
+    keepRelevant("rivals", search.product, candidates),
+    keepRelevant("suppliers", search.product, search.suppliers),
   ]);
   if (relevant.length === 0) throw new Error(`No competitors found for "${search.product}"`);
 
@@ -34,11 +34,16 @@ export function dedupe(competitors: Competitor[]): Competitor[] {
 }
 
 /** Drops accessories and look-alikes. If the model is unavailable, keeps everything. */
-async function keepRelevant<T extends { name: string; price: number }>(product: string, candidates: T[]): Promise<T[]> {
+export async function keepRelevant<T extends { name: string; price: number }>(
+  kind: "rivals" | "suppliers",
+  product: string,
+  candidates: T[],
+): Promise<T[]> {
   if (candidates.length === 0) return [];
   const list = candidates.map((item, index) => `${index}. ${item.name.slice(0, 90)}, $${item.price}`).join("\n");
   try {
     const { relevant } = await ask({
+      name: `relevant-${kind}`,
       model: "fast",
       schema: relevantAnswerSchema,
       task: `List the index numbers of listings a shopper would treat as the same kind of product as "${product}". Leave out accessories, spare parts, bulk lots and unrelated items.`,

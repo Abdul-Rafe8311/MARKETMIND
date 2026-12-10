@@ -12,11 +12,18 @@ const extractResponseSchema = z.object({
   results: z.array(z.object({ url: z.string(), raw_content: z.string().nullable() })),
 });
 
-type SearchOptions = { query: string; maxResults: number; includeDomains?: string[]; excludeDomains?: string[] };
+type SearchOptions = {
+  purpose: "stores" | "reddit" | "reviews";
+  query: string;
+  maxResults: number;
+  includeDomains?: string[];
+  excludeDomains?: string[];
+};
 
-export function searchWeb({ query, maxResults, includeDomains = [], excludeDomains = [] }: SearchOptions) {
+export function searchWeb({ purpose, query, maxResults, includeDomains = [], excludeDomains = [] }: SearchOptions) {
   return cachedList<WebPage>({
     source: "tavily-search",
+    fixture: `tavily-${purpose}`,
     input: { query, maxResults, includeDomains, excludeDomains },
     schema: pageSchema,
     fetcher: async () => {

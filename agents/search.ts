@@ -31,6 +31,7 @@ async function identifyProduct(query: string, link: URL | null): Promise<string>
   const pageText = link ? await readPage(link.href).catch(() => null) : null;
   try {
     const { product } = await ask({
+      name: "product",
       model: "fast",
       schema: productAnswerSchema,
       task: "Name the product a seller is researching. Drop brand names, sizes and marketing words unless they define the product.",

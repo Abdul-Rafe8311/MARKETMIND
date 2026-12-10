@@ -113,5 +113,5 @@ Never: claims about competitors' sales.
 | Risk | Response |
 | --- | --- |
 | Scraping is slow and breaks the one-minute promise | Hard time limit per source, partial results shown as they land |
-| Free API tiers run out during judging | 7-day cache on every external call |
+| Free API tiers run out during judging | 7-day cache on every external call, mock mode while building, and pre-run samples that cost nothing to view |
 | An AI verdict that sounds confident and is wrong | Show evidence; derive GO/RISKY/NO-GO from the score in code; show confidence notes when sources were missing |

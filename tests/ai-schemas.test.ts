@@ -39,6 +39,7 @@ describe.skipIf(process.env.LIVE_TESTS !== "true")("Groq, live", () => {
     async (model) => {
       for (const schema of Object.values(schemas)) {
         const answer = await ask<unknown>({
+          name: "test",
           model,
           schema,
           task: "Fill in every field about selling ice rollers.",

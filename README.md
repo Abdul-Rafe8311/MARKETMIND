@@ -16,7 +16,7 @@ Next.js 15, Supabase, Groq, Serper, Tavily, Apify and Stripe. Design docs are in
    - Create Pro at $10 a month and Max at $30 a month, and copy both price IDs.
    - In Customer Portal settings, turn on "Customers can switch plans", add both products, and save. "Manage billing" and Pro to Max need this.
    - Add a webhook to `<your URL>/api/stripe/webhook` with `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated` and `customer.subscription.deleted`.
-6. `npm run dev`
+6. `npm run dev`. With `MOCK_MODE=true` it uses saved results and spends no credits; remove it for real research.
 
 To test payment, use card `4242 4242 4242 4242` with any future date.
 
@@ -27,7 +27,7 @@ To test payment, use card `4242 4242 4242 4242` with any future date.
 | `npm run dev` | Start locally |
 | `npm run build` | Production build |
 | `npm run lint` | Lint |
-| `npm test` | Tests. Also calls Groq if `GROQ_API_KEY` is set |
+| `npm test` | Tests, free to run. `LIVE_TESTS=true npm test` also calls Groq |
 
 ## How it works
 

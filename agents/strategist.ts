@@ -16,6 +16,7 @@ type StrategistInput = { search: SearchOutput; rivals: CompetitorsOutput; voice:
 /** Weighs the evidence into a verdict and a plan to beat the competition. */
 export async function runStrategist({ search, rivals, voice }: StrategistInput): Promise<StrategistOutput> {
   const answer = await ask({
+    name: "strategy",
     model: "smart",
     schema: strategyAnswerSchema,
     task: `You advise small Shopify sellers. Decide whether a new seller should sell "${search.product}".
@@ -28,7 +29,7 @@ Score it from 0 to 100:
 Review counts show demand. They are not sales: never state or estimate how many units anyone sells.
 Use only figures that appear in the data. Never make up a number.
 Never mention supplier cost, profit or margin in your answer: those are shown separately.
-Make the reason argue for the score you gave.
+The reason is read by people who haven't paid. Argue for your score using only demand, the number of competitors and market prices. Never name or hint at a specific complaint, gap or improvement there.
 Write plainly, for someone with no jargon. Be direct when the answer is no.`,
     data: JSON.stringify({
       market: rivals.market,

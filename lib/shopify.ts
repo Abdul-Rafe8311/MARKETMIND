@@ -13,6 +13,7 @@ const productsSchema = z.object({
     }),
   ),
 });
+const storeSchema = z.object({ currency: z.string() });
 type ShopifyProduct = z.infer<typeof productsSchema>["products"][number];
 
 /** A public domain name: no IP addresses, ports, credentials or internal names. */
@@ -28,16 +29,22 @@ export async function searchShopifyStore(host: string, query: string): Promise<C
   if (!isPublicHost(host)) return [];
   return cachedList({
     source: "shopify",
+    fixture: `shopify-${host}`,
     input: { host, query },
     schema: competitorSchema,
     fetcher: async () => {
-      const data = await fetchJson({
-        url: `https://${host}/products.json?limit=250`,
-        schema: productsSchema,
-        timeoutMs: 6_000,
-        redirect: "error",
-      });
-      return data.products
+      const [store, { products }] = await Promise.all([
+        fetchJson({ url: `https://${host}/meta.json`, schema: storeSchema, timeoutMs: 6_000, redirect: "error" }),
+        fetchJson({
+          url: `https://${host}/products.json?limit=250`,
+          schema: productsSchema,
+          timeoutMs: 6_000,
+          redirect: "error",
+        }),
+      ]);
+      // Prices come without a currency, so a store in India would look 80 times too expensive.
+      if (store.currency !== "USD") return [];
+      return products
         .filter((product) => matchesQuery(product.title, query))
         .slice(0, 3)
         .flatMap((product) => toCompetitor(host, product));

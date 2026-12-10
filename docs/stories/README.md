@@ -13,3 +13,5 @@ Author: Sofia (BMAD Product Owner, who covers the Scrum Master role in BMAD v7).
 | [7](07-landing.md) | Landing and pricing | CAP-5 | 6 |
 | [8](08-release.md) | Release | All OKRs | 7 |
 | [9](09-marketplaces.md) | Multi-marketplace research | CAP-2, CAP-3, INV-4, INV-7 | 5 |
+| [10](10-max.md) | Max: margin, PDF, price watch | CAP-7 | 6, 9 |
+| [11](11-credits.md) | Save credits | OKR-3 | 3 |

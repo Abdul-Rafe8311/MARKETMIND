@@ -69,6 +69,7 @@ export type AmazonReview = z.infer<typeof amazonReviewSchema>;
 export function fetchAmazonReviews(productUrls: string[], kind: "critical" | "positive"): Promise<AmazonReview[]> {
   return cachedList({
     source: "amazon-reviews",
+    fixture: `amazon-reviews-${kind}`,
     input: { productUrls, kind },
     schema: amazonReviewSchema,
     fetcher: async () => {

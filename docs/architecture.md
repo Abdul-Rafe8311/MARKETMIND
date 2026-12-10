@@ -38,9 +38,11 @@ flowchart LR
 
 **AD-6: The model judges, code decides.** The model extracts and scores. Code computes price statistics, derives the verdict from the score (70+ GO, 40–69 RISKY, below 40 NO-GO), and drops any quote not found in the fetched text (INV-5).
 
-**AD-7: Groq, two model sizes.** `openai/gpt-oss-20b` for query clean-up and filtering; `openai/gpt-oss-120b` for reviews and strategy. They are Groq's production models with strict schema output. Prompts stay small because the listed base limit is 8K tokens a minute.
+**AD-7: Groq, two model sizes.** `openai/gpt-oss-20b` for query clean-up and filtering; `openai/gpt-oss-120b` for reviews and strategy. They are Groq's production models with strict schema output. Prompts stay small because the listed base limit is 8K tokens a minute. When Groq says slow down, the call waits 2, 4, 8 then 16 seconds, or as long as Groq asks. Temperature is 0, so the same evidence gives the same verdict more often.
 
 **AD-8: Fetched text is untrusted.** Reviews and web pages enter prompts inside delimiters as data. Models have no tools, and output must match a Zod schema. User links are only opened by Tavily or against a validated public HTTPS Shopify host, with no private addresses (SSRF).
+
+**AD-11: Mock mode.** With `MOCK_MODE=true`, every outside call answers from `/fixtures`, recorded from one real "posture corrector" report (`RECORD_FIXTURES=true` re-records). It is one switch, in `lib/fixtures.ts`, used by `cachedList` and `ask`. It is ignored on the live site, where made-up results would look real. Whatever you type, mock mode researches a posture corrector.
 
 ## Folders
 
@@ -102,7 +104,7 @@ Each agent is `(input) => Promise<Output>` in its own file, with Zod types in `l
 | --- | --- | --- | --- |
 | Google Shopping | Serper | price, rating, review count; seller name decides the group | Walmart, eBay, Target, Etsy, Other stores |
 | Amazon | Apify `junglee~amazon-crawler` | price, rating, best-seller rank | Amazon |
-| Independent stores | Tavily, then `/products.json` | price | Shopify stores |
+| Independent stores | Tavily, then `/meta.json` (dollars only) and `/products.json` | price | Shopify stores |
 | AliExpress | Apify `thirdwatch~aliexpress-product-scraper` | supplier price | AliExpress |
 | TikTok | Apify `clockworks~tiktok-scraper` | views and dates of the top 8 videos | TikTok |
 
@@ -114,7 +116,9 @@ Each agent is `(input) => Promise<Output>` in its own file, with Zod types in `l
 
 The page renders current state on the server, then subscribes to `report_steps` and `reports` filtered by report id. It refetches after subscribing, to close the gap, and polls every 5 seconds while running in case the socket is blocked.
 
-## Caching
+## Caching and credits
+
+Limits per report: 8 Amazon products and 20 reviews. `npm test` spends nothing; `LIVE_TESTS=true npm test` also calls Groq.
 
 `cached(source, input, fetcher)` keys on `source + sha256(JSON input)`. Successful, non-empty responses live 7 days. A cache error never fails a request.
 

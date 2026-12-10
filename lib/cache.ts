@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import type { z } from "zod";
+import { withFixture } from "./fixtures";
 import { createAdminSupabase } from "./supabase/admin";
 import type { Json } from "./supabase/types";
 
@@ -9,15 +10,26 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 type CachedList<T> = {
   source: string;
   input: Json;
+  /** Names the saved file used in mock mode. */
+  fixture?: string;
   schema: z.ZodType<T>;
   fetcher: () => Promise<T[]>;
 };
+
+/** A list from one outside service, saved for a week to spare its credits. */
+export function cachedList<T extends Json>(request: CachedList<T>): Promise<T[]> {
+  return withFixture({
+    name: request.fixture ?? request.source,
+    schema: request.schema.array(),
+    live: () => storedOrFresh(request),
+  });
+}
 
 /**
  * Returns a stored list for this source and input, or fetches and stores it.
  * Empty lists are not stored, and cache trouble never fails the caller.
  */
-export async function cachedList<T extends Json>({ source, input, schema, fetcher }: CachedList<T>): Promise<T[]> {
+async function storedOrFresh<T extends Json>({ source, input, schema, fetcher }: CachedList<T>): Promise<T[]> {
   const key = `${source}:${createHash("sha256").update(JSON.stringify(input)).digest("hex")}`;
 
   const stored = await readCache(key, schema);

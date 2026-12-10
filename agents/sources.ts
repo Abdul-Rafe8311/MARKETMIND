@@ -10,7 +10,7 @@ import { withTimeout } from "@/lib/with-timeout";
 
 const MARKETPLACE_SITES = ["amazon.com", "ebay.com", "walmart.com", "target.com", "etsy.com", "aliexpress.com", "temu.com"];
 const NOT_STORES = [...MARKETPLACE_SITES, "youtube.com", "reddit.com", "facebook.com", "pinterest.com", "tiktok.com"];
-// Store prices carry no currency, so skip country domains that rarely use dollars.
+// Country domains rarely sell in dollars, so they would waste a slot.
 const DOLLAR_DOMAIN = /\.(com|co|shop|store|us|net|io)$/;
 const MAX_STORES = 6;
 
@@ -85,7 +85,7 @@ export function describeFailures(scans: Scan[]): string[] {
 
 /** Finds independent stores on the web, then checks which run on Shopify and sell this. */
 async function searchShopifyStores(product: string, link: URL | null): Promise<Competitor[]> {
-  const pages = await searchWeb({ query: `buy ${product} online store`, maxResults: 10, excludeDomains: NOT_STORES });
+  const pages = await searchWeb({ purpose: "stores", query: `buy ${product} online store`, maxResults: 10, excludeDomains: NOT_STORES });
   const hosts = storeHosts([...(link ? [link.href] : []), ...pages.map((page) => page.url)]);
   const results = await Promise.allSettled(hosts.map((host) => searchShopifyStore(host, product)));
   return results.flatMap(valueOr);

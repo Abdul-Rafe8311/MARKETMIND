@@ -17,8 +17,8 @@ export async function runReviews(product: string, amazonUrls: string[]): Promise
   const [critical, positive, reddit, reviewSites] = await Promise.allSettled([
     hasAmazon ? fetchAmazonReviews(amazonUrls, "critical") : [],
     hasAmazon ? fetchAmazonReviews(amazonUrls, "positive") : [],
-    searchWeb({ query: `${product} worth it problems`, maxResults: 6, includeDomains: ["reddit.com"] }),
-    searchWeb({ query: `${product} customer reviews complaints`, maxResults: 6, excludeDomains: ["reddit.com"] }),
+    searchWeb({ purpose: "reddit", query: `${product} worth it problems`, maxResults: 6, includeDomains: ["reddit.com"] }),
+    searchWeb({ purpose: "reviews", query: `${product} customer reviews complaints`, maxResults: 6, excludeDomains: ["reddit.com"] }),
   ]);
 
   const webPages = [reddit, reviewSites]
@@ -35,6 +35,7 @@ export async function runReviews(product: string, amazonUrls: string[]): Promise
   }
 
   const answer = await ask({
+    name: "voice",
     model: "smart",
     schema: voiceAnswerSchema,
     task: `Summarise what customers complain about and praise in "${product}". Use only what the numbered sources say. Copy quotes word for word. Return fewer themes rather than inventing any.`,
