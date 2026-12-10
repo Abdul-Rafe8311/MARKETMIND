@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { PriceShelf } from "@/components/report/price-shelf";
+import { VerdictTicket } from "@/components/report/verdict-ticket";
+import { EXAMPLE_PRODUCTS, ResearchField } from "@/components/research-field";
+import { Button } from "@/components/ui/button";
+import { PRO_PRICE_USD, REPORT_LIMITS } from "@/lib/plans";
+import { sampleCompetitors, sampleMarket, sampleVerdict } from "@/lib/sample-report";
+
+const AGENTS = [
+  { name: "Search", job: "Finds who sells your product on Google Shopping and independent stores." },
+  { name: "Competitors", job: "Compares prices and ratings across Amazon and Shopify, and drops the look-alikes." },
+  { name: "Reviews", job: "Reads what buyers say on Amazon and Reddit, and pulls out what they hate." },
+  { name: "Strategist", job: "Weighs it all into GO, RISKY or NO-GO, with a price and a plan to win." },
+];
+
+export default function HomePage() {
+  return (
+    <main>
+      <Hero />
+      <div className="mx-auto max-w-[1080px] px-4 pb-20 sm:px-6">
+        <SampleReport />
+        <HowItWorks />
+        <PricingTeaser />
+      </div>
+    </main>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="bg-ticket">
+      <div className="mx-auto max-w-[1080px] px-4 pt-10 pb-8 sm:px-6 sm:pt-16 sm:pb-12">
+        <h1 className="label-type text-6xl sm:text-8xl">Should you sell it?</h1>
+        <p className="mt-4 max-w-[52ch] text-lg leading-snug sm:text-xl">
+          Type a product. Four AI agents check the competition, prices and customer complaints, then give you a straight
+          answer in about a minute.
+        </p>
+        <form action="/dashboard" className="mt-6 max-w-3xl">
+          <ResearchField />
+        </form>
+        <p className="mt-2">
+          First report free. Try
+          {EXAMPLE_PRODUCTS.map((product) => (
+            <Link
+              key={product}
+              href={`/dashboard?q=${encodeURIComponent(product)}`}
+              prefetch={false}
+              className="ml-3 inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              {product}
+            </Link>
+          ))}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function SampleReport() {
+  return (
+    <section className="pt-10">
+      <h2 className="mb-4 text-xl font-bold">Sample report: ice roller</h2>
+      <VerdictTicket {...sampleVerdict} />
+      <div className="mt-8">
+        <PriceShelf competitors={sampleCompetitors} market={sampleMarket} />
+      </div>
+      <p className="mt-1 text-sm text-muted">This sample uses made-up stores and numbers. Your report uses live data.</p>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <section className="mt-20">
+      <h2 className="label-type text-4xl">Four agents, one answer</h2>
+      <ol className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        {AGENTS.map((agent, index) => (
+          <li key={agent.name} className="border-t-8 border-ink pt-3">
+            <p className="label-type text-2xl">
+              {index + 1}. {agent.name}
+            </p>
+            <p className="mt-2">{agent.job}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function PricingTeaser() {
+  return (
+    <section className="ticket-shape mt-20 bg-ink p-6 text-paper sm:p-10">
+      <h2 className="label-type max-w-[18ch] text-4xl sm:text-5xl">Cheaper than one bad ad test</h2>
+      <p className="mt-4 max-w-[55ch] text-lg">
+        Your first report is free. Pro is ${PRO_PRICE_USD} a month for {REPORT_LIMITS.pro} reports, with customer
+        complaints, launch pricing and ad hooks in every one.
+      </p>
+      <Button asChild variant="ticket" className="mt-6">
+        <Link href="/pricing">See pricing</Link>
+      </Button>
+    </section>
+  );
+}

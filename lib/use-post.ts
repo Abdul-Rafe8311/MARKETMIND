@@ -1,0 +1,34 @@
+"use client";
+
+import { useState } from "react";
+
+type PostResult<T> = { ok: true; data: T } | { ok: false; status: number };
+
+/** Posts JSON to one of our routes and tracks whether it's busy. */
+export function usePost<T>(url: string) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function post(body: object = {}): Promise<PostResult<T>> {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const json = await response.json();
+      if (response.ok) return { ok: true, data: json as T };
+      setError(json.error ?? "Something went wrong. Try again.");
+      setBusy(false);
+      return { ok: false, status: response.status };
+    } catch {
+      setError("Couldn't reach MarketMind. Check your connection and try again.");
+      setBusy(false);
+      return { ok: false, status: 0 };
+    }
+  }
+
+  return { post, busy, error };
+}

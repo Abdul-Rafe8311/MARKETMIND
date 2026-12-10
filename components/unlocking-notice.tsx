@@ -1,0 +1,30 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+const MAX_CHECKS = 20;
+
+/** Shown after checkout until Stripe's webhook upgrades the account. */
+export function UnlockingNotice() {
+  const router = useRouter();
+  const [checks, setChecks] = useState(0);
+  const waiting = checks < MAX_CHECKS;
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => {
+      setChecks(checks + 1);
+      router.refresh();
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [checks, waiting, router]);
+
+  return (
+    <p role="status" className="mb-6 bg-ticket p-4 font-semibold">
+      {waiting
+        ? "Payment received. Unlocking Pro now."
+        : "Payment received, but unlocking is taking longer than usual. Reload this page in a minute."}
+    </p>
+  );
+}
