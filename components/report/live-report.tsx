@@ -5,36 +5,46 @@ import { useEffect, useState } from "react";
 import { marketFindingsSchema, scanProgressSchema } from "@/lib/schemas/report";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { StepRow } from "@/lib/supabase/types";
-import { AgentTimeline } from "./agent-timeline";
 import { CompetitorTable } from "./competitor-table";
+import { LiveScan } from "./live-scan";
 import { MarketSection } from "./market-section";
-import { MarketplaceChecklist } from "./marketplace-checklist";
 
 const POLL_MS = 5000;
 // By now the server treats an unfinished report as failed, so ask it again.
 const GIVE_UP_MS = 6.5 * 60 * 1000;
 
+type LiveReportProps = { reportId: string; startedAt: string; initialSteps: StepRow[] };
+
 /** Follows a running report, showing findings as each agent delivers them. */
-export function LiveReport({ reportId, initialSteps }: { reportId: string; initialSteps: StepRow[] }) {
+export function LiveReport({ reportId, startedAt, initialSteps }: LiveReportProps) {
   const steps = useLiveSteps(reportId, initialSteps);
+  const seconds = useSecondsSince(startedAt);
   const outputOf = (agent: StepRow["agent"]) => steps.find((step) => step.agent === agent)?.output;
   const progress = scanProgressSchema.safeParse(outputOf("search"));
   const findings = marketFindingsSchema.safeParse(outputOf("competitors"));
 
   return (
     <>
-      <AgentTimeline steps={steps} />
-      {progress.success && <MarketplaceChecklist scans={progress.data.scans} />}
-      {findings.success ? (
-        <>
+      <LiveScan steps={steps} scans={progress.data?.scans ?? []} seconds={seconds} />
+      {findings.success && (
+        <div className="animate-rise">
           <MarketSection market={findings.data.market} competitors={findings.data.competitors} trend={null} />
           <CompetitorTable competitors={findings.data.competitors} />
-        </>
-      ) : (
-        <p className="mt-4 text-muted">Usually takes about a minute. You can leave and come back.</p>
+        </div>
       )}
     </>
   );
+}
+
+function useSecondsSince(startedAt: string): number {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const tick = () => setSeconds(Math.max(0, Math.floor((Date.now() - Date.parse(startedAt)) / 1000)));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [startedAt]);
+  return seconds;
 }
 
 /** Listens over Realtime, and polls as well in case the socket is blocked. */

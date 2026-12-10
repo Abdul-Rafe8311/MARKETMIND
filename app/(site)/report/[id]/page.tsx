@@ -46,7 +46,9 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
 }
 
 async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
-  if (report.status === "running") return <LiveReport reportId={report.id} initialSteps={await loadSteps(report.id)} />;
+  if (report.status === "running") {
+    return <LiveReport reportId={report.id} startedAt={report.created_at} initialSteps={await loadSteps(report.id)} />;
+  }
 
   const result = reportResultSchema.safeParse(report.result);
   if (report.status === "failed" || !result.success || !report.verdict || report.score === null) {
