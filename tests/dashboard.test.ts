@@ -3,8 +3,8 @@ import { toCsv } from "@/lib/csv";
 import { countReports } from "@/lib/report-stats";
 
 describe("countReports", () => {
-  it("leaves out reports with no verdict", () => {
-    const stats = countReports([{ verdict: "GO" }, { verdict: "GO" }, { verdict: "NO-GO" }, { verdict: null }]);
+  it("counts each verdict", () => {
+    const stats = countReports([{ verdict: "GO" }, { verdict: "GO" }, { verdict: "NO-GO" }]);
     expect(stats).toEqual({ total: 3, byVerdict: { GO: 2, RISKY: 0, "NO-GO": 1 } });
   });
 });

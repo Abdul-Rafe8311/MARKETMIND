@@ -2,6 +2,7 @@ import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Panel } from "@/components/app/panel";
+import { SignOutButton } from "@/components/app/sign-out-button";
 import { BillingButton } from "@/components/billing-button";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,15 @@ export default async function SettingsPage() {
               Manage billing
             </BillingButton>
           )}
+        </Panel>
+        <Panel title="Account">
+          <p className="mt-1 mb-4 text-muted">Signing out ends your session on every device.</p>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild variant="outline">
+              <Link href="/profile">Edit your name</Link>
+            </Button>
+            <SignOutButton />
+          </div>
         </Panel>
         <Panel title="Privacy">
           <p className="mt-1 text-muted">What we keep, and why.</p>

@@ -16,7 +16,7 @@ export function planActions(current: Plan | null): Record<Plan, ReactNode> {
 
 function FreeAction({ current }: { current: Plan | null }) {
   if (current === "free") return <p>You&apos;re on this plan.</p>;
-  if (current) return <p>Included in your plan.</p>;
+  if (current) return <BillingButton variant="outline">Cancel in billing</BillingButton>;
   return (
     <Button asChild variant="outline" className="w-full">
       <Link href="/login">Start free</Link>
@@ -36,7 +36,7 @@ function PlanAction({ plan, current, variant }: PlanActionProps) {
     );
   }
   if (current === plan) return <BillingButton variant={variant}>Manage billing</BillingButton>;
-  if (includesPlan(current, plan)) return <p>Included in your plan.</p>;
+  if (includesPlan(current, plan)) return <BillingButton variant={variant}>Switch to {name} in billing</BillingButton>;
   return (
     <BillingButton plan={plan} variant={variant}>
       Go {name}

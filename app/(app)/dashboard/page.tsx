@@ -13,7 +13,9 @@ import { unlockingPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { countReports } from "@/lib/report-stats";
 import { loadReportSummaries, type ReportSummary } from "@/lib/report-summary";
+import { loadTasks } from "@/lib/tasks";
 import type { ProfileRow } from "@/lib/supabase/types";
+import { pluralise } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -26,7 +28,7 @@ type DashboardProps = { searchParams: Promise<{ q?: string; upgraded?: string }>
 
 export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [{ q = "", upgraded }, profile] = await Promise.all([searchParams, requireProfile()]);
-  const reports = await loadReportSummaries(profile.id);
+  const [reports, { active }] = await Promise.all([loadReportSummaries(profile.id), loadTasks(profile.id)]);
   const unlocking = unlockingPlan(upgraded, profile.plan);
 
   return (
@@ -41,6 +43,14 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
           </Link>
         </Button>
       </div>
+      {active.length > 0 && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-ticket bg-card p-4">
+          <p className="font-semibold">Researching {active.length === 1 ? active[0].title : pluralise(active.length, "product")}</p>
+          <Button asChild variant="ticket">
+            <Link href="/researching">Watch live</Link>
+          </Button>
+        </div>
+      )}
       <div className="mt-6 rounded-2xl border border-edge bg-linear-to-br from-hero to-card p-5 sm:p-8">
         <h2 className="label-type mb-4 text-3xl text-balance sm:text-4xl">What do you want to sell?</h2>
         <StartResearch profile={profile} query={q} />

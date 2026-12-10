@@ -16,9 +16,6 @@ export const scanSchema = z.object({
 });
 export type Scan = z.infer<typeof scanSchema>;
 
-/** Saved on the search step while sources report in. */
-export const scanProgressSchema = z.object({ scans: z.array(scanSchema) });
-
 export const trendSchema = z.object({
   videoCount: z.number().int(),
   recentCount: z.number().int(),

@@ -24,6 +24,11 @@
   --color-nogo-fill: var(--nogo-fill);
   --color-on-nogo: var(--on-nogo);
 
+  /* --agent is set by each agent's panel on the Researching page. */
+  --color-agent: var(--agent, var(--ticket));
+  --color-flow-from: var(--flow-from);
+  --color-flow-to: var(--flow-to);
+
   /* Navy surfaces and blue borders, mixed from the theme so they follow it. */
   --color-card: color-mix(in oklab, var(--ticket) 9%, var(--paper));
   --color-edge: color-mix(in oklab, var(--ticket) 26%, var(--paper));
@@ -41,8 +46,36 @@
   --animate-drift: drift 18s ease-in-out infinite alternate;
   --animate-sweep: sweep 5s ease-in-out infinite alternate;
 
+  --animate-breathe: breathe 2.4s ease-in-out infinite alternate;
+  --animate-blink: blink 1s steps(2, jump-none) infinite;
+  --animate-travel: travel 2.6s linear infinite;
   --animate-fill-ring: fill-ring 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
+  @keyframes breathe {
+    from {
+      opacity: 0.35;
+    }
+  }
+  @keyframes blink {
+    to {
+      opacity: 0;
+    }
+  }
+  /* Along an offset-path. */
+  @keyframes travel {
+    from {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    to {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
   @keyframes slide-in {
     from {
       transform: translateX(-100%);
@@ -145,6 +178,28 @@
 /* The same clipped corner, on something smaller. */
 @utility tag-shape {
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+
+/* The faint circuit-board grid behind the agents. */
+@utility agent-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--ticket) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--ticket) 9%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* An agent's panel: navy glass, lit from the top in its own colour. */
+@utility agent-glass {
+  background:
+    radial-gradient(120% 45% at 50% 0%, color-mix(in oklab, var(--agent) 24%, transparent), transparent),
+    color-mix(in oklab, var(--agent) 5%, var(--panel));
+}
+
+@utility agent-halo {
+  box-shadow:
+    0 0 0 1px var(--agent),
+    0 0 26px color-mix(in oklab, var(--agent) 55%, transparent),
+    0 0 80px color-mix(in oklab, var(--agent) 22%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

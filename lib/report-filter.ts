@@ -16,13 +16,10 @@ type Compare = (a: ReportSummary, b: ReportSummary) => number;
 
 const newest: Compare = (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt);
 
-/** Reports without a score go last either way. */
 const byScore =
   (direction: 1 | -1): Compare =>
-  (a, b) => {
-    if (a.score === null || b.score === null) return Number(a.score === null) - Number(b.score === null);
-    return (a.score - b.score) * direction || newest(a, b);
-  };
+  (a, b) =>
+    (a.score - b.score) * direction || newest(a, b);
 
 const COMPARE: Record<ReportSort, Compare> = {
   newest,

@@ -35,6 +35,16 @@ export async function currentPlan(customerId: string): Promise<Plan> {
   return planForPrices(subscriptions.flatMap(({ items }) => items.data.map((item) => item.price.id)));
 }
 
+export type Billing = { date: string; ends: boolean };
+
+/** When a customer is next charged, or when a subscription they cancelled ends. */
+export async function loadBilling(customerId: string): Promise<Billing | null> {
+  const [subscription] = await payingSubscriptions(customerId);
+  if (!subscription) return null;
+  const seconds = subscription.cancel_at ?? subscription.items.data[0].current_period_end;
+  return { date: new Date(seconds * 1000).toISOString(), ends: subscription.cancel_at !== null || subscription.cancel_at_period_end };
+}
+
 let portalId: Promise<string> | undefined;
 
 /** Our billing portal settings, made once. Stripe's own default doesn't let people switch plans. */

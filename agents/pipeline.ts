@@ -1,6 +1,6 @@
 import "server-only";
 import type { ReviewsOutput } from "@/lib/schemas/agents";
-import type { Insights, MarketFindings, ReportResult, Scan } from "@/lib/schemas/report";
+import type { Insights, MarketFindings, ReportResult } from "@/lib/schemas/report";
 import type { OnCost, RunCost } from "@/lib/apify";
 import { includesPlan } from "@/lib/plans";
 import { saveReportCost } from "@/lib/report-cost";
@@ -13,7 +13,9 @@ import { runSearch } from "./search";
 import { runStrategist } from "./strategist";
 
 type Job = { reportId: string; query: string; plan: Plan };
-type Finding = { summary: string; output?: Json };
+type Finding = { summary: string; output?: Note };
+/** A piece of progress worth showing. Later ones add to earlier ones. */
+type Note = { [key: string]: Json };
 
 /** Runs all four agents and saves the report. Never throws. */
 export async function runPipeline(job: Job): Promise<void> {
@@ -31,38 +33,46 @@ export async function runPipeline(job: Job): Promise<void> {
 }
 
 async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise<void> {
-  const progress = trackScans(reportId);
   const search = await runStep(
     reportId,
     "search",
-    async () => {
-      const found = await runSearch(query, {
+    (note) =>
+      runSearch(query, {
         withSuppliers: includesPlan(plan, "max"),
-        onScan: progress.onScan,
+        onProduct: (product) => note({ product }),
+        onScan: (scans) => note({ scans }),
         onCost,
-      });
-      await progress.saved();
-      return found;
-    },
+      }),
     (found) => ({
       summary: `Found ${pluralise(found.listings.length, "listing")} for ${found.product}`,
-      output: { scans: found.scans },
+      output: { scans: found.scans, image: found.listings.find(({ image }) => image)?.image ?? null },
     }),
   );
 
-  const rivals = await runStep(reportId, "competitors", () => runCompetitors(search), (found) => ({
-    summary: `${pluralise(found.market.competitorCount, "competitor")}, from ${formatPrice(found.market.minPrice)} to ${formatPrice(found.market.maxPrice)}`,
-    output: {
-      product: search.product,
-      market: found.market,
-      competitors: found.competitors,
-    } satisfies MarketFindings,
-  }));
+  const rivals = await runStep(
+    reportId,
+    "competitors",
+    (note) => runCompetitors(search, (candidates) => note({ candidates })),
+    (found) => ({
+      summary: `${pluralise(found.market.competitorCount, "competitor")}, from ${formatPrice(found.market.minPrice)} to ${formatPrice(found.market.maxPrice)}`,
+      output: {
+        product: search.product,
+        market: found.market,
+        competitors: found.competitors,
+      } satisfies MarketFindings,
+    }),
+  );
 
   // Counts only: step rows are visible to free users.
-  const voice = await runStep(reportId, "reviews", () => runReviews(search.product), (found) => ({
-    summary: `Found ${pluralise(found.complaints.length, "complaint")} and ${pluralise(found.praises.length, "praise")}`,
-  })).catch((): ReviewsOutput => ({
+  const voice = await runStep(
+    reportId,
+    "reviews",
+    (note) => runReviews(search.product, (pages) => note({ pages })),
+    (found) => ({
+      summary: `Found ${pluralise(found.complaints.length, "complaint")} and ${pluralise(found.praises.length, "praise")}`,
+      output: { complaints: found.complaints.length, praises: found.praises.length },
+    }),
+  ).catch((): ReviewsOutput => ({
     complaints: [],
     praises: [],
     notes: ["Customer reviews couldn't be read for this report."],
@@ -103,34 +113,32 @@ async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise
   if (error) throw new Error(`Saving the report failed: ${error.message}`);
 }
 
-/** Runs one agent, recording its progress for the live timeline. */
+/** Runs one agent, recording its progress for the live screen. */
 async function runStep<T>(
   reportId: string,
   agent: AgentName,
-  run: () => Promise<T>,
+  run: (note: (part: Note) => void) => Promise<T>,
   describe: (output: T) => Finding,
 ): Promise<T> {
-  await saveStep(reportId, agent, { status: "running" });
+  let noted: Note = {};
+  // One save at a time, so an older one can't overwrite a newer one.
+  let saving = saveStep(reportId, agent, { status: "running" });
+  const note = (part: Note) => {
+    const output = (noted = { ...noted, ...part });
+    saving = saving.then(() => saveStep(reportId, agent, { output }));
+  };
+
   try {
-    const output = await run();
-    const { summary, output: publicOutput = null } = describe(output);
-    await saveStep(reportId, agent, { status: "done", summary, output: publicOutput });
-    return output;
+    const result = await run(note);
+    const { summary, output = {} } = describe(result);
+    await saving;
+    await saveStep(reportId, agent, { status: "done", summary, output: { ...noted, ...output } });
+    return result;
   } catch (error) {
+    await saving;
     await saveStep(reportId, agent, { status: "failed" });
     throw error;
   }
-}
-
-/** Saves checklist updates one at a time, so an older one can't overwrite a newer one. */
-function trackScans(reportId: string) {
-  let queue: Promise<void> = Promise.resolve();
-  return {
-    onScan: (scans: Scan[]) => {
-      queue = queue.then(() => saveStep(reportId, "search", { output: { scans } })).catch(console.error);
-    },
-    saved: () => queue,
-  };
 }
 
 async function saveStep(reportId: string, agent: AgentName, changes: Partial<StepRow>): Promise<void> {

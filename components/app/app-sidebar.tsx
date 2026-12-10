@@ -10,6 +10,7 @@ import {
   History,
   LayoutDashboard,
   Menu,
+  Radar,
   Search,
   Settings,
   X,
@@ -32,6 +33,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
       { href: "/new", label: "New product research", Icon: Search },
+      { href: "/researching", label: "Researching", Icon: Radar },
       { href: "/reports", label: "Research history", Icon: History },
     ],
   },

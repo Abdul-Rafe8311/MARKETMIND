@@ -1,5 +1,5 @@
-import type { CardId } from "@/lib/agent-progress";
 import { cn } from "@/lib/utils";
+import type { CardId } from "./agents";
 
 const PATHS: Record<Exclude<CardId, "amazon">, string> = {
   google:

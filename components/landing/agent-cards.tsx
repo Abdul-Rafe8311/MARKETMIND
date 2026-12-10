@@ -2,10 +2,9 @@
 
 import * as m from "framer-motion/m";
 import type { ReactNode } from "react";
-import type { CardId } from "@/lib/agent-progress";
 import { EXAMPLE } from "@/lib/example-report";
 import { cn, formatPrice } from "@/lib/utils";
-import { AGENT_NAMES } from "./agents";
+import { AGENT_NAMES, type CardId } from "./agents";
 import { Reveal } from "./reveal";
 import { Section, SectionHeading } from "./section";
 import { SourceMark } from "./source-mark";

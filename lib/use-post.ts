@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type PostResult<T> = { ok: true; data: T } | { ok: false; status: number };
 
@@ -11,6 +11,13 @@ type PostResult<T> = { ok: true; data: T } | { ok: false; status: number };
 export function usePost<T>(url: string, { reusable = false } = {}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // The back button can restore the page exactly as it was left: busy, with its button disabled.
+  useEffect(() => {
+    const reset = (event: PageTransitionEvent) => event.persisted && setBusy(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
 
   async function post(body: object = {}): Promise<PostResult<T>> {
     setBusy(true);

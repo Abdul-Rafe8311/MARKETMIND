@@ -3,22 +3,22 @@ import { filterReports, type ReportFilter } from "@/lib/report-filter";
 import type { ReportSummary } from "@/lib/report-summary";
 import type { Verdict } from "@/lib/supabase/types";
 
-const report = (id: string, title: string, verdict: Verdict | null, score: number | null, day: number): ReportSummary => ({
+const report = (id: string, title: string, verdict: Verdict, score: number, day: number): ReportSummary => ({
   id,
   title,
-  status: verdict ? "done" : "failed",
   verdict,
   score,
   createdAt: `2026-12-0${day}T00:00:00Z`,
   date: "",
   detail: "",
+  image: null,
+  suggestedPrice: null,
 });
 
 const REPORTS = [
   report("ice", "Ice roller", "GO", 75, 1),
   report("seat", "Dog car seat", "RISKY", 65, 3),
   report("bed", "Dog bed", "NO-GO", 20, 2),
-  report("lost", "Dog whistle", null, null, 4),
 ];
 
 const ids = (filter: Partial<ReportFilter>) =>
@@ -35,11 +35,11 @@ describe("report history", () => {
   });
 
   it.each([
-    ["newest", ["lost", "seat", "bed", "ice"]],
-    ["oldest", ["ice", "bed", "seat", "lost"]],
-    ["highest", ["ice", "seat", "bed", "lost"]],
-    ["lowest", ["bed", "seat", "ice", "lost"]],
-  ] as const)("sorts by %s, with unscored reports last by score", (sort, order) => {
+    ["newest", ["seat", "bed", "ice"]],
+    ["oldest", ["ice", "bed", "seat"]],
+    ["highest", ["ice", "seat", "bed"]],
+    ["lowest", ["bed", "seat", "ice"]],
+  ] as const)("sorts by %s", (sort, order) => {
     expect(ids({ sort })).toEqual(order);
   });
 });

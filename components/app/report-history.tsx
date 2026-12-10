@@ -24,7 +24,7 @@ const SORTS: { value: ReportSort; label: string }[] = [
   { value: "lowest", label: "Lowest score" },
 ];
 
-/** Every report, with search, a verdict filter and sorting. */
+/** Every finished report, with search, a verdict filter and sorting. */
 export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
   const [filter, setFilter] = useState(NO_FILTER);
   const shown = filterReports(reports, filter);

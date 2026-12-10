@@ -1,4 +1,4 @@
-import type { CardId } from "@/lib/agent-progress";
+export type CardId = "google" | "amazon" | "tiktok" | "reviews";
 
 /** The four agents, in the order the landing page tells the story. */
 export const AGENT_NAMES: Record<CardId, string> = {

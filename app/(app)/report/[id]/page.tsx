@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { PageShell } from "@/components/page-shell";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
-import { LiveReport } from "@/components/report/live-report";
 import { LockedInsights } from "@/components/report/locked-insights";
 import { MarketSection } from "@/components/report/market-section";
 import { MaxOffer } from "@/components/report/max-offer";
@@ -23,9 +22,9 @@ import { LOCKED_SECTIONS, PAID_SECTIONS } from "@/lib/report-sections";
 import { reportTitle } from "@/lib/report-title";
 import { insightsSchema, marginSchema, reportResultSchema, type Insights, type Margin } from "@/lib/schemas/report";
 import { loadSavedLinks } from "@/lib/saved";
-import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { ProfileRow, ReportRow, StepRow } from "@/lib/supabase/types";
+import { failIfStale } from "@/lib/tasks";
+import type { ProfileRow, ReportRow } from "@/lib/supabase/types";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Report" };
@@ -33,15 +32,13 @@ export const metadata: Metadata = { title: "Report" };
 // Never cached: every visitor sees only their own reports.
 export const dynamic = "force-dynamic";
 
-// Longer than the pipeline is allowed to run, so anything older has died.
-const STALE_AFTER_MS = 6 * 60 * 1000;
-
 type ReportPageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ upgraded?: string }> };
 
 export default async function ReportPage({ params, searchParams }: ReportPageProps) {
   const [{ id }, { upgraded }, profile] = await Promise.all([params, searchParams, requireProfile()]);
   if (!z.uuid().safeParse(id).success) notFound();
   const report = await loadReport(id, profile.id);
+  if (report.status === "running") redirect(`/researching?task=${id}`);
   const unlocking = unlockingPlan(upgraded, profile.plan);
 
   return (
@@ -54,15 +51,6 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
 
 async function ReportBody({ report, profile }: { report: ReportRow; profile: ProfileRow }) {
   const { plan } = profile;
-  if (report.status === "running") {
-    return (
-      <>
-        <PlainTitle report={report} />
-        <LiveReport reportId={report.id} startedAt={report.created_at} initialSteps={await loadSteps(report.id)} />
-      </>
-    );
-  }
-
   const result = reportResultSchema.safeParse(report.result);
   if (report.status === "failed" || !result.success || !report.verdict || report.score === null) {
     return (
@@ -116,7 +104,7 @@ async function ReportBody({ report, profile }: { report: ReportRow; profile: Pro
   );
 }
 
-/** Before there are findings to show beside it. */
+/** For when there are no findings to show beside it. */
 function PlainTitle({ report }: { report: ReportRow }) {
   return <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">{reportTitle(report)}: should you sell it?</h1>;
 }
@@ -153,16 +141,5 @@ async function loadReport(id: string, userId: string): Promise<ReportRow> {
   const supabase = await createServerSupabase();
   const { data: report } = await supabase.from("reports").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (!report) notFound();
-
-  const isStale = report.status === "running" && Date.now() - Date.parse(report.created_at) > STALE_AFTER_MS;
-  if (!isStale) return report;
-
-  await createAdminSupabase().rpc("fail_report", { p_report_id: id });
-  return { ...report, status: "failed" };
-}
-
-async function loadSteps(reportId: string): Promise<StepRow[]> {
-  const supabase = await createServerSupabase();
-  const { data } = await supabase.from("report_steps").select("*").eq("report_id", reportId);
-  return data ?? [];
+  return failIfStale(report);
 }

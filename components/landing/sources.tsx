@@ -3,10 +3,10 @@
 import { LayoutGroup } from "framer-motion";
 import * as m from "framer-motion/m";
 import { useRef } from "react";
-import type { CardId } from "@/lib/agent-progress";
 import { cn } from "@/lib/utils";
 import { SourceMark } from "./source-mark";
 import { useTurns } from "./use-turns";
+import type { CardId } from "./agents";
 
 const SOURCES: { id: CardId; name: string; detail: string }[] = [
   { id: "google", name: "Google Shopping", detail: "Listings and prices across stores" },

@@ -100,7 +100,7 @@
   --on-nogo: #ffffff;
 }
 
-/* The marketing pages: the dark theme, deepened to navy. Sits on a wrapper, so the app and login never see it. */
+/* The marketing and Researching pages: the dark theme, deepened to navy. Sits on a wrapper, so nothing else sees it. */
 .night {
   --paper: #03060f;
   --shelf: #081024;
@@ -111,4 +111,10 @@
   --hero: #0a1a44;
   --panel: #060c1d;
   --glow: #8fb4ff;
+  --agent-research: #3ee089;
+  --agent-analysis: #f2dc4a;
+  --agent-writing: #4db5ff;
+  --agent-decision: #ff8a4c;
+  --flow-from: #6fd3ff;
+  --flow-to: #b667ff;
 }

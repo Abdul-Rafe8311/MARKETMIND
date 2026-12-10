@@ -11,7 +11,7 @@ export async function POST() {
   if (!profile.stripe_customer_id) {
     return NextResponse.json({ error: "There's no billing to manage yet." }, { status: 400 });
   }
-  const returnUrl = `${publicEnv("NEXT_PUBLIC_APP_URL")}/dashboard`;
+  const returnUrl = `${publicEnv("NEXT_PUBLIC_APP_URL")}/subscription`;
   try {
     return NextResponse.json({ url: await createPortalUrl(profile.stripe_customer_id, returnUrl) });
   } catch (error) {

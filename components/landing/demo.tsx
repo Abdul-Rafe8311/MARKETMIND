@@ -4,10 +4,9 @@ import { useInView, useReducedMotion } from "framer-motion";
 import * as m from "framer-motion/m";
 import { Check, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import type { CardId } from "@/lib/agent-progress";
 import { EXAMPLE } from "@/lib/example-report";
 import { cn, formatPrice } from "@/lib/utils";
-import { AGENT_NAMES } from "./agents";
+import { AGENT_NAMES, type CardId } from "./agents";
 import { ScoreDial } from "./score-dial";
 import { SourceMark } from "./source-mark";
 

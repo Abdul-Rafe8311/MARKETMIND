@@ -15,6 +15,7 @@ describe("a whole report in mock mode", () => {
     const updates: Scan[][] = [];
     const search = await runSearch("posture corrector", {
       withSuppliers: true,
+      onProduct: () => {},
       onScan: (scans) => updates.push(scans),
       onCost: () => {},
     });

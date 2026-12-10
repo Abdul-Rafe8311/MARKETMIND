@@ -1,57 +1,48 @@
 import "server-only";
-import { reportTitle } from "./report-title";
-import { reportResultSchema } from "./schemas/report";
+import { z } from "zod";
+import { loadCompletionTimes } from "./completion-times";
+import { loadFinishedReports, type FinishedReport } from "./finished-reports";
+import { insightsSchema } from "./schemas/report";
 import { createServerSupabase } from "./supabase/server";
-import type { ReportRow, ReportStatus, Verdict } from "./supabase/types";
 import { formatDate, formatPrice, pluralise } from "./utils";
 
 const MAX_REPORTS = 200;
 
 /** Just what a report's card shows, so a list doesn't send whole reports to the browser. */
-export type ReportSummary = {
-  id: string;
-  title: string;
-  status: ReportStatus;
-  verdict: Verdict | null;
-  score: number | null;
-  createdAt: string;
+export type ReportSummary = Omit<FinishedReport, "result"> & {
   date: string;
   detail: string;
+  image: string | null;
+  /** Null on the free plan, where it's locked. */
+  suggestedPrice: number | null;
 };
 
-type ListedRow = Pick<ReportRow, "id" | "query" | "result" | "status" | "verdict" | "score" | "created_at">;
-
-/** Newest first. */
+/** Finished reports only, newest first. */
 export async function loadReportSummaries(userId: string): Promise<ReportSummary[]> {
+  const [reports, completed, prices] = await Promise.all([
+    loadFinishedReports(userId, MAX_REPORTS),
+    loadCompletionTimes(),
+    loadSuggestedPrices(),
+  ]);
+  return reports.map(({ result, ...report }) => {
+    const { competitorCount, minPrice, maxPrice } = result.market;
+    return {
+      ...report,
+      date: formatDate(completed.get(report.id) ?? report.createdAt),
+      detail: `${pluralise(competitorCount, "listing")}, ${formatPrice(minPrice)} to ${formatPrice(maxPrice)}`,
+      image: result.competitors.find(({ image }) => image)?.image ?? null,
+      suggestedPrice: prices.get(report.id) ?? null,
+    };
+  });
+}
+
+const pricedSchema = z.object({ report_id: z.string(), content: insightsSchema });
+
+/** Row-level security returns nothing here to someone on the free plan. */
+async function loadSuggestedPrices(): Promise<Map<string, number>> {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase
-    .from("reports")
-    .select("id, query, result, status, verdict, score, created_at")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(MAX_REPORTS);
-  if (error) throw new Error(`Loading reports failed: ${error.message}`);
-  return data.map(summarise);
-}
-
-export function summarise(report: ListedRow): ReportSummary {
-  const { id, status, verdict, score, created_at } = report;
-  return {
-    id,
-    title: reportTitle(report),
-    status,
-    verdict,
-    score,
-    createdAt: created_at,
-    date: formatDate(created_at),
-    detail: describe(report),
-  };
-}
-
-function describe({ status, result }: ListedRow): string {
-  if (status === "running") return "Researching, watch it live";
-  const parsed = reportResultSchema.safeParse(result);
-  if (!parsed.success) return "Didn't finish, so it wasn't counted";
-  const { competitorCount, minPrice, maxPrice } = parsed.data.market;
-  return `${pluralise(competitorCount, "listing")}, ${formatPrice(minPrice)} to ${formatPrice(maxPrice)}`;
+  const { data, error } = await supabase.from("report_insights").select("report_id, content").limit(MAX_REPORTS);
+  if (error) console.error("Loading suggested prices failed:", error.message);
+  const rows = (data ?? []).flatMap((row) => pricedSchema.safeParse(row).data ?? []);
+  return new Map(rows.map(({ report_id, content }) => [report_id, content.strategy.suggestedPrice]));
 }

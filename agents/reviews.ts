@@ -11,7 +11,7 @@ const MAX_SOURCE_CHARS = 1000;
 type Source = { text: string; url: string | null };
 
 /** Reads what customers say and groups it into complaints and praises. */
-export async function runReviews(product: string): Promise<ReviewsOutput> {
+export async function runReviews(product: string, onPages: (count: number) => void = () => {}): Promise<ReviewsOutput> {
   const [reddit, reviewSites] = await Promise.allSettled([
     searchWeb({ purpose: "reddit", query: `${product} worth it problems`, maxResults: MAX_PAGES, includeDomains: ["reddit.com"] }),
     searchWeb({ purpose: "reviews", query: `${product} customer reviews complaints`, maxResults: MAX_PAGES, excludeDomains: ["reddit.com"] }),
@@ -20,6 +20,7 @@ export async function runReviews(product: string): Promise<ReviewsOutput> {
   const sources = [reddit, reviewSites]
     .flatMap(valueOrEmpty)
     .map((page): Source => ({ text: page.content.slice(0, MAX_SOURCE_CHARS), url: page.url }));
+  onPages(sources.length);
   if (sources.length === 0) {
     return { complaints: [], praises: [], notes: ["Not enough public reviews to summarise."] };
   }

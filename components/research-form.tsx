@@ -13,7 +13,7 @@ export function ResearchForm({ initialQuery }: { initialQuery: string }) {
   async function start(event: FormEvent) {
     event.preventDefault();
     const result = await post({ query });
-    if (result.ok) return router.push(`/report/${result.data.reportId}`);
+    if (result.ok) return router.push(`/researching?task=${result.data.reportId}`);
     if (result.status === 402) router.refresh();
   }
 
