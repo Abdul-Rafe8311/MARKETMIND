@@ -7,9 +7,9 @@ import { monthlyPrice, PLANS } from "@/lib/plans";
 import { SAMPLES, SAMPLES_DATE } from "@/lib/samples";
 
 const AGENTS = [
-  { name: "Search", job: "Scans Amazon, Walmart, eBay, Target, Etsy, Shopify stores and AliExpress at once." },
-  { name: "Competitors", job: "Compares prices, ratings and best-seller ranks, and drops the look-alikes." },
-  { name: "Reviews", job: "Reads what buyers say on Amazon and Reddit, and pulls out what they hate." },
+  { name: "Search", job: "Scans Amazon, Walmart, eBay, Target, Etsy and Shopify stores at once." },
+  { name: "Competitors", job: "Compares prices, ratings and review counts, and drops the look-alikes." },
+  { name: "Reviews", job: "Reads what buyers say on Reddit and review sites, and pulls out what they hate." },
   { name: "Strategist", job: "Weighs it all into GO, RISKY or NO-GO, with a price and a plan to win." },
 ];
 

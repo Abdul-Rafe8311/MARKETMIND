@@ -6,6 +6,6 @@ As the owner, I want building and testing to cost nothing, so the free tiers las
 - [x] Fixtures come from one real "posture corrector" report
 - [x] A test runs all four agents on fixtures and proves nothing goes over the network
 - [x] Real responses are cached in Supabase for 7 days
-- [x] At most 10 Amazon products and 20 reviews per report
+- [x] At most 5 Amazon products and 5 TikTok videos per report; AliExpress for Max only; nothing past $7 of Apify a month
 - [x] Groq calls wait and retry when rate limited
 - [x] Three real reports are saved as samples on the landing page (story 7)

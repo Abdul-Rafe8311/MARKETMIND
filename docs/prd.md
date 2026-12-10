@@ -86,7 +86,7 @@ Upgrade moments: the blurred sections, running out of reports ("You've used this
 - **Why Max:** sellers testing daily need volume, and want to know what they'd earn and when rivals move. Those three features only matter once you are serious about a product.
 - **Why three free a month and not a trial:** enough to compare a few ideas and come back next month, while the plan to win stays locked.
 - **How resets work:** every plan resets a month after sign-up or after paying, on the same day each month. Unused reports don't carry over.
-- **Margin check:** about $0.15 of API cost per new product, measured 10 Dec 2026; repeats within 7 days are free. A maxed-out Pro costs $3 of $10, and a maxed-out Max $7.50 of $30. A free user can cost up to $0.45 a month, so Apify's free $5 covers about 11 busy free users. Daily price checks add about one Google Shopping search per watched product.
+- **Margin check:** about $0.02 of Apify cost per new product ($0.05 on Max), from the actors' prices; repeats within 7 days are free. A maxed-out Pro costs about $0.40 of $10, and a maxed-out Max about $2.50 of $30. Spending stops at $7 a month. Daily price checks add about one Google Shopping search per watched product.
 
 ## First 100 paying users
 

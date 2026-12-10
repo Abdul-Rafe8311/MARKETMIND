@@ -1,34 +1,46 @@
 import "server-only";
 import type { ReviewsOutput } from "@/lib/schemas/agents";
 import type { Insights, MarketFindings, ReportResult, Scan } from "@/lib/schemas/report";
+import type { OnCost, RunCost } from "@/lib/apify";
+import { includesPlan } from "@/lib/plans";
+import { saveReportCost } from "@/lib/report-cost";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import type { AgentName, Json, StepRow } from "@/lib/supabase/types";
+import type { AgentName, Json, Plan, StepRow } from "@/lib/supabase/types";
 import { formatPrice, pluralise } from "@/lib/utils";
 import { runCompetitors } from "./competitors";
 import { runReviews } from "./reviews";
 import { runSearch } from "./search";
 import { runStrategist } from "./strategist";
 
+type Job = { reportId: string; query: string; plan: Plan };
 type Finding = { summary: string; output?: Json };
 
 /** Runs all four agents and saves the report. Never throws. */
-export async function runPipeline(reportId: string, query: string): Promise<void> {
+export async function runPipeline(job: Job): Promise<void> {
+  const { reportId } = job;
+  const costs: RunCost[] = [];
   try {
-    await research(reportId, query);
+    await research(job, (cost) => costs.push(cost));
   } catch (error) {
     console.error(`Report ${reportId} failed:`, error);
     const { error: saveError } = await createAdminSupabase().rpc("fail_report", { p_report_id: reportId });
     if (saveError) console.error(`Report ${reportId} could not be marked failed:`, saveError.message);
+  } finally {
+    await saveReportCost(reportId, costs);
   }
 }
 
-async function research(reportId: string, query: string): Promise<void> {
+async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise<void> {
   const progress = trackScans(reportId);
   const search = await runStep(
     reportId,
     "search",
     async () => {
-      const found = await runSearch(query, progress.onScan);
+      const found = await runSearch(query, {
+        withSuppliers: includesPlan(plan, "max"),
+        onScan: progress.onScan,
+        onCost,
+      });
       await progress.saved();
       return found;
     },
@@ -48,7 +60,7 @@ async function research(reportId: string, query: string): Promise<void> {
   }));
 
   // Counts only: step rows are visible to free users.
-  const voice = await runStep(reportId, "reviews", () => runReviews(search.product, rivals.amazonUrls), (found) => ({
+  const voice = await runStep(reportId, "reviews", () => runReviews(search.product), (found) => ({
     summary: `Found ${pluralise(found.complaints.length, "complaint")} and ${pluralise(found.praises.length, "praise")}`,
   })).catch((): ReviewsOutput => ({
     complaints: [],

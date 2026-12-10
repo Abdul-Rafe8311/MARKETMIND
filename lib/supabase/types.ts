@@ -57,6 +57,7 @@ export type PriceSnapshotRow = {
   checked_at: string;
 };
 
+type ReportCostRow = { report_id: string; apify_usd: number; runs: Json; created_at: string };
 type CacheRow = { key: string; source: string; data: Json; expires_at: string };
 type StripeEventRow = { id: string; created_at: string };
 
@@ -72,6 +73,7 @@ export type Database = {
       report_margins: Table<MarginRow>;
       price_watches: Table<PriceWatchRow>;
       price_snapshots: Table<PriceSnapshotRow>;
+      report_costs: Table<ReportCostRow>;
       cache: Table<CacheRow>;
       stripe_events: Table<StripeEventRow>;
     };

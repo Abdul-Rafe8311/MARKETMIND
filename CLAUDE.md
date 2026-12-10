@@ -23,7 +23,7 @@ Never claim exact competitor sales numbers — they aren't public.
 - Next.js 15 (App Router) + TypeScript (strict) + Tailwind + shadcn/ui
 - Supabase: Auth (Google + email magic link), Postgres, Realtime
 - Vercel AI SDK + Groq (`@ai-sdk/groq`) with Zod `generateObject` for every agent
-- Serper (Google Shopping), Tavily (search + extract), Apify (Amazon products/reviews), Shopify `/products.json`
+- Serper (Google Shopping), Tavily (search + extract), Apify (Amazon products, TikTok, AliExpress for Max; capped at $7/month), Shopify `/products.json`
 - Stripe (test mode), Recharts, deploy on Vercel
 
 ## Agent pipeline
@@ -31,7 +31,7 @@ Never claim exact competitor sales numbers — they aren't public.
 
 1. `agents/search.ts` — normalise query, Serper Google Shopping → candidate products/sellers
 2. `agents/competitors.ts` — Apify Amazon search + Shopify `/products.json` for found stores → competitor list + price stats
-3. `agents/reviews.ts` — Apify Amazon reviews + Tavily (Reddit, review sites) → complaints/praises
+3. `agents/reviews.ts` — Tavily (Reddit, review sites); no Apify, to save cost → complaints/praises
 4. `agents/strategist.ts` — Groq → verdict, score, price, angle, hooks
 
 Each agent: typed input/output (Zod in `lib/schemas/`), one responsibility, errors caught so one failing source degrades gracefully instead of failing the report. Cache every external API call in `cache` table (query hash + source, 7-day expiry) to save free-tier credits.

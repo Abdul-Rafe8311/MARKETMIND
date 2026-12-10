@@ -1,5 +1,6 @@
 import { searchAliExpress } from "@/lib/aliexpress";
 import { searchAmazon } from "@/lib/amazon";
+import { ApifyCapError, type OnCost } from "@/lib/apify";
 import type { SearchOutput } from "@/lib/schemas/agents";
 import { SCANNED, type Competitor, type Scan, type ScanName } from "@/lib/schemas/report";
 import { searchGoogleShopping } from "@/lib/serper";
@@ -18,15 +19,21 @@ const GOOGLE_LIMIT_MS = 15_000;
 const APIFY_LIMIT_MS = 50_000;
 const STORES_LIMIT_MS = 20_000;
 
-export type OnScan = (scans: Scan[]) => void;
+export type ScanOptions = {
+  /** Supplier prices feed the profit margin, which only Max users see. */
+  withSuppliers: boolean;
+  onScan: (scans: Scan[]) => void;
+  onCost: OnCost;
+};
 
 /** Searches every source at once. One that fails or stalls never stops the others. */
 export async function scanMarketplaces(
   product: string,
   link: URL | null,
-  onScan: OnScan,
+  { withSuppliers, onScan, onCost }: ScanOptions,
 ): Promise<Omit<SearchOutput, "product">> {
-  const scans = new Map<ScanName, Scan>(SCANNED.map((name) => [name, { name, status: "scanning", count: 0 }]));
+  const included = SCANNED.filter((name) => name !== "AliExpress" || withSuppliers);
+  const scans = new Map<ScanName, Scan>(included.map((name) => [name, { name, status: "scanning", count: 0 }]));
   const snapshot = () => [...scans.values()];
   onScan(snapshot());
 
@@ -45,7 +52,8 @@ export async function scanMarketplaces(
       return items;
     } catch (error) {
       console.error(`${names.join(", ")} failed:`, error);
-      for (const name of names) scans.set(name, { name, status: "failed", count: 0 });
+      const status = error instanceof ApifyCapError ? "unavailable" : "failed";
+      for (const name of names) scans.set(name, { name, status, count: 0 });
       throw error;
     } finally {
       onScan(snapshot());
@@ -59,10 +67,10 @@ export async function scanMarketplaces(
       GOOGLE_LIMIT_MS,
       (item, name) => item.marketplace === name,
     ),
-    scan(["Amazon"], searchAmazon(product), APIFY_LIMIT_MS),
+    scan(["Amazon"], searchAmazon(product, onCost), APIFY_LIMIT_MS),
     scan(["Shopify"], searchShopifyStores(product, link), STORES_LIMIT_MS),
-    scan(["AliExpress"], searchAliExpress(product), APIFY_LIMIT_MS),
-    scan(["TikTok"], searchTikTok(product), APIFY_LIMIT_MS),
+    withSuppliers ? scan(["AliExpress"], searchAliExpress(product, onCost), APIFY_LIMIT_MS) : [],
+    scan(["TikTok"], searchTikTok(product, onCost), APIFY_LIMIT_MS),
   ]);
 
   return {
@@ -80,7 +88,10 @@ function valueOr<T>(result: PromiseSettledResult<T[]>): T[] {
 
 export function describeFailures(scans: Scan[]): string[] {
   const failed = scans.filter((scan) => scan.status === "failed").map(({ name }) => (name === "Other" ? "other stores" : name));
-  return failed.length > 0 ? [`Not included because they didn't respond: ${failed.join(", ")}.`] : [];
+  return [
+    ...scans.filter((scan) => scan.status === "unavailable").map(({ name }) => `${name} data unavailable.`),
+    ...(failed.length > 0 ? [`Not included because they didn't respond: ${failed.join(", ")}.`] : []),
+  ];
 }
 
 /** Finds independent stores on the web, then checks which run on Shopify and sell this. */

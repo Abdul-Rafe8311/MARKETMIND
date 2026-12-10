@@ -8,7 +8,7 @@ export function MaxOffer({ reportId }: { reportId: string }) {
     <Section title="Go further with Max">
       <div className="bg-shelf p-6 sm:p-8">
         <ul className="list-disc space-y-1 pl-5">
-          <li>Your profit per sale, estimated from AliExpress supplier prices</li>
+          <li>Your profit per sale on new reports, estimated from AliExpress supplier prices</li>
           <li>Price watch, which checks what competitors charge every day</li>
           <li>PDF export, plus {PLANS.max.reports} reports a month</li>
         </ul>

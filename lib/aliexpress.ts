@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
-import { runActor } from "./apify";
-import { cachedList } from "./cache";
+import { runActor, type OnCost } from "./apify";
+import { cachedList, normaliseQuery } from "./cache";
 import { supplierOfferSchema, type SupplierOffer } from "./schemas/agents";
 
 // The actor also returns units sold. MarketMind never reports sales, so it is left out.
@@ -12,10 +12,10 @@ const itemSchema = z.object({
 });
 
 /** What suppliers charge, before shipping. */
-export function searchAliExpress(query: string): Promise<SupplierOffer[]> {
+export function searchAliExpress(query: string, onCost: OnCost): Promise<SupplierOffer[]> {
   return cachedList({
     source: "aliexpress",
-    input: { query },
+    input: { query: normaliseQuery(query) },
     schema: supplierOfferSchema,
     fetcher: async () => {
       const items = await runActor({
@@ -24,6 +24,8 @@ export function searchAliExpress(query: string): Promise<SupplierOffer[]> {
         itemSchema,
         seconds: 30,
         memoryMb: 256,
+        maxCostUsd: 0.1,
+        onCost,
       });
       return items.map((item) => ({ name: item.title, price: item.sale_price }));
     },

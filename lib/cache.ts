@@ -16,6 +16,11 @@ type CachedList<T> = {
   fetcher: () => Promise<T[]>;
 };
 
+/** One cache entry for "Ice Roller!", "ice  roller" and the like. */
+export function normaliseQuery(query: string): string {
+  return query.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
 /** A list from one outside service, saved for a week to spare its credits. */
 export function cachedList<T extends Json>(request: CachedList<T>): Promise<T[]> {
   return withFixture({

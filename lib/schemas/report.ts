@@ -11,7 +11,7 @@ export type ScanName = (typeof SCANNED)[number];
 /** One line of the "Marketplaces scanned" checklist. */
 export const scanSchema = z.object({
   name: z.enum(SCANNED),
-  status: z.enum(["scanning", "found", "empty", "failed"]),
+  status: z.enum(["scanning", "found", "empty", "failed", "unavailable"]),
   count: z.number().int(),
 });
 export type Scan = z.infer<typeof scanSchema>;

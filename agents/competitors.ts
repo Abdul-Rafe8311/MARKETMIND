@@ -21,7 +21,6 @@ export async function runCompetitors(search: SearchOutput): Promise<CompetitorsO
   return {
     market: measureMarket(rivals),
     competitors: pickShown(rivals),
-    amazonUrls: rivals.filter((rival) => /amazon\.com/.test(rival.link)).slice(0, 2).map((rival) => rival.link),
     supplierPrices: suppliers.map((offer) => offer.price),
   };
 }

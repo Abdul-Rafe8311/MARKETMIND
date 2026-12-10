@@ -7,10 +7,7 @@
     "reviewCount": 50,
     "link": "https://www.amazon.com/dp/B0HS9HWX3H",
     "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 11,
-      "category": "Back Braces"
-    }
+    "bestSellerRank": null
   },
   {
     "name": "Fit Geno Posture Corrector for Women & Men, Back Shoulder Support Brace",
@@ -20,10 +17,7 @@
     "reviewCount": 6959,
     "link": "https://www.amazon.com/dp/B09ZQ2QSXS",
     "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 2,
-      "category": "Back Braces"
-    }
+    "bestSellerRank": null
   },
   {
     "name": "Posture Corrector for Women and Men, Adjustable Upper Back Brace",
@@ -33,10 +27,7 @@
     "reviewCount": 43,
     "link": "https://www.amazon.com/dp/B0HC3RJ8N9",
     "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 8,
-      "category": "Back Braces"
-    }
+    "bestSellerRank": null
   },
   {
     "name": "Posture Corrector for Women and Men, Adjustable Upper Back Brace for Clavicle Support and Providing Pain Relief from Neck, Shoulder, and Upper Back (S/M)",
@@ -46,10 +37,7 @@
     "reviewCount": 3987,
     "link": "https://www.amazon.com/dp/B08VNHZMFK",
     "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 9,
-      "category": "Back Braces"
-    }
+    "bestSellerRank": null
   },
   {
     "name": "Posture Corrector for Women & Men, Adjustable Breathable Upper Back Support",
@@ -59,48 +47,6 @@
     "reviewCount": 3,
     "link": "https://www.amazon.com/dp/B0HQNLSDT5",
     "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 86,
-      "category": "Back Braces"
-    }
-  },
-  {
-    "name": "Posture Corrector for Men and Women - Adjustable Full Back Brace",
-    "store": "Amazon",
-    "price": 48.5,
-    "rating": 5,
-    "reviewCount": 68,
-    "link": "https://www.amazon.com/dp/B0HJZR52JM",
-    "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 1307,
-      "category": "Back Braces"
-    }
-  },
-  {
-    "name": "Fit Geno Posture Corrector for Women & Men, Back Shoulder Support Brace",
-    "store": "Amazon",
-    "price": 26.24,
-    "rating": 4,
-    "reviewCount": 6959,
-    "link": "https://www.amazon.com/dp/B0H7SWQXQB",
-    "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 2,
-      "category": "Back Braces"
-    }
-  },
-  {
-    "name": "ComfyBrace Posture Corrector for Men and Women, Back Brace Straightener",
-    "store": "Amazon",
-    "price": 26.97,
-    "rating": 3.9,
-    "reviewCount": 47215,
-    "link": "https://www.amazon.com/dp/B07ZQPKTVV",
-    "marketplace": "Amazon",
-    "bestSellerRank": {
-      "rank": 1,
-      "category": "Back Braces"
-    }
+    "bestSellerRank": null
   }
 ]

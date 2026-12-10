@@ -25,6 +25,6 @@ Do these in order. Steps 1 to 3 need the account owner.
 ## Check it
 
 - Sign in from a private window, with an account that isn't in the Supabase team.
-- Research five products, one at a time (about $0.15 of Apify each).
+- Research five products, one at a time (about $0.02 of Apify each).
 - Pay with `4242 4242 4242 4242`: Free to Pro, then Pro to Max. The report should unlock by itself.
 - Vercel, Settings, Cron Jobs lists `/api/cron/price-watch`.

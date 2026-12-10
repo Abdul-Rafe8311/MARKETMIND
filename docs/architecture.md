@@ -13,7 +13,7 @@ flowchart LR
   R -.after.-> P[agents/pipeline]
   P --> S1[search] --> S2[competitors] --> S3[reviews] --> S4[strategist]
   S1 -->|in parallel| X[Serper, Amazon, AliExpress, TikTok, Shopify]
-  S3 --> Y[Amazon reviews, Tavily]
+  S3 --> Y[Tavily]
   S1 & S2 & S3 & S4 --> G[Groq]
   P -->|report_steps, reports| DB
   DB -->|Realtime| B
@@ -80,6 +80,7 @@ Full SQL: `supabase/migrations/`, run in order.
 | `report_insights` | customer voice and strategy | own rows **and plan = pro or max** | service role |
 | `report_margins` | profit estimate | own rows **and plan = max** | service role |
 | `price_watches`, `price_snapshots` | watched reports and their price history | own rows **and plan = max** | service role |
+| `report_costs` | what each report cost on Apify | nothing | service role |
 | `cache` | external responses, 7 days | nothing | service role |
 | `stripe_events` | processed webhook ids | nothing | service role |
 
@@ -104,7 +105,7 @@ Each agent is `(input) => Promise<Output>` in its own file, with Zod types in `l
 | --- | --- | --- | --- | --- |
 | search | raw query or link | resolve link to a name, then scan every source in parallel | `product`, `listings[]`, `suppliers[]`, `trend`, `scans[]` | unresolved name: use raw text. Failed source: noted |
 | competitors | search output | dedupe, filter to true rivals and suppliers, measure the market | `competitors[]`, `market`, `supplierPrices[]` | no competitors at all: report fails |
-| reviews | product + Amazon links | Apify reviews + Tavily (Reddit, review sites) | `complaints[]`, `praises[]` | empty lists plus a note |
+| reviews | product | Tavily (Reddit, review sites) | `complaints[]`, `praises[]` | empty lists plus a note |
 | strategist | everything above | score, reason, price, angle, 3 hooks, margin | `verdict` (free), `strategy` and `margin` (locked) | report fails, credit returned |
 
 ## Sources
@@ -112,14 +113,14 @@ Each agent is `(input) => Promise<Output>` in its own file, with Zod types in `l
 | Source | Through | Gives | Checklist lines |
 | --- | --- | --- | --- |
 | Google Shopping | Serper | price, rating, review count; seller name decides the group | Walmart, eBay, Target, Etsy, Other stores |
-| Amazon | Apify `junglee~amazon-crawler` | price, rating, best-seller rank | Amazon |
+| Amazon | Apify `alfalfa~amazon-product-scraper`, top 5 | price, rating, review count | Amazon |
 | Independent stores | Tavily, then `/meta.json` (dollars only) and `/products.json` | price | Shopify stores |
-| AliExpress | Apify `thirdwatch~aliexpress-product-scraper` | supplier price | AliExpress |
-| TikTok | Apify `clockworks~tiktok-scraper` | views and dates of the top 8 videos | TikTok |
+| AliExpress | Apify `thirdwatch~aliexpress-product-scraper` | supplier price, for Max users only | AliExpress |
+| TikTok | Apify `clockworks~tiktok-scraper` | views and dates of the top 5 videos | TikTok |
 
-**Learned from real runs:** Amazon's quick mode has no product links, so details stay on. The TikTok and review actors reject a spending cap under $0.50. Unfiltered Amazon reviews are nearly all 5 stars, so critical and positive ones are fetched separately.
+**Learned from real runs:** the TikTok actor rejects a spending limit under $0.50 a run.
 
-**Cost and speed, measured 10 Dec 2026:** about 34 seconds and $0.15 of Apify credit per new product; repeats within 7 days are free. Apify's free plan ($5 a month, 5 jobs at once) covers about 30 new products, one report at a time: a report runs three jobs, so two at once can lose a source.
+**Cost and speed, measured 10 Dec 2026:** before the cuts, about 34 seconds and $0.22 of Apify credit per new product. **Expected now, from the actors' prices:** about $0.02, or $0.05 for Max; repeats within 7 days are free. Apify's free plan ($5 a month) runs 5 jobs at once, and a report uses two (three for Max).
 
 ## Realtime progress
 
@@ -127,9 +128,9 @@ The page renders current state on the server, then subscribes to `report_steps` 
 
 ## Caching and credits
 
-Limits per report: 8 Amazon products and 20 reviews. `npm test` spends nothing; `LIVE_TESTS=true npm test` also calls Groq.
+Limits per report: 5 Amazon products, 5 TikTok videos, and 10 suppliers for Max. Over $7 of Apify a month, read from Apify's own bill before each run, Apify is skipped and the report says "Amazon data unavailable". Each report's cost goes to the server log and the `report_costs` table. `npm test` spends nothing; `LIVE_TESTS=true npm test` also calls Groq.
 
-`cached(source, input, fetcher)` keys on `source + sha256(JSON input)`. Successful, non-empty responses live 7 days. A cache error never fails a request.
+`cached(source, input, fetcher)` keys on `source + sha256(JSON input)`. Apify searches ignore case, spacing and punctuation. Successful, non-empty responses live 7 days. A cache error never fails a request.
 
 ## Stripe
 

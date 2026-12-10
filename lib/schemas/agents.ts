@@ -27,7 +27,6 @@ export type SearchOutput = z.infer<typeof searchOutputSchema>;
 export const competitorsOutputSchema = z.object({
   market: marketSchema,
   competitors: z.array(competitorSchema),
-  amazonUrls: z.array(z.string()),
   supplierPrices: z.array(z.number().positive()),
 });
 export type CompetitorsOutput = z.infer<typeof competitorsOutputSchema>;

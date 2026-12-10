@@ -13,9 +13,13 @@ describe("a whole report in mock mode", () => {
     const liveFetch = vi.spyOn(globalThis, "fetch");
 
     const updates: Scan[][] = [];
-    const search = await runSearch("posture corrector", (scans) => updates.push(scans));
+    const search = await runSearch("posture corrector", {
+      withSuppliers: true,
+      onScan: (scans) => updates.push(scans),
+      onCost: () => {},
+    });
     const rivals = await runCompetitors(search);
-    const voice = await runReviews(search.product, rivals.amazonUrls);
+    const voice = await runReviews(search.product);
     const decision = await runStrategist({ search, rivals, voice });
 
     expect(updates[0].every((scan) => scan.status === "scanning")).toBe(true);

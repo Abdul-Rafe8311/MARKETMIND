@@ -18,7 +18,9 @@ export async function POST(request: Request) {
   }
   const { query } = body.data;
 
-  const { data: reportId, error } = await createAdminSupabase().rpc("start_report", {
+  const admin = createAdminSupabase();
+  const { data: profile } = await admin.from("profiles").select("plan").eq("id", user.id).maybeSingle();
+  const { data: reportId, error } = await admin.rpc("start_report", {
     p_user_id: user.id,
     p_query: query,
   });
@@ -30,6 +32,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "You've used all your reports this month." }, { status: 402 });
   }
 
-  after(() => runPipeline(reportId, query));
+  after(() => runPipeline({ reportId, query, plan: profile?.plan ?? "free" }));
   return NextResponse.json({ reportId }, { status: 201 });
 }

@@ -1,13 +1,13 @@
 import { ask } from "@/lib/ai";
 import { productAnswerSchema, type SearchOutput } from "@/lib/schemas/agents";
 import { readPage } from "@/lib/tavily";
-import { scanMarketplaces, type OnScan } from "./sources";
+import { scanMarketplaces, type ScanOptions } from "./sources";
 
 /** Works out what the product is, then searches every marketplace for it. */
-export async function runSearch(query: string, onScan: OnScan): Promise<SearchOutput> {
+export async function runSearch(query: string, options: ScanOptions): Promise<SearchOutput> {
   const link = parseLink(query);
   const product = await identifyProduct(query, link);
-  return { product, ...(await scanMarketplaces(product, link, onScan)) };
+  return { product, ...(await scanMarketplaces(product, link, options)) };
 }
 
 export function parseLink(query: string): URL | null {

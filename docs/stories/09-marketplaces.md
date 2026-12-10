@@ -3,7 +3,7 @@
 As a seller, I want every marketplace checked at once, so I can trust the verdict and know what I'd earn.
 
 - [x] Google Shopping results are grouped into Walmart, eBay, Target, Etsy and other stores
-- [x] Amazon gives price, best-seller rank and reviews; complaints and praise are fetched separately
+- [x] Amazon gives price, rating and review count
 - [x] Confirmed Shopify stores are counted on their own
 - [x] AliExpress prices give an estimated profit per sale (Max only)
 - [x] TikTok's top videos give a trend signal

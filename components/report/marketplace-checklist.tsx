@@ -9,6 +9,7 @@ const ICONS = {
   scanning: { Icon: Loader2, style: "bg-ticket" },
   found: { Icon: Check, style: "bg-ink text-paper" },
   empty: { Icon: Minus, style: "bg-shelf text-muted" },
+  unavailable: { Icon: Minus, style: "bg-shelf text-muted" },
   failed: { Icon: X, style: "bg-nogo text-paper" },
 };
 
@@ -43,6 +44,7 @@ function ScanRow({ scan }: { scan: Scan }) {
 function describe({ name, status, count }: Scan): string {
   if (status === "scanning") return "Scanning";
   if (status === "failed") return "Didn't respond";
+  if (status === "unavailable") return "Data unavailable";
   if (status === "empty") return "None found";
   return pluralise(count, NOUNS[name] ?? "listing");
 }

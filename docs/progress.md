@@ -26,6 +26,8 @@ Updated Thu 10 Dec 2026. **Deadline: Sun 13 Dec 2026, 15:08 PKT.**
 
 ## Still open
 
+- **Run `supabase/migrations/0003_report_costs.sql`** in the Supabase SQL editor. Until then report costs only reach the server log.
+- **The new Amazon scraper hasn't run for real.** Check Amazon listings on the next live report.
 - **Google sign-in is off** in Supabase. The button stays hidden until it is turned on.
 - **Two test accounts** to remove in Supabase, Authentication: `mm-test-a@example.com` and `mm-test-b@example.com`.
 - **Replace the Supabase and Groq keys** before deploying, to be safe. An early local commit held them. It was never pushed, and a scan of the whole git history finds no keys.
@@ -36,7 +38,7 @@ Updated Thu 10 Dec 2026. **Deadline: Sun 13 Dec 2026, 15:08 PKT.**
 ## Good to know
 
 - **The GitHub repository is public.** Pushing publishes.
-- **Credits:** about $0.15 of Apify per new product, $5 free a month ($1.41 used by 10 Dec). Repeats within 7 days are free. Run one report at a time, or a source may drop out.
+- **Credits:** about $0.02 of Apify per new product ($0.05 on Max), and nothing past $7 a month. Repeats within 7 days are free. Each report's cost is in the server log and the `report_costs` table.
 - **`MOCK_MODE=true`** is set in `.env`: every search returns a posture corrector. The live site ignores it.
 - **Hosted Supabase only.** No Docker, no local Supabase.
 - **The disk is nearly full.** It ran out once; deleting `.next` frees about 650 MB.

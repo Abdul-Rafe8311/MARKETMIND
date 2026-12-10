@@ -1,35 +1,25 @@
-import { fetchAmazonReviews } from "@/lib/amazon";
 import { ask } from "@/lib/ai";
 import { voiceAnswerSchema, type ReviewsOutput, type ThemeAnswer } from "@/lib/schemas/agents";
 import type { Theme } from "@/lib/schemas/report";
 import { searchWeb } from "@/lib/tavily";
 
 const MAX_THEMES = 5;
-// About 3,000 tokens in total, to stay inside Groq's per-minute limit.
-const MAX_SOURCES = 32;
-const MAX_SOURCE_CHARS = 400;
+const MAX_PAGES = 6;
+// About 3,000 tokens across both searches, to stay inside Groq's per-minute limit.
+const MAX_SOURCE_CHARS = 1000;
 
 type Source = { text: string; url: string | null };
 
 /** Reads what customers say and groups it into complaints and praises. */
-export async function runReviews(product: string, amazonUrls: string[]): Promise<ReviewsOutput> {
-  const hasAmazon = amazonUrls.length > 0;
-  const [critical, positive, reddit, reviewSites] = await Promise.allSettled([
-    hasAmazon ? fetchAmazonReviews(amazonUrls, "critical") : [],
-    hasAmazon ? fetchAmazonReviews(amazonUrls, "positive") : [],
-    searchWeb({ purpose: "reddit", query: `${product} worth it problems`, maxResults: 6, includeDomains: ["reddit.com"] }),
-    searchWeb({ purpose: "reviews", query: `${product} customer reviews complaints`, maxResults: 6, excludeDomains: ["reddit.com"] }),
+export async function runReviews(product: string): Promise<ReviewsOutput> {
+  const [reddit, reviewSites] = await Promise.allSettled([
+    searchWeb({ purpose: "reddit", query: `${product} worth it problems`, maxResults: MAX_PAGES, includeDomains: ["reddit.com"] }),
+    searchWeb({ purpose: "reviews", query: `${product} customer reviews complaints`, maxResults: MAX_PAGES, excludeDomains: ["reddit.com"] }),
   ]);
 
-  const webPages = [reddit, reviewSites]
+  const sources = [reddit, reviewSites]
     .flatMap(valueOrEmpty)
-    .map((page): Source => ({ text: page.content, url: page.url }));
-  const amazonReviews: Source[] = [critical, positive].flatMap(valueOrEmpty);
-  const notes = amazonReviews.length > 0 ? [] : ["No Amazon reviews were available, so customer voice comes from the web."];
-
-  const sources = [...webPages, ...amazonReviews]
-    .slice(0, MAX_SOURCES)
-    .map((source) => ({ ...source, text: source.text.slice(0, MAX_SOURCE_CHARS) }));
+    .map((page): Source => ({ text: page.content.slice(0, MAX_SOURCE_CHARS), url: page.url }));
   if (sources.length === 0) {
     return { complaints: [], praises: [], notes: ["Not enough public reviews to summarise."] };
   }
@@ -45,7 +35,7 @@ export async function runReviews(product: string, amazonUrls: string[]): Promise
   return {
     complaints: answer.complaints.slice(0, MAX_THEMES).map((theme) => groundTheme(theme, sources)),
     praises: answer.praises.slice(0, MAX_THEMES).map((theme) => groundTheme(theme, sources)),
-    notes,
+    notes: [],
   };
 }
 

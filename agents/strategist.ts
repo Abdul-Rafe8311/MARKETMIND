@@ -33,13 +33,12 @@ The reason is read by people who haven't paid. Argue for your score using only d
 Write plainly, for someone with no jargon. Be direct when the answer is no.`,
     data: JSON.stringify({
       market: rivals.market,
-      competitors: rivals.competitors.map(({ name, store, price, rating, reviewCount, bestSellerRank }) => ({
+      competitors: rivals.competitors.map(({ name, store, price, rating, reviewCount }) => ({
         name,
         store,
         price,
         rating,
         reviewCount,
-        bestSellerRank,
       })),
       complaints: voice.complaints.map(summariseTheme),
       praises: voice.praises.map(summariseTheme),
