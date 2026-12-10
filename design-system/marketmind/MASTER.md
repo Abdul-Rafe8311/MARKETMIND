@@ -1,0 +1,62 @@
+# MarketMind design system
+
+The source of truth for how MarketMind looks and moves. Started from ui-ux-pro-max ("data-dense dashboard"), then fitted to our identity: the generated blue palette and Fira fonts were rejected. A file in `pages/` overrides this one for that page. Screens and wording are in [docs/ux.md](../../docs/ux.md).
+
+## Idea
+
+A shop's shelf edge, not another dashboard. Bold like a price tag, trustworthy because every claim sits next to its number, data-driven because the numbers are the biggest thing on the page.
+
+## Colour
+
+Defined once in `app/globals.css`. Never write a hex in a component (the PDF is the exception: it can't read CSS).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `ticket` | `#FFD21F` | Hero, price tickets, the one main upgrade button. Never text on white |
+| `ink` | `#17153B` | Text, main buttons, the rail, the live panel |
+| `paper` / `shelf` / `line` | `#FFFFFF` / `#F1F1F6` / `#D9D8E5` | Page / recessed areas / borders |
+| `muted` | `#5C5A78` | Secondary text |
+| `go` / `risky` / `nogo` | `#0A7A48` / `#A84B00` / `#C0192F` | Verdict text. `go` and `nogo` also fill |
+| `amber` | `#F79A1C` | RISKY fill, with ink text |
+
+Verdict colour always comes with the word. Text contrast is at least 4.5:1.
+
+## Type
+
+Archivo variable, one family. Headings and numerals use `label-type`: 75% width, weight 800. Body is 16px, normal width, never under 14px.
+
+## Shape and space
+
+Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and inputs use 8px. Content is 1080px wide at most, left-aligned. Space and headings divide a page. Cards are only for things you can open.
+
+## Signature
+
+**The price shelf:** competitors' prices hang from one rail as yellow tickets. The median is a dashed line. Our suggested price is the only navy ticket, and only people who paid see it.
+
+## Motion
+
+| Name | Use | Time |
+| --- | --- | --- |
+| `animate-rise` | New findings and sections arriving | 450ms |
+| `animate-pop` | A marketplace or agent finishing | 350ms |
+| `animate-scan` | The scanner beam, only while something is really being scanned | 1.6s loop |
+| transitions | Hover, focus, press | 150 to 200ms |
+
+Motion means something happened. Animate only transform and opacity (and the score ring's stroke). Reduced motion shows the end state at once.
+
+## Rules
+
+- One main action per screen.
+- Show the plain-language meaning beside every number.
+- Never show a locked value, even blurred. Placeholders are empty shapes.
+- Every page has loading, empty and error states that say what to do next.
+- Icons are Lucide. No emoji.
+
+## Before shipping a screen
+
+- [ ] No sideways scroll at 360px; looks right at 768 and 1280
+- [ ] Touch targets at least 44px
+- [ ] Works by keyboard, with a visible focus ring
+- [ ] Sticky bars don't cover what they link to
+- [ ] Anything on hover is also available by tap, focus or plain text
+- [ ] Reduced motion checked

@@ -18,13 +18,14 @@ Sellers think in shelves and price tickets, so the product looks like a shop she
 | `shelf` | `#F1F1F6` | Recessed areas |
 | `line` | `#D9D8E5` | Borders |
 | `muted` | `#5C5A78` | Secondary text (6.4:1 on white) |
+| `amber` | `#F79A1C` | RISKY fill, with ink text |
 | `go` / `risky` / `nogo` | `#0A7A48` / `#A84B00` / `#C0192F` | Verdicts only, always with the word |
 
 **Type:** Archivo variable, one family, using its width axis. Headlines and numerals at 75% width, weight 800. Body at normal width, 16px, weight 400. Scale: 14, 16, 20, 28, 44, 72.
 
 **Layout:** left-aligned, 1080px max. Tickets have square corners with one clipped corner. Inputs and buttons use 8px. Headings and space divide sections, not identical cards.
 
-**Motion:** only the agent timeline moves, because it shows real progress. Reduced motion is respected.
+**Motion:** something moves when something happens: an agent finishing, findings arriving, the score filling in. Reduced motion is respected. Full rules: [MASTER.md](../design-system/marketmind/MASTER.md).
 
 ## The first minute
 
