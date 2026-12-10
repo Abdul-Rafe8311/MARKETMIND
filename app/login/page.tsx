@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { productFromPath, safeNextPath } from "@/lib/paths";
+import { isGoogleEnabled } from "@/lib/supabase/google";
 import { getUser } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
 import { PLANS } from "@/lib/plans";
@@ -28,7 +29,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           That sign-in link has expired or was already used. Send a new one.
         </p>
       )}
-      <LoginForm nextPath={nextPath} />
+      <LoginForm nextPath={nextPath} withGoogle={await isGoogleEnabled()} />
     </main>
   );
 }

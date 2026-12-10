@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { cn } from "@/lib/utils";
 
 type FormState = { step: "idle" | "sending" | "sent"; error: string | null };
 
@@ -13,7 +14,7 @@ function callbackUrl(nextPath: string): string {
   return url.toString();
 }
 
-export function LoginForm({ nextPath }: { nextPath: string }) {
+export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoogle: boolean }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<FormState>({ step: "idle", error: null });
 
@@ -56,12 +57,14 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
 
   return (
     <div className="mt-8 space-y-6">
-      <Button className="w-full" onClick={signInWithGoogle}>
-        Continue with Google
-      </Button>
-      <form onSubmit={sendLink} className="space-y-3 border-t border-line pt-6">
+      {withGoogle && (
+        <Button className="w-full" onClick={signInWithGoogle}>
+          Continue with Google
+        </Button>
+      )}
+      <form onSubmit={sendLink} className={cn("space-y-3", withGoogle && "border-t border-line pt-6")}>
         <label htmlFor="email" className="block font-semibold">
-          Or get a sign-in link by email
+          {withGoogle ? "Or get a sign-in link by email" : "Get a sign-in link by email"}
         </label>
         <Input
           id="email"
@@ -72,7 +75,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <Button variant="outline" className="w-full" disabled={state.step === "sending"}>
+        <Button variant={withGoogle ? "outline" : "default"} className="w-full" disabled={state.step === "sending"}>
           {state.step === "sending" ? "Sending" : "Email me a link"}
         </Button>
         {state.error && (
