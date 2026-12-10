@@ -4,6 +4,8 @@ import type { Competitor, Market } from "@/lib/schemas/report";
 
 const MAX_CANDIDATES = 60;
 const MAX_SHOWN = 10;
+// Below this, two products could have the same count by chance.
+const MIN_SHARED_REVIEWS = 500;
 const MAX_SHOWN_PER_MARKETPLACE = 4;
 
 /** Keeps the true rivals from every marketplace and measures the market. */
@@ -24,13 +26,22 @@ export async function runCompetitors(search: SearchOutput): Promise<CompetitorsO
   };
 }
 
+/** Keeps the first of each product, so its reviews and price count once. */
 export function dedupe(competitors: Competitor[]): Competitor[] {
-  const unique = new Map<string, Competitor>();
-  for (const competitor of competitors) {
-    const key = `${competitor.store}|${competitor.name}`.toLowerCase().replace(/[^a-z0-9|]/g, "");
-    if (!unique.has(key)) unique.set(key, competitor);
-  }
-  return [...unique.values()];
+  const seen = new Set<string>();
+  return competitors.filter((competitor) => {
+    const keys = identityKeys(competitor);
+    const isNew = !keys.some((key) => seen.has(key));
+    for (const key of keys) seen.add(key);
+    return isNew;
+  });
+}
+
+/** Colours of one product are listed apart but share their reviews, so a large matching count gives them away. */
+function identityKeys({ store, name, rating, reviewCount }: Competitor): string[] {
+  const byName = `${store}|${name}`.toLowerCase().replace(/[^a-z0-9|]/g, "");
+  if (reviewCount === null || reviewCount < MIN_SHARED_REVIEWS) return [byName];
+  return [byName, `${store}|${rating}|${reviewCount}`.toLowerCase()];
 }
 
 /** Drops accessories and look-alikes. If the model is unavailable, keeps everything. */

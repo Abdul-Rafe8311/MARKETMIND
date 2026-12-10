@@ -37,6 +37,16 @@ describe("market statistics", () => {
     expect(dedupe([competitor(), competitor({ name: "ICE roller!" }), competitor({ store: "Target" })])).toHaveLength(2);
   });
 
+  it("counts colours that share their reviews once", () => {
+    const black = competitor({ name: "Ninja Blast, Black", reviewCount: 14744 });
+    const lemon = competitor({ name: "Ninja Blast, Lemon", reviewCount: 14744, price: 12 });
+    expect(dedupe([black, lemon])).toEqual([black]);
+  });
+
+  it("keeps different products with the same few reviews", () => {
+    expect(dedupe([competitor({ reviewCount: 12 }), competitor({ name: "Gua Sha", reviewCount: 12 })])).toHaveLength(2);
+  });
+
   it("rejects links that could run code", () => {
     expect(competitorSchema.safeParse(competitor({ link: "javascript:alert(1)" })).success).toBe(false);
   });

@@ -30,13 +30,14 @@ export async function searchShopifyStore(host: string, query: string): Promise<C
   return cachedList({
     source: "shopify",
     fixture: `shopify-${host}`,
-    input: { host, query },
+    input: { host, query, country: "US" },
     schema: competitorSchema,
     fetcher: async () => {
       const [store, { products }] = await Promise.all([
         fetchJson({ url: `https://${host}/meta.json`, schema: storeSchema, timeoutMs: 6_000, redirect: "error" }),
         fetchJson({
-          url: `https://${host}/products.json?limit=250`,
+          // Without a country, stores price in the currency of wherever this server is.
+          url: `https://${host}/products.json?limit=250&country=US`,
           schema: productsSchema,
           timeoutMs: 6_000,
           redirect: "error",
