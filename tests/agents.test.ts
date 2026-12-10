@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { dedupe, measureMarket } from "@/agents/competitors";
+import { dedupe, measureMarket, pickShown } from "@/agents/competitors";
 import { groundTheme } from "@/agents/reviews";
 import { nameFromLink, parseLink } from "@/agents/search";
-import { verdictFor } from "@/agents/strategist";
+import { describeFailures } from "@/agents/sources";
+import { estimateMargin, verdictFor } from "@/agents/strategist";
 import { safeNextPath } from "@/lib/paths";
 import { competitorSchema, type Competitor } from "@/lib/schemas/report";
-import { parsePrice } from "@/lib/serper";
+import { marketplaceOf, parsePrice } from "@/lib/serper";
 import { isPublicHost, matchesQuery } from "@/lib/shopify";
+import { measureTrend } from "@/lib/tiktok";
+import { withTimeout } from "@/lib/with-timeout";
 
 const competitor = (changes: Partial<Competitor> = {}): Competitor => ({
   name: "Ice Roller",
@@ -15,7 +18,8 @@ const competitor = (changes: Partial<Competitor> = {}): Competitor => ({
   rating: 4.5,
   reviewCount: 100,
   link: "https://amazon.com/dp/1",
-  source: "Amazon",
+  marketplace: "Amazon",
+  bestSellerRank: null,
   ...changes,
 });
 
@@ -41,6 +45,52 @@ describe("Google Shopping prices", () => {
     ["€12.99", null],
     ["", null],
   ])("reads %s", (price, amount) => expect(parsePrice(price)).toBe(amount));
+});
+
+describe("marketplaces", () => {
+  it.each([
+    ["Walmart - CoolSeller", "Walmart"],
+    ["eBay - seller123", "eBay"],
+    ["Target", "Target"],
+    ["Etsy - HandmadeByJo", "Etsy"],
+    ["Amazon.com", "Amazon"],
+    ["Targeted Skincare", "Other"],
+  ])("files %s under %s", (seller, marketplace) => expect(marketplaceOf(seller)).toBe(marketplace));
+
+  it("stops one marketplace filling the table", () => {
+    const amazon = Array.from({ length: 12 }, (_, index) => competitor({ reviewCount: 1000 + index }));
+    const shown = pickShown([...amazon, competitor({ marketplace: "Etsy", reviewCount: 1 })]);
+    expect(shown).toHaveLength(10);
+    expect(shown.some((item) => item.marketplace === "Etsy")).toBe(true);
+  });
+
+  it("names the sources that failed", () => {
+    expect(describeFailures([{ name: "Amazon", status: "failed", count: 0 }])[0]).toContain("Amazon");
+    expect(describeFailures([{ name: "Amazon", status: "empty", count: 0 }])).toEqual([]);
+  });
+
+  it("gives up on a source that stalls", async () => {
+    await expect(withTimeout(new Promise(() => {}), 10)).rejects.toThrow("Took longer");
+  });
+});
+
+describe("profit margin", () => {
+  it("uses a cautious supplier price, ignoring teasers", () => {
+    expect(estimateMargin(20, [5, 1, 1, 9])).toEqual({ supplierCost: 5, profit: 15, percent: 75 });
+  });
+
+  it("shows a loss as a loss", () => expect(estimateMargin(4, [5])?.profit).toBe(-1));
+  it("is left out without suppliers", () => expect(estimateMargin(20, [])).toBeNull());
+});
+
+describe("TikTok trend", () => {
+  it("counts views and recent videos", () => {
+    const videos = [
+      { views: 100, postedAt: "2026-12-01T00:00:00Z" },
+      { views: 50, postedAt: "2022-01-01T00:00:00Z" },
+    ];
+    expect(measureTrend(videos, Date.parse("2026-12-10"))).toEqual({ videoCount: 2, recentCount: 1, views: 150 });
+  });
 });
 
 describe("verdict", () => {

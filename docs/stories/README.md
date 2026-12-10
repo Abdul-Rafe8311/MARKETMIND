@@ -12,3 +12,4 @@ Author: Sofia (BMAD Product Owner, who covers the Scrum Master role in BMAD v7).
 | [6](06-paywall.md) | Paywall and Stripe | CAP-5, INV-2, INV-3 | 5 |
 | [7](07-landing.md) | Landing and pricing | CAP-5 | 6 |
 | [8](08-release.md) | Release | All OKRs | 7 |
+| [9](09-marketplaces.md) | Multi-marketplace research | CAP-2, CAP-3, INV-4, INV-7 | 5 |

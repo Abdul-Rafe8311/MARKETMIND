@@ -1,9 +1,9 @@
-import type { Insights, Theme } from "@/lib/schemas/report";
+import type { Insights, Margin, Theme } from "@/lib/schemas/report";
 import { formatPrice } from "@/lib/utils";
 import { Section } from "./section";
 
 export function InsightsSections({ insights }: { insights: Insights }) {
-  const { complaints, praises, strategy } = insights;
+  const { complaints, praises, strategy, margin } = insights;
   return (
     <>
       <Section title="What customers say">
@@ -18,6 +18,7 @@ export function InsightsSections({ insights }: { insights: Insights }) {
             <p>Sell it for</p>
             <p className="label-type mt-1 text-5xl">{formatPrice(strategy.suggestedPrice)}</p>
             <p className="mt-3 text-sm">{strategy.priceRationale}</p>
+            {margin && <MarginEstimate margin={margin} />}
           </div>
           <div>
             <h3 className="text-xl font-bold">Your angle</h3>
@@ -37,6 +38,20 @@ export function InsightsSections({ insights }: { insights: Insights }) {
   );
 }
 
+function MarginEstimate({ margin }: { margin: Margin }) {
+  return (
+    <dl className="mt-4 border-t-2 border-ink pt-3">
+      <dt className="text-sm">Typical AliExpress cost</dt>
+      <dd className="font-bold">{formatPrice(margin.supplierCost)}</dd>
+      <dt className="mt-2 text-sm">Estimated profit per sale</dt>
+      <dd className="label-type text-3xl">
+        {formatPrice(margin.profit)} ({margin.percent}%)
+      </dd>
+      <dd className="mt-1 text-sm">Before shipping, ads and fees.</dd>
+    </dl>
+  );
+}
+
 function ThemeList({ title, themes }: { title: string; themes: Theme[] }) {
   return (
     <div>
@@ -45,7 +60,7 @@ function ThemeList({ title, themes }: { title: string; themes: Theme[] }) {
       <ul className="mt-3 space-y-5">
         {themes.map((item) => (
           <li key={item.theme}>
-            <p className="font-semibold">{item.theme}</p>
+            <p className="font-semibold first-letter:uppercase">{item.theme}</p>
             <p>{item.detail}</p>
             {item.quote && (
               <blockquote className="mt-1 text-muted">

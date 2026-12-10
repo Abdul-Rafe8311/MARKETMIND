@@ -1,4 +1,4 @@
-import { fetchAmazonReviews } from "@/lib/apify";
+import { fetchAmazonReviews } from "@/lib/amazon";
 import { ask } from "@/lib/ai";
 import { voiceAnswerSchema, type ReviewsOutput, type ThemeAnswer } from "@/lib/schemas/agents";
 import type { Theme } from "@/lib/schemas/report";
@@ -6,23 +6,25 @@ import { searchWeb } from "@/lib/tavily";
 
 const MAX_THEMES = 5;
 // About 3,000 tokens in total, to stay inside Groq's per-minute limit.
-const MAX_SOURCES = 24;
-const MAX_SOURCE_CHARS = 500;
+const MAX_SOURCES = 32;
+const MAX_SOURCE_CHARS = 400;
 
 type Source = { text: string; url: string | null };
 
 /** Reads what customers say and groups it into complaints and praises. */
 export async function runReviews(product: string, amazonUrls: string[]): Promise<ReviewsOutput> {
-  const [amazon, reddit, reviewSites] = await Promise.allSettled([
-    amazonUrls.length > 0 ? fetchAmazonReviews(amazonUrls) : [],
+  const hasAmazon = amazonUrls.length > 0;
+  const [critical, positive, reddit, reviewSites] = await Promise.allSettled([
+    hasAmazon ? fetchAmazonReviews(amazonUrls, "critical") : [],
+    hasAmazon ? fetchAmazonReviews(amazonUrls, "positive") : [],
     searchWeb({ query: `${product} worth it problems`, maxResults: 6, includeDomains: ["reddit.com"] }),
     searchWeb({ query: `${product} customer reviews complaints`, maxResults: 6, excludeDomains: ["reddit.com"] }),
   ]);
 
   const webPages = [reddit, reviewSites]
-    .flatMap((result) => (result.status === "fulfilled" ? result.value : []))
+    .flatMap(valueOrEmpty)
     .map((page): Source => ({ text: page.content, url: page.url }));
-  const amazonReviews: Source[] = amazon.status === "fulfilled" ? amazon.value : [];
+  const amazonReviews: Source[] = [critical, positive].flatMap(valueOrEmpty);
   const notes = amazonReviews.length > 0 ? [] : ["No Amazon reviews were available, so customer voice comes from the web."];
 
   const sources = [...webPages, ...amazonReviews]
@@ -52,6 +54,10 @@ export function groundTheme({ theme, detail, quote, sourceId }: ThemeAnswer, sou
   const isReal = quote.trim().length > 0 && source !== undefined && normalise(source.text).includes(normalise(quote));
   const url = source?.url && /^https?:\/\//.test(source.url) ? source.url : null;
   return { theme, detail, quote: isReal ? quote.trim() : null, sourceUrl: isReal ? url : null };
+}
+
+function valueOrEmpty<T>(result: PromiseSettledResult<T[]>): T[] {
+  return result.status === "fulfilled" ? result.value : [];
 }
 
 function normalise(text: string): string {

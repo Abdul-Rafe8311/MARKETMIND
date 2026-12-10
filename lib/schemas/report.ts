@@ -2,6 +2,30 @@ import { z } from "zod";
 
 const httpUrl = z.url({ protocol: /^https?$/ });
 
+export const MARKETPLACES = ["Amazon", "Walmart", "eBay", "Target", "Etsy", "Shopify", "Other"] as const;
+export type Marketplace = (typeof MARKETPLACES)[number];
+
+export const SCANNED = [...MARKETPLACES, "AliExpress", "TikTok"] as const;
+export type ScanName = (typeof SCANNED)[number];
+
+/** One line of the "Marketplaces scanned" checklist. */
+export const scanSchema = z.object({
+  name: z.enum(SCANNED),
+  status: z.enum(["scanning", "found", "empty", "failed"]),
+  count: z.number().int(),
+});
+export type Scan = z.infer<typeof scanSchema>;
+
+/** Saved on the search step while sources report in. */
+export const scanProgressSchema = z.object({ scans: z.array(scanSchema) });
+
+export const trendSchema = z.object({
+  videoCount: z.number().int(),
+  recentCount: z.number().int(),
+  views: z.number().int(),
+});
+export type Trend = z.infer<typeof trendSchema>;
+
 export const competitorSchema = z.object({
   name: z.string(),
   store: z.string(),
@@ -9,7 +33,8 @@ export const competitorSchema = z.object({
   rating: z.number().min(0).max(5).nullable(),
   reviewCount: z.number().int().nonnegative().nullable(),
   link: httpUrl,
-  source: z.enum(["Google Shopping", "Amazon", "Shopify"]),
+  marketplace: z.enum(MARKETPLACES),
+  bestSellerRank: z.object({ rank: z.number(), category: z.string() }).nullable(),
 });
 export type Competitor = z.infer<typeof competitorSchema>;
 
@@ -35,6 +60,8 @@ export const reportResultSchema = marketFindingsSchema.extend({
   reason: z.string(),
   complaintCount: z.number().int(),
   praiseCount: z.number().int(),
+  scans: z.array(scanSchema),
+  trend: trendSchema.nullable(),
   notes: z.array(z.string()),
 });
 export type ReportResult = z.infer<typeof reportResultSchema>;
@@ -55,10 +82,18 @@ export const strategySchema = z.object({
 });
 export type Strategy = z.infer<typeof strategySchema>;
 
+export const marginSchema = z.object({
+  supplierCost: z.number().positive(),
+  profit: z.number(),
+  percent: z.number(),
+});
+export type Margin = z.infer<typeof marginSchema>;
+
 /** The Pro part of a report, stored where free users cannot read it. */
 export const insightsSchema = z.object({
   complaints: z.array(themeSchema),
   praises: z.array(themeSchema),
   strategy: strategySchema,
+  margin: marginSchema.nullable(),
 });
 export type Insights = z.infer<typeof insightsSchema>;

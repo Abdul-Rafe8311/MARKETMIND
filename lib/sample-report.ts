@@ -21,7 +21,8 @@ export const sampleCompetitors: Competitor[] = SAMPLE_PRICES.map(([store, price,
   reviewCount,
   rating: null,
   link: "https://example.com",
-  source: "Shopify",
+  marketplace: "Shopify",
+  bestSellerRank: null,
 }));
 
 export const sampleMarket: Market = {

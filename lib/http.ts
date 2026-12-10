@@ -12,8 +12,26 @@ type JsonRequest<T> = {
   redirect?: RequestRedirect;
 };
 
-/** Fetches JSON with a hard time limit and checks its shape. */
+const RETRY_DELAY_MS = 800;
+
+/** True when the request never left this machine, so sending it again can't repeat its effect. */
+function neverSent(error: unknown): boolean {
+  const cause = error instanceof Error ? error.cause : null;
+  return cause instanceof Error && "code" in cause && ["ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED"].includes(String(cause.code));
+}
+
+/** Fetches JSON with a hard time limit and checks its shape. Retries once if the network was down. */
 export async function fetchJson<T>(request: JsonRequest<T>): Promise<T> {
+  try {
+    return await fetchOnce(request);
+  } catch (error) {
+    if (!neverSent(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    return fetchOnce(request);
+  }
+}
+
+async function fetchOnce<T>(request: JsonRequest<T>): Promise<T> {
   const response = await fetch(request.url, {
     method: request.method ?? "GET",
     headers: {

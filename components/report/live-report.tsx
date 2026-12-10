@@ -2,12 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { marketFindingsSchema } from "@/lib/schemas/report";
+import { marketFindingsSchema, scanProgressSchema } from "@/lib/schemas/report";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { StepRow } from "@/lib/supabase/types";
 import { AgentTimeline } from "./agent-timeline";
 import { CompetitorTable } from "./competitor-table";
 import { MarketSection } from "./market-section";
+import { MarketplaceChecklist } from "./marketplace-checklist";
 
 const POLL_MS = 5000;
 // By now the server treats an unfinished report as failed, so ask it again.
@@ -16,14 +17,17 @@ const GIVE_UP_MS = 6.5 * 60 * 1000;
 /** Follows a running report, showing findings as each agent delivers them. */
 export function LiveReport({ reportId, initialSteps }: { reportId: string; initialSteps: StepRow[] }) {
   const steps = useLiveSteps(reportId, initialSteps);
-  const findings = marketFindingsSchema.safeParse(steps.find((step) => step.agent === "competitors")?.output);
+  const outputOf = (agent: StepRow["agent"]) => steps.find((step) => step.agent === agent)?.output;
+  const progress = scanProgressSchema.safeParse(outputOf("search"));
+  const findings = marketFindingsSchema.safeParse(outputOf("competitors"));
 
   return (
     <>
       <AgentTimeline steps={steps} />
+      {progress.success && <MarketplaceChecklist scans={progress.data.scans} />}
       {findings.success ? (
         <>
-          <MarketSection market={findings.data.market} competitors={findings.data.competitors} />
+          <MarketSection market={findings.data.market} competitors={findings.data.competitors} trend={null} />
           <CompetitorTable competitors={findings.data.competitors} />
         </>
       ) : (

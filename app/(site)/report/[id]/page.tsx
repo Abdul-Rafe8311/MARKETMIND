@@ -7,6 +7,7 @@ import { CompetitorTable } from "@/components/report/competitor-table";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { LiveReport } from "@/components/report/live-report";
 import { LockedInsights } from "@/components/report/locked-insights";
+import { MarketplaceChecklist } from "@/components/report/marketplace-checklist";
 import { MarketSection } from "@/components/report/market-section";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { UnlockingNotice } from "@/components/unlocking-notice";
@@ -47,11 +48,12 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
     return <FailedReport query={report.query} />;
   }
 
-  const { market, competitors, reason, notes, complaintCount, praiseCount } = result.data;
+  const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount } = result.data;
   return (
     <>
       <VerdictTicket verdict={report.verdict} score={report.score} reason={reason} />
-      <MarketSection market={market} competitors={competitors} />
+      <MarketSection market={market} competitors={competitors} trend={trend} />
+      <MarketplaceChecklist scans={scans} />
       <CompetitorTable competitors={competitors} />
       {plan === "pro" ? (
         <UnlockedInsights reportId={report.id} />

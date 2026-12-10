@@ -1,12 +1,14 @@
-import type { Competitor, Market } from "@/lib/schemas/report";
-import { formatCount, formatPrice } from "@/lib/utils";
+import type { Competitor, Market, Trend } from "@/lib/schemas/report";
+import { formatCompact, formatCount, formatPrice, pluralise } from "@/lib/utils";
 import { PriceShelf } from "./price-shelf";
 import { Section } from "./section";
 
-export function MarketSection({ market, competitors }: { market: Market; competitors: Competitor[] }) {
+type MarketSectionProps = { market: Market; competitors: Competitor[]; trend: Trend | null };
+
+export function MarketSection({ market, competitors, trend }: MarketSectionProps) {
   return (
     <Section title="The market">
-      <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-3">
+      <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
         <Figure label="Competing listings" value={formatCount(market.competitorCount)} />
         <Figure label="Price range" value={`${formatPrice(market.minPrice)} to ${formatPrice(market.maxPrice)}`} />
         <Figure
@@ -14,6 +16,13 @@ export function MarketSection({ market, competitors }: { market: Market; competi
           value={formatCount(market.reviewVolume)}
           note="A sign of demand. Stores don't publish sales."
         />
+        {trend && (
+          <Figure
+            label="TikTok views"
+            value={formatCompact(trend.views)}
+            note={`Across the top ${pluralise(trend.videoCount, "video")}, ${trend.recentCount} from the last 90 days.`}
+          />
+        )}
       </dl>
       <div className="mt-8">
         <PriceShelf competitors={competitors} market={market} />

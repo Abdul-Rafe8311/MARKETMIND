@@ -1,0 +1,40 @@
+import "server-only";
+import { z } from "zod";
+import { runActor } from "./apify";
+import { cachedList } from "./cache";
+import type { Trend } from "./schemas/report";
+
+const RECENT_MS = 90 * 24 * 60 * 60 * 1000;
+
+const itemSchema = z.object({ playCount: z.number(), createTimeISO: z.string() });
+
+const videoSchema = z.object({ views: z.number(), postedAt: z.string() });
+export type TikTokVideo = z.infer<typeof videoSchema>;
+
+/** TikTok's top videos for a product. */
+export function searchTikTok(query: string): Promise<TikTokVideo[]> {
+  return cachedList({
+    source: "tiktok",
+    input: { query },
+    schema: videoSchema,
+    fetcher: async () => {
+      const items = await runActor({
+        actor: "clockworks~tiktok-scraper",
+        input: { searchQueries: [query], searchSection: "/video", resultsPerPage: 8 },
+        itemSchema,
+        seconds: 35,
+        memoryMb: 2048,
+      });
+      return items.map((item) => ({ views: item.playCount, postedAt: item.createTimeISO }));
+    },
+  });
+}
+
+export function measureTrend(videos: TikTokVideo[], now = Date.now()): Trend | null {
+  if (videos.length === 0) return null;
+  return {
+    videoCount: videos.length,
+    recentCount: videos.filter((video) => now - Date.parse(video.postedAt) < RECENT_MS).length,
+    views: videos.reduce((total, video) => total + video.views, 0),
+  };
+}

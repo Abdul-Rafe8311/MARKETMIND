@@ -25,7 +25,12 @@ export function CompetitorTable({ competitors }: { competitors: Competitor[] }) 
                 >
                   {item.name}
                 </a>
-                <span className="text-sm break-words text-muted">{item.store}</span>
+                <span className="block text-sm break-words text-muted">{item.store}</span>
+                {item.bestSellerRank && (
+                  <span className="block text-sm break-words text-muted">
+                    Best seller no. {formatCount(item.bestSellerRank.rank)} in {item.bestSellerRank.category}
+                  </span>
+                )}
               </td>
               <td className="py-3 text-right font-semibold tabular-nums">{formatPrice(item.price)}</td>
               <td className="py-3 text-right tabular-nums">

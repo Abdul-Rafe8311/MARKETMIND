@@ -6,19 +6,19 @@ const AGENTS: { name: AgentName; waiting: string; working: string; failed: strin
   {
     name: "search",
     waiting: "Find who sells it",
-    working: "Searching Google Shopping and online stores",
+    working: "Scanning every marketplace at once",
     failed: "Couldn't search for sellers",
   },
   {
     name: "competitors",
     waiting: "Compare competitors and prices",
-    working: "Checking Amazon and Shopify stores. This is the slow part",
+    working: "Comparing prices and dropping look-alikes",
     failed: "Couldn't find competitors",
   },
   {
     name: "reviews",
     waiting: "Read customer reviews",
-    working: "Reading Amazon and Reddit reviews",
+    working: "Reading the best and worst reviews",
     failed: "Couldn't read reviews, carrying on without them",
   },
   {

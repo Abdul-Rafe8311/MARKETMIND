@@ -12,7 +12,8 @@ flowchart LR
   R -->|start_report RPC| DB[(Supabase Postgres)]
   R -.after.-> P[agents/pipeline]
   P --> S1[search] --> S2[competitors] --> S3[reviews] --> S4[strategist]
-  S1 & S2 & S3 --> X[Serper, Apify, Tavily, Shopify]
+  S1 -->|in parallel| X[Serper, Amazon, AliExpress, TikTok, Shopify]
+  S3 --> Y[Amazon reviews, Tavily]
   S1 & S2 & S3 & S4 --> G[Groq]
   P -->|report_steps, reports| DB
   DB -->|Realtime| B
@@ -29,7 +30,11 @@ flowchart LR
 
 **AD-4: Credits are spent atomically.** `start_report` locks the profile row, checks the quota, increments it and creates the report with its four steps in one transaction. Two fast clicks cannot spend one credit twice. `fail_report` refunds only on the `running` to `failed` transition, so it refunds once (INV-6).
 
-**AD-5: Time limits over completeness.** Every external call has a timeout: Serper 15s, Tavily 12s, Shopify 6s, Apify 40s, Groq 60s. Apify returns whatever it has collected when time runs out. Sources run under `Promise.allSettled`; a missing source becomes a note on the report (INV-7).
+**AD-5: Time limits over completeness.** Every external call has a timeout: Google Shopping 15s, Shopify stores 20s, each Apify source 50s, Groq 60s. Apify returns whatever it has collected when time runs out. Sources run under `Promise.allSettled`; a missing source becomes a note on the report (INV-7).
+
+**AD-9: Sources run in parallel, in the search step.** `agents/sources.ts` starts all five at once under `Promise.allSettled`, each with its own limit. Each result is saved to the search step's `output.scans`, which Realtime pushes to the "Marketplaces scanned" checklist. Saves are queued so an older one can't overwrite a newer one.
+
+**AD-10: Cautious margin.** Profit is the suggested price minus the 75th-percentile AliExpress price. AliExpress fills results with first-order teaser prices ($1.09), so the median flatters the margin. It is shown as "before shipping, ads and fees", and only to Pro users because it reveals the suggested price.
 
 **AD-6: The model judges, code decides.** The model extracts and scores. Code computes price statistics, derives the verdict from the score (70+ GO, 40–69 RISKY, below 40 NO-GO), and drops any quote not found in the fetched text (INV-5).
 
@@ -44,10 +49,10 @@ app/                    pages and route handlers
   api/research          start a report
   api/stripe/{checkout,portal,webhook}
   auth/callback         exchange sign-in code
-agents/                 search, competitors, reviews, strategist, pipeline
+agents/                 search, sources, competitors, reviews, strategist, pipeline
 lib/supabase/           browser, server, admin clients and row types
 lib/schemas/            Zod: agents.ts, report.ts
-lib/{serper,tavily,apify,shopify,ai,cache,stripe,env}.ts
+lib/{serper,apify,amazon,aliexpress,tiktok,tavily,shopify,ai,cache,stripe,env}.ts
 components/             ui/ (shadcn), report/, and shared pieces
 supabase/migrations/    schema and RLS
 ```
@@ -82,10 +87,24 @@ Each agent is `(input) => Promise<Output>` in its own file, with Zod types in `l
 
 | Agent | In | Does | Out | If it fails |
 | --- | --- | --- | --- | --- |
-| search | raw query or link | resolve link to a name, normalise, Serper Shopping, Tavily store discovery | `product`, `listings[]`, `storeHosts[]` | unresolved name: use raw text. No listings: continue |
-| competitors | search output | Apify Amazon + Shopify products, dedupe, filter to true rivals | `competitors[]`, `market` | no competitors at all: report fails |
+| search | raw query or link | resolve link to a name, then scan every source in parallel | `product`, `listings[]`, `suppliers[]`, `trend`, `scans[]` | unresolved name: use raw text. Failed source: noted |
+| competitors | search output | dedupe, filter to true rivals and suppliers, measure the market | `competitors[]`, `market`, `supplierPrices[]` | no competitors at all: report fails |
 | reviews | product + Amazon links | Apify reviews + Tavily (Reddit, review sites) | `complaints[]`, `praises[]` | empty lists plus a note |
-| strategist | everything above | score, reason, price, angle, 3 hooks | `verdict` (free), `strategy` (locked) | report fails, credit returned |
+| strategist | everything above | score, reason, price, angle, 3 hooks, margin | `verdict` (free), `strategy` and `margin` (locked) | report fails, credit returned |
+
+## Sources
+
+| Source | Through | Gives | Checklist lines |
+| --- | --- | --- | --- |
+| Google Shopping | Serper | price, rating, review count; seller name decides the group | Walmart, eBay, Target, Etsy, Other stores |
+| Amazon | Apify `junglee~amazon-crawler` | price, rating, best-seller rank | Amazon |
+| Independent stores | Tavily, then `/products.json` | price | Shopify stores |
+| AliExpress | Apify `thirdwatch~aliexpress-product-scraper` | supplier price | AliExpress |
+| TikTok | Apify `clockworks~tiktok-scraper` | views and dates of the top 8 videos | TikTok |
+
+**Learned from real runs:** Amazon's quick mode has no product links, so details stay on. The TikTok and review actors reject a spending cap under $0.50. Unfiltered Amazon reviews are nearly all 5 stars, so critical and positive ones are fetched separately.
+
+**Cost and speed, measured 10 Dec 2026:** about 34 seconds and $0.15 of Apify credit per new product; repeats within 7 days are free. Apify's free plan ($5 a month, 5 jobs at once) covers about 30 new products, one report at a time: a report runs three jobs, so two at once can lose a source.
 
 ## Realtime progress
 

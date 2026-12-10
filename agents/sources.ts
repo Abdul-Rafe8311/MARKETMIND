@@ -1,0 +1,101 @@
+import { searchAliExpress } from "@/lib/aliexpress";
+import { searchAmazon } from "@/lib/amazon";
+import type { SearchOutput } from "@/lib/schemas/agents";
+import { SCANNED, type Competitor, type Scan, type ScanName } from "@/lib/schemas/report";
+import { searchGoogleShopping } from "@/lib/serper";
+import { isPublicHost, searchShopifyStore } from "@/lib/shopify";
+import { searchWeb } from "@/lib/tavily";
+import { measureTrend, searchTikTok } from "@/lib/tiktok";
+import { withTimeout } from "@/lib/with-timeout";
+
+const MARKETPLACE_SITES = ["amazon.com", "ebay.com", "walmart.com", "target.com", "etsy.com", "aliexpress.com", "temu.com"];
+const NOT_STORES = [...MARKETPLACE_SITES, "youtube.com", "reddit.com", "facebook.com", "pinterest.com", "tiktok.com"];
+// Store prices carry no currency, so skip country domains that rarely use dollars.
+const DOLLAR_DOMAIN = /\.(com|co|shop|store|us|net|io)$/;
+const MAX_STORES = 6;
+
+const GOOGLE_LIMIT_MS = 15_000;
+const APIFY_LIMIT_MS = 50_000;
+const STORES_LIMIT_MS = 20_000;
+
+export type OnScan = (scans: Scan[]) => void;
+
+/** Searches every source at once. One that fails or stalls never stops the others. */
+export async function scanMarketplaces(
+  product: string,
+  link: URL | null,
+  onScan: OnScan,
+): Promise<Omit<SearchOutput, "product">> {
+  const scans = new Map<ScanName, Scan>(SCANNED.map((name) => [name, { name, status: "scanning", count: 0 }]));
+  const snapshot = () => [...scans.values()];
+  onScan(snapshot());
+
+  async function scan<T>(
+    names: ScanName[],
+    search: Promise<T[]>,
+    limitMs: number,
+    isFrom: (item: T, name: ScanName) => boolean = () => true,
+  ): Promise<T[]> {
+    try {
+      const items = await withTimeout(search, limitMs);
+      for (const name of names) {
+        const count = items.filter((item) => isFrom(item, name)).length;
+        scans.set(name, { name, status: count > 0 ? "found" : "empty", count });
+      }
+      return items;
+    } catch (error) {
+      console.error(`${names.join(", ")} failed:`, error);
+      for (const name of names) scans.set(name, { name, status: "failed", count: 0 });
+      throw error;
+    } finally {
+      onScan(snapshot());
+    }
+  }
+
+  const [google, amazon, stores, suppliers, videos] = await Promise.allSettled([
+    scan(
+      ["Walmart", "eBay", "Target", "Etsy", "Other"],
+      searchGoogleShopping(product),
+      GOOGLE_LIMIT_MS,
+      (item, name) => item.marketplace === name,
+    ),
+    scan(["Amazon"], searchAmazon(product), APIFY_LIMIT_MS),
+    scan(["Shopify"], searchShopifyStores(product, link), STORES_LIMIT_MS),
+    scan(["AliExpress"], searchAliExpress(product), APIFY_LIMIT_MS),
+    scan(["TikTok"], searchTikTok(product), APIFY_LIMIT_MS),
+  ]);
+
+  return {
+    listings: [...valueOr(amazon), ...valueOr(stores), ...valueOr(google)],
+    suppliers: valueOr(suppliers),
+    trend: measureTrend(valueOr(videos)),
+    scans: snapshot(),
+    notes: describeFailures(snapshot()),
+  };
+}
+
+function valueOr<T>(result: PromiseSettledResult<T[]>): T[] {
+  return result.status === "fulfilled" ? result.value : [];
+}
+
+export function describeFailures(scans: Scan[]): string[] {
+  const failed = scans.filter((scan) => scan.status === "failed").map(({ name }) => (name === "Other" ? "other stores" : name));
+  return failed.length > 0 ? [`Not included because they didn't respond: ${failed.join(", ")}.`] : [];
+}
+
+/** Finds independent stores on the web, then checks which run on Shopify and sell this. */
+async function searchShopifyStores(product: string, link: URL | null): Promise<Competitor[]> {
+  const pages = await searchWeb({ query: `buy ${product} online store`, maxResults: 10, excludeDomains: NOT_STORES });
+  const hosts = storeHosts([...(link ? [link.href] : []), ...pages.map((page) => page.url)]);
+  const results = await Promise.allSettled(hosts.map((host) => searchShopifyStore(host, product)));
+  return results.flatMap(valueOr);
+}
+
+function storeHosts(urls: string[]): string[] {
+  const isStore = (host: string) =>
+    isPublicHost(host) &&
+    DOLLAR_DOMAIN.test(host) &&
+    !NOT_STORES.some((site) => host === site || host.endsWith(`.${site}`));
+  const hosts = urls.map((url) => new URL(url).hostname.toLowerCase());
+  return [...new Set(hosts)].filter(isStore).slice(0, MAX_STORES);
+}

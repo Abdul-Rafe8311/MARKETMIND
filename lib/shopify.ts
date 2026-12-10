@@ -62,7 +62,8 @@ function toCompetitor(host: string, product: ShopifyProduct): Competitor[] {
     rating: null,
     reviewCount: null,
     link: `https://${host}/products/${product.handle}`,
-    source: "Shopify",
+    marketplace: "Shopify",
+    bestSellerRank: null,
   });
   return parsed.success ? [parsed.data] : [];
 }

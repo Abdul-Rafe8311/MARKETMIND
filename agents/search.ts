@@ -1,30 +1,13 @@
 import { ask } from "@/lib/ai";
 import { productAnswerSchema, type SearchOutput } from "@/lib/schemas/agents";
-import { searchGoogleShopping } from "@/lib/serper";
-import { isPublicHost } from "@/lib/shopify";
-import { readPage, searchWeb } from "@/lib/tavily";
+import { readPage } from "@/lib/tavily";
+import { scanMarketplaces, type OnScan } from "./sources";
 
-const MARKETPLACES = ["amazon.com", "ebay.com", "walmart.com", "target.com", "etsy.com", "aliexpress.com", "temu.com"];
-const NOT_STORES = [...MARKETPLACES, "youtube.com", "reddit.com", "facebook.com", "pinterest.com", "wikipedia.org"];
-const MAX_STORES = 6;
-
-/** Works out what the product is, then finds who sells it. */
-export async function runSearch(query: string): Promise<SearchOutput> {
+/** Works out what the product is, then searches every marketplace for it. */
+export async function runSearch(query: string, onScan: OnScan): Promise<SearchOutput> {
   const link = parseLink(query);
   const product = await identifyProduct(query, link);
-
-  const [listings, stores] = await Promise.allSettled([
-    searchGoogleShopping(product),
-    searchWeb({ query: `buy ${product} online store`, maxResults: 10, excludeDomains: NOT_STORES }),
-  ]);
-
-  const storePages = stores.status === "fulfilled" ? stores.value.map((page) => page.url) : [];
-  return {
-    product,
-    listings: listings.status === "fulfilled" ? listings.value : [],
-    storeHosts: uniqueHosts(link ? [link.href, ...storePages] : storePages).slice(0, MAX_STORES),
-    notes: listings.status === "fulfilled" ? [] : ["Google Shopping didn't respond, so some sellers are missing."],
-  };
+  return { product, ...(await scanMarketplaces(product, link, onScan)) };
 }
 
 export function parseLink(query: string): URL | null {
@@ -57,11 +40,4 @@ async function identifyProduct(query: string, link: URL | null): Promise<string>
   } catch {
     return fallback;
   }
-}
-
-function uniqueHosts(urls: string[]): string[] {
-  const hosts = urls.map((url) => new URL(url).hostname.toLowerCase());
-  const isStore = (host: string) =>
-    isPublicHost(host) && !NOT_STORES.some((domain) => host === domain || host.endsWith(`.${domain}`));
-  return [...new Set(hosts)].filter(isStore);
 }

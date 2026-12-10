@@ -26,7 +26,7 @@ export function LockedInsights({ reportId, complaintCount, praiseCount }: Locked
           <p className="label-type text-3xl">See what customers hate, and what to charge</p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
             <li>Every complaint and praise, with real quotes</li>
-            <li>The price to launch at</li>
+            <li>The price to launch at, and your profit per sale</li>
             <li>Your angle, plus three hooks for your ads</li>
           </ul>
           <BillingButton action="checkout" reportId={reportId} variant="ticket" className="mt-5 max-w-sm">

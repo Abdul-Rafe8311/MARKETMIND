@@ -3,7 +3,7 @@ import { z } from "zod";
 import { cachedList } from "./cache";
 import { serverEnv } from "./env";
 import { fetchJson } from "./http";
-import { competitorSchema, type Competitor } from "./schemas/report";
+import { competitorSchema, type Competitor, type Marketplace } from "./schemas/report";
 
 const responseSchema = z.object({
   shopping: z
@@ -46,6 +46,21 @@ export function parsePrice(price: string): number | null {
   return amount ? Number(amount.replaceAll(",", "")) : null;
 }
 
+const MARKETPLACE_PREFIXES: [prefix: string, marketplace: Marketplace][] = [
+  ["amazon", "Amazon"],
+  ["walmart", "Walmart"],
+  ["ebay", "eBay"],
+  ["target", "Target"],
+  ["etsy", "Etsy"],
+];
+
+/** Google names sellers like "Walmart - SomeSeller", so the first word decides. */
+export function marketplaceOf(seller: string): Marketplace {
+  const name = seller.toLowerCase();
+  const match = MARKETPLACE_PREFIXES.find(([prefix]) => new RegExp(`^${prefix}\\b`).test(name));
+  return match?.[1] ?? "Other";
+}
+
 function toCompetitor(item: ShoppingResult): Competitor[] {
   const parsed = competitorSchema.safeParse({
     name: item.title,
@@ -54,7 +69,8 @@ function toCompetitor(item: ShoppingResult): Competitor[] {
     rating: item.rating ?? null,
     reviewCount: item.ratingCount ?? null,
     link: item.link,
-    source: "Google Shopping",
+    marketplace: marketplaceOf(item.source ?? ""),
+    bestSellerRank: null,
   });
   return parsed.success ? [parsed.data] : [];
 }

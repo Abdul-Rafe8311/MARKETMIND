@@ -8,8 +8,12 @@ export function cn(...inputs: ClassValue[]): string {
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const integer = new Intl.NumberFormat("en-US");
 
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
 export const formatPrice = (value: number): string => usd.format(value);
 export const formatCount = (value: number): string => integer.format(value);
+
+export const formatCompact = (value: number): string => compact.format(value);
 
 export function pluralise(count: number, noun: string): string {
   return `${formatCount(count)} ${noun}${count === 1 ? "" : "s"}`;

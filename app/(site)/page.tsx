@@ -7,8 +7,8 @@ import { PRO_PRICE_USD, REPORT_LIMITS } from "@/lib/plans";
 import { sampleCompetitors, sampleMarket, sampleVerdict } from "@/lib/sample-report";
 
 const AGENTS = [
-  { name: "Search", job: "Finds who sells your product on Google Shopping and independent stores." },
-  { name: "Competitors", job: "Compares prices and ratings across Amazon and Shopify, and drops the look-alikes." },
+  { name: "Search", job: "Scans Amazon, Walmart, eBay, Target, Etsy, Shopify stores and AliExpress at once." },
+  { name: "Competitors", job: "Compares prices, ratings and best-seller ranks, and drops the look-alikes." },
   { name: "Reviews", job: "Reads what buyers say on Amazon and Reddit, and pulls out what they hate." },
   { name: "Strategist", job: "Weighs it all into GO, RISKY or NO-GO, with a price and a plan to win." },
 ];

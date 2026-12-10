@@ -1,35 +1,27 @@
-import { searchAmazon } from "@/lib/apify";
 import { ask } from "@/lib/ai";
 import { relevantAnswerSchema, type CompetitorsOutput, type SearchOutput } from "@/lib/schemas/agents";
 import type { Competitor, Market } from "@/lib/schemas/report";
-import { searchShopifyStore } from "@/lib/shopify";
 
-const MAX_CANDIDATES = 50;
+const MAX_CANDIDATES = 60;
 const MAX_SHOWN = 10;
+const MAX_SHOWN_PER_MARKETPLACE = 4;
 
-/** Combines every source into one list of true rivals with price statistics. */
+/** Keeps the true rivals from every marketplace and measures the market. */
 export async function runCompetitors(search: SearchOutput): Promise<CompetitorsOutput> {
-  const [amazon, stores] = await Promise.all([
-    searchAmazon(search.product).catch(logAndReturnNull),
-    Promise.allSettled(search.storeHosts.map((host) => searchShopifyStore(host, search.product))),
+  const candidates = dedupe(search.listings).slice(0, MAX_CANDIDATES);
+  const [relevant, suppliers] = await Promise.all([
+    keepRelevant(search.product, candidates),
+    keepRelevant(search.product, search.suppliers),
   ]);
-  const shopify = stores.flatMap((store) => (store.status === "fulfilled" ? store.value : []));
+  if (relevant.length === 0) throw new Error(`No competitors found for "${search.product}"`);
 
-  const candidates = dedupe([...search.listings, ...shopify, ...(amazon ?? [])]).slice(0, MAX_CANDIDATES);
-  const rivals = byDemand(await keepRelevant(search.product, candidates));
-  if (rivals.length === 0) throw new Error(`No competitors found for "${search.product}"`);
-
+  const rivals = byDemand(relevant);
   return {
     market: measureMarket(rivals),
-    competitors: rivals.slice(0, MAX_SHOWN),
-    amazonUrls: rivals.filter((rival) => rival.source === "Amazon").slice(0, 3).map((rival) => rival.link),
-    notes: amazon ? [] : ["Amazon didn't respond, so its sellers are missing."],
+    competitors: pickShown(rivals),
+    amazonUrls: rivals.filter((rival) => /amazon\.com/.test(rival.link)).slice(0, 2).map((rival) => rival.link),
+    supplierPrices: suppliers.map((offer) => offer.price),
   };
-}
-
-function logAndReturnNull(error: unknown): null {
-  console.error("Amazon search failed:", error);
-  return null;
 }
 
 export function dedupe(competitors: Competitor[]): Competitor[] {
@@ -42,9 +34,9 @@ export function dedupe(competitors: Competitor[]): Competitor[] {
 }
 
 /** Drops accessories and look-alikes. If the model is unavailable, keeps everything. */
-async function keepRelevant(product: string, candidates: Competitor[]): Promise<Competitor[]> {
+async function keepRelevant<T extends { name: string; price: number }>(product: string, candidates: T[]): Promise<T[]> {
   if (candidates.length === 0) return [];
-  const list = candidates.map((item, index) => `${index}. ${item.name.slice(0, 90)}, $${item.price}, ${item.store}`).join("\n");
+  const list = candidates.map((item, index) => `${index}. ${item.name.slice(0, 90)}, $${item.price}`).join("\n");
   try {
     const { relevant } = await ask({
       model: "fast",
@@ -61,6 +53,19 @@ async function keepRelevant(product: string, candidates: Competitor[]): Promise<
 
 function byDemand(competitors: Competitor[]): Competitor[] {
   return competitors.toSorted((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0));
+}
+
+/** The most-reviewed rivals, without letting one marketplace crowd out the rest. */
+export function pickShown(sorted: Competitor[]): Competitor[] {
+  const perMarketplace = new Map<string, number>();
+  const isWithinShare = ({ marketplace }: Competitor) => {
+    const seen = perMarketplace.get(marketplace) ?? 0;
+    perMarketplace.set(marketplace, seen + 1);
+    return seen < MAX_SHOWN_PER_MARKETPLACE;
+  };
+  const varied = sorted.filter(isWithinShare);
+  const extras = sorted.filter((rival) => !varied.includes(rival));
+  return byDemand([...varied, ...extras].slice(0, MAX_SHOWN));
 }
 
 export function measureMarket(competitors: Competitor[]): Market {

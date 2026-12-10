@@ -18,7 +18,7 @@ const PRO_FEATURES = [
   `${REPORT_LIMITS.pro} reports a month`,
   "Everything in Free",
   "What customers complain about, with quotes",
-  "The price to launch at",
+  "The price to launch at, and your profit per sale",
   "Your angle and three ad hooks",
   "Every report saved",
 ];

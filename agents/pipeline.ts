@@ -1,6 +1,6 @@
 import "server-only";
 import type { ReviewsOutput } from "@/lib/schemas/agents";
-import type { Insights, MarketFindings, ReportResult } from "@/lib/schemas/report";
+import type { Insights, MarketFindings, ReportResult, Scan } from "@/lib/schemas/report";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { AgentName, Json, StepRow } from "@/lib/supabase/types";
 import { formatPrice, pluralise } from "@/lib/utils";
@@ -23,9 +23,20 @@ export async function runPipeline(reportId: string, query: string): Promise<void
 }
 
 async function research(reportId: string, query: string): Promise<void> {
-  const search = await runStep(reportId, "search", () => runSearch(query), (found) => ({
-    summary: `Found ${pluralise(found.listings.length, "listing")} for ${found.product}`,
-  }));
+  const progress = trackScans(reportId);
+  const search = await runStep(
+    reportId,
+    "search",
+    async () => {
+      const found = await runSearch(query, progress.onScan);
+      await progress.saved();
+      return found;
+    },
+    (found) => ({
+      summary: `Found ${pluralise(found.listings.length, "listing")} for ${found.product}`,
+      output: { scans: found.scans },
+    }),
+  );
 
   const rivals = await runStep(reportId, "competitors", () => runCompetitors(search), (found) => ({
     summary: `${pluralise(found.market.competitorCount, "competitor")}, from ${formatPrice(found.market.minPrice)} to ${formatPrice(found.market.maxPrice)}`,
@@ -48,7 +59,7 @@ async function research(reportId: string, query: string): Promise<void> {
   const decision = await runStep(
     reportId,
     "strategist",
-    () => runStrategist({ product: search.product, rivals, voice }),
+    () => runStrategist({ search, rivals, voice }),
     (found) => ({ summary: `Verdict: ${found.verdict}` }),
   );
 
@@ -59,12 +70,15 @@ async function research(reportId: string, query: string): Promise<void> {
     reason: decision.reason,
     complaintCount: voice.complaints.length,
     praiseCount: voice.praises.length,
-    notes: [...search.notes, ...rivals.notes, ...voice.notes],
+    scans: search.scans,
+    trend: search.trend,
+    notes: [...search.notes, ...voice.notes],
   };
   const insights: Insights = {
     complaints: voice.complaints,
     praises: voice.praises,
     strategy: decision.strategy,
+    margin: decision.margin,
   };
 
   const { error } = await createAdminSupabase().rpc("complete_report", {
@@ -94,6 +108,17 @@ async function runStep<T>(
     await saveStep(reportId, agent, { status: "failed" });
     throw error;
   }
+}
+
+/** Saves checklist updates one at a time, so an older one can't overwrite a newer one. */
+function trackScans(reportId: string) {
+  let queue: Promise<void> = Promise.resolve();
+  return {
+    onScan: (scans: Scan[]) => {
+      queue = queue.then(() => saveStep(reportId, "search", { output: { scans } })).catch(console.error);
+    },
+    saved: () => queue,
+  };
 }
 
 async function saveStep(reportId: string, agent: AgentName, changes: Partial<StepRow>): Promise<void> {
