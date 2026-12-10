@@ -1,0 +1,79 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { marketFindingsSchema } from "@/lib/schemas/report";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
+import type { StepRow } from "@/lib/supabase/types";
+import { AgentTimeline } from "./agent-timeline";
+import { CompetitorTable } from "./competitor-table";
+import { MarketSection } from "./market-section";
+
+const POLL_MS = 5000;
+
+/** Follows a running report, showing findings as each agent delivers them. */
+export function LiveReport({ reportId, initialSteps }: { reportId: string; initialSteps: StepRow[] }) {
+  const steps = useLiveSteps(reportId, initialSteps);
+  const findings = marketFindingsSchema.safeParse(steps.find((step) => step.agent === "competitors")?.output);
+
+  return (
+    <>
+      <AgentTimeline steps={steps} />
+      {findings.success ? (
+        <>
+          <MarketSection market={findings.data.market} competitors={findings.data.competitors} />
+          <CompetitorTable competitors={findings.data.competitors} />
+        </>
+      ) : (
+        <p className="mt-4 text-muted">Usually takes about a minute. You can leave and come back.</p>
+      )}
+    </>
+  );
+}
+
+/** Listens over Realtime, and polls as well in case the socket is blocked. */
+function useLiveSteps(reportId: string, initialSteps: StepRow[]): StepRow[] {
+  const router = useRouter();
+  const [steps, setSteps] = useState(initialSteps);
+
+  useEffect(() => {
+    const supabase = createBrowserSupabase();
+    let finished = false;
+
+    async function refresh() {
+      const [{ data: rows }, { data: report }] = await Promise.all([
+        supabase.from("report_steps").select("*").eq("report_id", reportId),
+        supabase.from("reports").select("status").eq("id", reportId).maybeSingle(),
+      ]);
+      if (finished) return;
+      if (rows) setSteps(rows);
+      if (report && report.status !== "running") {
+        finished = true;
+        router.refresh();
+      }
+    }
+
+    const channel = supabase
+      .channel(`report-${reportId}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "report_steps", filter: `report_id=eq.${reportId}` },
+        refresh,
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "reports", filter: `id=eq.${reportId}` },
+        refresh,
+      )
+      .subscribe(refresh);
+    const timer = setInterval(refresh, POLL_MS);
+
+    return () => {
+      finished = true;
+      clearInterval(timer);
+      void supabase.removeChannel(channel);
+    };
+  }, [reportId, router]);
+
+  return steps;
+}

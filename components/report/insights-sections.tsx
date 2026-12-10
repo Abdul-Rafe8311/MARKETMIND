@@ -1,0 +1,65 @@
+import type { Insights, Theme } from "@/lib/schemas/report";
+import { formatPrice } from "@/lib/utils";
+import { Section } from "./section";
+
+export function InsightsSections({ insights }: { insights: Insights }) {
+  const { complaints, praises, strategy } = insights;
+  return (
+    <>
+      <Section title="What customers say">
+        <div className="grid gap-10 sm:grid-cols-2">
+          <ThemeList title="What they complain about" themes={complaints} />
+          <ThemeList title="What they like" themes={praises} />
+        </div>
+      </Section>
+      <Section title="How to win">
+        <div className="grid gap-8 sm:grid-cols-[auto_1fr]">
+          <div className="ticket-shape self-start bg-ticket p-5 pr-10 sm:max-w-64">
+            <p>Sell it for</p>
+            <p className="label-type mt-1 text-5xl">{formatPrice(strategy.suggestedPrice)}</p>
+            <p className="mt-3 text-sm">{strategy.priceRationale}</p>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold">Your angle</h3>
+            <p className="mt-2 max-w-[65ch]">{strategy.angle}</p>
+            <h3 className="mt-6 text-xl font-bold">Hooks for your ads</h3>
+            <ul className="mt-2 space-y-2">
+              {strategy.hooks.map((hook) => (
+                <li key={hook} className="border-l-4 border-ticket pl-3 text-lg">
+                  {hook}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function ThemeList({ title, themes }: { title: string; themes: Theme[] }) {
+  return (
+    <div>
+      <h3 className="text-xl font-bold">{title}</h3>
+      {themes.length === 0 && <p className="mt-2 text-muted">Not enough public reviews to summarise.</p>}
+      <ul className="mt-3 space-y-5">
+        {themes.map((item) => (
+          <li key={item.theme}>
+            <p className="font-semibold">{item.theme}</p>
+            <p>{item.detail}</p>
+            {item.quote && (
+              <blockquote className="mt-1 text-muted">
+                “{item.quote}”{" "}
+                {item.sourceUrl && (
+                  <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+                    Source
+                  </a>
+                )}
+              </blockquote>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

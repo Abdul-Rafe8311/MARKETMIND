@@ -1,0 +1,114 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { PageShell } from "@/components/page-shell";
+import { CompetitorTable } from "@/components/report/competitor-table";
+import { InsightsSections } from "@/components/report/insights-sections";
+import { LiveReport } from "@/components/report/live-report";
+import { LockedInsights } from "@/components/report/locked-insights";
+import { MarketSection } from "@/components/report/market-section";
+import { VerdictTicket } from "@/components/report/verdict-ticket";
+import { UnlockingNotice } from "@/components/unlocking-notice";
+import { Button } from "@/components/ui/button";
+import { requireProfile } from "@/lib/profile";
+import { insightsSchema, reportResultSchema } from "@/lib/schemas/report";
+import { createAdminSupabase } from "@/lib/supabase/admin";
+import { createServerSupabase } from "@/lib/supabase/server";
+import type { Plan, ReportRow, StepRow } from "@/lib/supabase/types";
+
+export const metadata: Metadata = { title: "Report" };
+
+// Longer than the pipeline is allowed to run, so anything older has died.
+const STALE_AFTER_MS = 6 * 60 * 1000;
+
+type ReportPageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ upgraded?: string }> };
+
+export default async function ReportPage({ params, searchParams }: ReportPageProps) {
+  const [{ id }, { upgraded }, profile] = await Promise.all([params, searchParams, requireProfile()]);
+  if (!z.uuid().safeParse(id).success) notFound();
+  const report = await loadReport(id);
+
+  return (
+    <PageShell>
+      {upgraded && profile.plan === "free" && <UnlockingNotice />}
+      <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">Should you sell {report.query}?</h1>
+      <ReportBody report={report} plan={profile.plan} />
+    </PageShell>
+  );
+}
+
+async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
+  if (report.status === "running") return <LiveReport reportId={report.id} initialSteps={await loadSteps(report.id)} />;
+
+  const result = reportResultSchema.safeParse(report.result);
+  if (report.status === "failed" || !result.success || !report.verdict || report.score === null) {
+    return <FailedReport query={report.query} />;
+  }
+
+  const { market, competitors, reason, notes, complaintCount, praiseCount } = result.data;
+  return (
+    <>
+      <VerdictTicket verdict={report.verdict} score={report.score} reason={reason} />
+      <MarketSection market={market} competitors={competitors} />
+      <CompetitorTable competitors={competitors} />
+      {plan === "pro" ? (
+        <UnlockedInsights reportId={report.id} />
+      ) : (
+        <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />
+      )}
+      <Notes notes={notes} />
+    </>
+  );
+}
+
+async function UnlockedInsights({ reportId }: { reportId: string }) {
+  const supabase = await createServerSupabase();
+  const { data } = await supabase.from("report_insights").select("content").eq("report_id", reportId).maybeSingle();
+  const insights = insightsSchema.safeParse(data?.content);
+  if (!insights.success) return <p className="mt-14">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>;
+  return <InsightsSections insights={insights.data} />;
+}
+
+function Notes({ notes }: { notes: string[] }) {
+  if (notes.length === 0) return null;
+  return (
+    <div className="mt-14 border-t border-line pt-4 text-sm text-muted">
+      {notes.map((note) => (
+        <p key={note}>{note}</p>
+      ))}
+    </div>
+  );
+}
+
+function FailedReport({ query }: { query: string }) {
+  return (
+    <div className="bg-shelf p-5 sm:p-8">
+      <p className="text-xl font-bold">This research didn&apos;t finish. Your report credit is back.</p>
+      <p className="mt-2 mb-5 max-w-[60ch]">
+        We may not have found anyone selling this. A shorter, more general product name usually works.
+      </p>
+      <Button asChild>
+        <Link href={`/dashboard?q=${encodeURIComponent(query)}`}>Try again</Link>
+      </Button>
+    </div>
+  );
+}
+
+async function loadReport(id: string): Promise<ReportRow> {
+  const supabase = await createServerSupabase();
+  const { data: report } = await supabase.from("reports").select("*").eq("id", id).maybeSingle();
+  if (!report) notFound();
+
+  const isStale = report.status === "running" && Date.now() - Date.parse(report.created_at) > STALE_AFTER_MS;
+  if (!isStale) return report;
+
+  await createAdminSupabase().rpc("fail_report", { p_report_id: id });
+  return { ...report, status: "failed" };
+}
+
+async function loadSteps(reportId: string): Promise<StepRow[]> {
+  const supabase = await createServerSupabase();
+  const { data } = await supabase.from("report_steps").select("*").eq("report_id", reportId);
+  return data ?? [];
+}

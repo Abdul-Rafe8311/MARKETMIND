@@ -1,0 +1,52 @@
+import { BillingButton } from "@/components/billing-button";
+import { PRO_PRICE_USD } from "@/lib/plans";
+import { pluralise } from "@/lib/utils";
+import { Section } from "./section";
+
+type LockedInsightsProps = { reportId: string; complaintCount: number; praiseCount: number };
+
+/**
+ * The paywall. The blurred shapes are decoration: the real content is never
+ * sent to a free user (see the report_insights policy).
+ */
+export function LockedInsights({ reportId, complaintCount, praiseCount }: LockedInsightsProps) {
+  const found =
+    complaintCount + praiseCount > 0
+      ? `We found ${pluralise(complaintCount, "complaint")} and ${pluralise(praiseCount, "praise")} in customer reviews.`
+      : "Your pricing and ad strategy are ready.";
+
+  return (
+    <Section title="How to beat them" intro={found}>
+      <div className="relative overflow-hidden bg-shelf">
+        <div aria-hidden className="grid gap-8 p-6 blur-sm select-none sm:grid-cols-2">
+          <PlaceholderText />
+          <PlaceholderText />
+        </div>
+        <div className="bg-ink p-6 text-paper sm:p-8">
+          <p className="label-type text-3xl">See what customers hate, and what to charge</p>
+          <ul className="mt-3 space-y-1">
+            <li>Every complaint and praise, with real quotes</li>
+            <li>The price to launch at</li>
+            <li>Your angle, plus three hooks for your ads</li>
+          </ul>
+          <BillingButton action="checkout" reportId={reportId} variant="ticket" className="mt-5 max-w-sm">
+            Unlock this report, ${PRO_PRICE_USD} a month
+          </BillingButton>
+          <p className="mt-3 text-sm">Includes 30 reports a month. Cancel any time.</p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+const LINE_WIDTHS = ["w-1/2", "w-full", "w-11/12", "w-4/5", "w-full", "w-2/3"];
+
+function PlaceholderText() {
+  return (
+    <div className="space-y-3">
+      {LINE_WIDTHS.map((width, index) => (
+        <div key={index} className={`h-4 bg-ink/30 ${width}`} />
+      ))}
+    </div>
+  );
+}
