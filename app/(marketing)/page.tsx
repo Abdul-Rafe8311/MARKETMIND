@@ -1,74 +1,64 @@
 import Link from "next/link";
+import { AgentCards } from "@/components/landing/agent-cards";
+import { Demo } from "@/components/landing/demo";
 import { Faq } from "@/components/landing/faq";
+import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
-import { Marquee } from "@/components/landing/marquee";
+import { HowItWorks } from "@/components/landing/how-it-works";
 import { PlanCards } from "@/components/landing/plan-cards";
-import { PlanComparison } from "@/components/landing/plan-comparison";
-import { Reveal } from "@/components/landing/reveal";
-import { ScanDemo } from "@/components/landing/scan-demo";
-import { StatsBar } from "@/components/landing/stats-bar";
-import { Trending } from "@/components/landing/trending";
+import { SampleReport } from "@/components/landing/sample-report";
+import { Section, SectionHeading } from "@/components/landing/section";
+import { Sources } from "@/components/landing/sources";
+import { Why } from "@/components/landing/why";
 import { Button } from "@/components/ui/button";
 import { SAMPLES } from "@/lib/samples";
 
-const [HERO_SAMPLE] = SAMPLES;
+const SAMPLE_HREF = `/sample/${SAMPLES[0].slug}`;
 
 export default function HomePage() {
   return (
     <main>
-      <Hero sample={HERO_SAMPLE} />
-      <StatsBar />
+      <Hero sampleHref={SAMPLE_HREF} />
+      <section aria-label="Demonstration" className="px-4 pt-10 pb-20 sm:px-8 sm:pb-28">
+        <div className="mx-auto max-w-[1240px]">
+          <Demo />
+        </div>
+      </section>
+      <Sources />
       <HowItWorks />
-      <Trending />
-      <Marquee />
+      <AgentCards />
+      <SampleReport sampleHref={SAMPLE_HREF} />
+      <Why />
       <Pricing />
+      <FinalCta />
     </main>
-  );
-}
-
-function HowItWorks() {
-  return (
-    <section id="how-it-works" className="scroll-mt-10 bg-panel px-4 py-20 text-on-panel sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-[1032px]">
-        <Reveal>
-          <h2 className="label-type text-5xl text-balance sm:text-7xl">Four agents, one answer</h2>
-          <p className="mt-3 mb-10 max-w-[55ch] text-lg text-on-panel/75">Watch a minute of research in five seconds.</p>
-        </Reveal>
-        <ScanDemo />
-      </div>
-    </section>
   );
 }
 
 function Pricing() {
   return (
-    <section className="overflow-x-clip px-4 py-20 sm:px-6 sm:py-28">
-      <div className="mx-auto max-w-[1032px]">
-        <Reveal className="relative z-10">
-          <h2 className="label-type mb-10 max-w-[16ch] text-5xl text-balance sm:text-7xl">Cheaper than one bad ad test</h2>
-        </Reveal>
-        <PlanCards
-          actions={{
-            free: (
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/dashboard">Start free</Link>
-              </Button>
-            ),
-            pro: (
-              <Button asChild className="w-full">
-                <Link href="/pricing">Go Pro</Link>
-              </Button>
-            ),
-            max: (
-              <Button asChild variant="ticket" className="w-full">
-                <Link href="/pricing">Go Max</Link>
-              </Button>
-            ),
-          }}
-        />
-        <PlanComparison />
-        <Faq />
-      </div>
-    </section>
+    <Section id="pricing" className="bg-linear-to-b from-paper via-panel to-paper">
+      <SectionHeading title="Cheaper than one bad order" />
+      <PlanCards
+        actions={{
+          free: (
+            <Button asChild variant="outline" className="min-h-13 w-full">
+              <Link href="/dashboard">Start free</Link>
+            </Button>
+          ),
+          pro: (
+            <Button asChild className="min-h-13 w-full">
+              <Link href="/pricing">Go Pro</Link>
+            </Button>
+          ),
+          max: (
+            <Button asChild variant="outline" className="min-h-13 w-full">
+              <Link href="/pricing">Go Max</Link>
+            </Button>
+          ),
+        }}
+      />
+      <Faq />
+    </Section>
   );
 }

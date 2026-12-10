@@ -99,3 +99,16 @@
   --nogo-fill: #b5152a;
   --on-nogo: #ffffff;
 }
+
+/* The marketing pages: the dark theme, deepened to navy. Sits on a wrapper, so the app and login never see it. */
+.night {
+  --paper: #03060f;
+  --shelf: #081024;
+  --line: #1a2644;
+  --muted: #9fabc8;
+  --ticket: #2e6bff;
+  --on-ticket: #ffffff;
+  --hero: #0a1a44;
+  --panel: #060c1d;
+  --glow: #8fb4ff;
+}

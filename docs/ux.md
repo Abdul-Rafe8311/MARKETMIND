@@ -43,17 +43,19 @@ Sellers think in shelves and price tickets, so the product looks like a shop she
 
 **Landing `/`**
 ```
-( [MarketMind]        How it works  Pricing  Sign in )   floats
-#### yellow, fading to white #########################
-Should you sell it?
-Type a product...       [ Product name or link ][Research it]
-"Before you stock it, MarketMind checks [Amazon]..."
------ real sample report in a frame, tilts in --------
-Amazon + Google Shopping + TikTok    ~60s    GO RISKY NO-GO
-#### navy: four agents + animated scan demo ##########
-Trending checks: 3 real reports, 3 products to try
-<-- data points, two rows, opposite directions -->
-Free / Pro (glow) / Max, comparison table, FAQ
+( [MarketMind]   How it works  Sample report  FAQ  Pricing  Sign in  [Start free] )   floats
+Know Before                         dithered tumbler, scanned,
+You Stock.                          with four findings pinned
+[ Product name or link ][Analyze Product]
+[Explore Sample Report]
+---- demo: four agents work, then GO 82 (example data) ----
+Google Shopping | Amazon | TikTok | Reddit and reviews
+01 / 02 / 03, each sliding over the last
+Four agent cards, each with its own picture
+---- a whole sample report in a window, tilts in ----
+Hunch versus MarketMind
+Free / Pro (recommended) / Max, then FAQ
+#### electric blue: Analyze Your First Product ####
 ```
 
 **Login `/login`:** pitch over a dithered product on the left, form on the right. On a phone, the form with a strip of the picture above it. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".

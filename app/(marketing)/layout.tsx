@@ -9,11 +9,13 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       <noscript>
         <style>{"[data-motion]{opacity:1!important;transform:none!important}"}</style>
       </noscript>
-      <div className="flex-1">
-        <SiteHeader floating />
-        {children}
+      <div className="night flex flex-1 flex-col bg-paper">
+        <div className="flex-1">
+          <SiteHeader floating />
+          {children}
+        </div>
+        <SiteFooter />
       </div>
-      <SiteFooter />
     </MotionProvider>
   );
 }

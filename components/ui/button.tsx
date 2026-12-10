@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-ink text-paper hover:bg-ink/85",
-        ticket: "bg-ticket text-on-ticket hover:bg-on-panel",
+        ticket: "bg-ticket text-on-ticket hover:bg-on-panel hover:text-panel",
         outline: "border-2 border-ink bg-paper text-ink hover:bg-shelf",
         ghost: "px-3 text-ink hover:bg-ink/5",
       },

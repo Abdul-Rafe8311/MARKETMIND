@@ -24,11 +24,17 @@ The site uses the `dark` theme: near-black, white and electric blue. The table l
 
 Verdict colour always comes with the word. Text contrast is at least 4.5:1.
 
+The marketing pages sit in a `.night` wrapper, which deepens the theme to navy and electric blue. The app and login are outside it.
+
 ## Type
 
 Archivo variable, one family. Headings and numerals use `label-type`: 75% width, weight 800. Body is 16px, normal width, never under 14px.
 
+Landing headlines use `display-type` instead: the wide end of the same family.
+
 ## Shape and space
+
+The landing page is wider (1240px), with 24px corners on its large panels. Everywhere else:
 
 Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and inputs use 8px. The floating bar, sample frame and demo panel use 16px. Content is 1080px wide at most, left-aligned. Space and headings divide a page. Cards are only for things you can open.
 
@@ -47,9 +53,10 @@ Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and
 | transitions | Hover, focus, press | 150 to 200ms |
 
 | `Reveal` | Landing sections fading and sliding up once, 80ms apart | 600ms |
+| `animate-lift` | The landing headline, once | 900ms |
+| `animate-drift`, `animate-sweep` | The landing glow, and the scan line over the hero product | 18s, 5s loop |
 | `TiltIn` | The sample report rising into place, tied to scroll | scroll |
-| `ScanDemo` | The landing demo: marketplaces light up, tags drop, ring fills, verdict pops | 5.5s, once |
-| `animate-marquee` | The landing strip. Pauses on hover | 60s loop |
+| `Demo` | The landing demo: four agents work, then the verdict lands | 6.4s, once |
 
 Motion means something happened. The landing page may also move to show how the product works. Landing animation uses framer-motion, loaded after first paint. Animate only transform and opacity (and the score ring's stroke, and the FAQ's row height). Reduced motion shows the end state at once.
 

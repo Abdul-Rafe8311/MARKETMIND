@@ -2,29 +2,23 @@ import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
 import type { Plan } from "@/lib/supabase/types";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 
 const FEATURES: Record<Plan, string[]> = {
-  free: [
-    `${PLANS.free.reports} reports a month`,
-    "GO, RISKY or NO-GO verdict",
-    "Competitors, prices and demand",
-    "A blurred preview of complaints and strategy",
-  ],
+  free: [`${PLANS.free.reports} reports a month`, "Basic GO, RISKY or NO-GO verdict", "Limited report details"],
   pro: [
-    `${PLANS.pro.reports} full reports a month`,
-    "Everything in Free",
-    "What customers complain about, with quotes",
-    "The price to launch at",
-    "Your angle and three ad hooks",
-    "Save competitors to one list",
+    `${PLANS.pro.reports} reports a month`,
+    "Full reports, with complaints and strategy",
+    "Amazon data, rival by rival",
+    "Saved reports and competitors",
   ],
   max: [
-    `${PLANS.max.reports} full reports a month`,
+    `${PLANS.max.reports} reports a month`,
     "Everything in Pro",
-    "Estimated profit on every sale",
-    "Price watch, checked every day",
+    "Profit margin analysis",
+    "TikTok trend data",
+    "Daily price watch",
     "PDF export",
   ],
 };
@@ -32,60 +26,49 @@ const FEATURES: Record<Plan, string[]> = {
 /** The three plans, with Pro lifted in the middle. Each page supplies its own buttons. */
 export function PlanCards({ actions }: { actions: Record<Plan, ReactNode> }) {
   return (
-    <div className="grid gap-5 lg:grid-cols-3 lg:items-center">
-      <Reveal className="relative z-10">
-        <PlanCard plan="free" className="bg-shelf">
-          {actions.free}
-        </PlanCard>
-      </Reveal>
-      <Reveal index={1}>
-        <ProCard>{actions.pro}</ProCard>
-      </Reveal>
-      <Reveal index={2} className="relative z-10">
-        <PlanCard plan="max" className="bg-panel text-on-panel">
-          {actions.max}
-        </PlanCard>
-      </Reveal>
-    </div>
-  );
-}
-
-/** Pro, with the glow that marks it as the one to pick. */
-export function ProCard({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative">
-      <div aria-hidden className="absolute -inset-4 rounded-full bg-ticket/60 blur-3xl" />
-      <div className="relative">
-        <PlanCard
-          plan="pro"
-          className="ticket-shape bg-ticket text-on-ticket lg:py-12"
-          note={`${formatPrice(PLANS.pro.priceUsd / PLANS.pro.reports)} a report, our lowest`}
-        >
-          {children}
-        </PlanCard>
+    <>
+      <div className="grid gap-5 lg:grid-cols-3 lg:items-center">
+        <Reveal>
+          <PlanCard plan="free">{actions.free}</PlanCard>
+        </Reveal>
+        <Reveal index={1} className="relative">
+          <div aria-hidden className="absolute inset-4 rounded-full bg-ticket/60 blur-3xl" />
+          <PlanCard plan="pro" recommended>
+            {actions.pro}
+          </PlanCard>
+        </Reveal>
+        <Reveal index={2}>
+          <PlanCard plan="max">{actions.max}</PlanCard>
+        </Reveal>
       </div>
-    </div>
+      <p className="mt-6 text-muted">Every plan&apos;s verdict draws on Google Shopping, Amazon, TikTok and reviews.</p>
+    </>
   );
 }
 
-type PlanCardProps = { plan: Plan; note?: string; className: string; children: ReactNode };
+type PlanCardProps = { plan: Plan; recommended?: boolean; children: ReactNode };
 
-function PlanCard({ plan, note, className, children }: PlanCardProps) {
+function PlanCard({ plan, recommended = false, children }: PlanCardProps) {
   const { name, priceUsd } = PLANS[plan];
   return (
     <section
-      className={cn("flex flex-col p-6 transition-transform duration-200 hover:-translate-y-1.5 sm:p-8 lg:min-h-[29rem]", className)}
+      className={cn(
+        "relative flex flex-col rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1.5 sm:p-9 lg:min-h-[35rem]",
+        recommended ? "bg-ticket text-on-ticket lg:min-h-[39rem]" : "border border-edge bg-card",
+      )}
     >
-      <h3 className="text-xl font-bold">{name}</h3>
-      <p className="mt-1 flex items-end gap-2">
-        <span className="label-type text-6xl">${priceUsd}</span>
-        {priceUsd > 0 && <span>a month</span>}
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-2xl font-semibold tracking-tight">{name}</h3>
+        {recommended && <span className="rounded-full bg-on-ticket px-3 py-1 text-sm font-semibold text-ticket">Recommended</span>}
+      </div>
+      <p className="mt-5 flex items-end gap-2">
+        <span className="display-type text-7xl">${priceUsd}</span>
+        <span className={cn("pb-1.5", !recommended && "text-muted")}>a month</span>
       </p>
-      {note && <p className="mt-2 font-semibold">{note}</p>}
-      <ul className="mt-5 mb-8 space-y-2">
+      <ul className="mt-8 mb-10 space-y-3 text-lg leading-snug">
         {FEATURES[plan].map((feature) => (
-          <li key={feature} className="flex gap-2">
-            <Check aria-hidden className="mt-0.5 size-5 shrink-0" />
+          <li key={feature} className="flex gap-3">
+            <Check aria-hidden className={cn("mt-0.5 size-5 shrink-0", !recommended && "text-glow")} strokeWidth={2.75} />
             {feature}
           </li>
         ))}

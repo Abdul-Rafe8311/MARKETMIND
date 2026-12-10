@@ -4,6 +4,12 @@ import { FloatingBar } from "./landing/floating-bar";
 import { Logo } from "./logo";
 import { Button } from "./ui/button";
 
+const SECTIONS = [
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#sample-report", label: "Sample report" },
+  { href: "/#faq", label: "FAQ" },
+];
+
 /** Floating on marketing pages. Plain elsewhere, where reports have their own sticky bar. */
 export async function SiteHeader({ floating = false }: { floating?: boolean }) {
   const user = await getUser();
@@ -11,15 +17,21 @@ export async function SiteHeader({ floating = false }: { floating?: boolean }) {
     <>
       <Logo />
       <nav aria-label="Main" className="flex items-center">
-        {floating && (
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link href="/#how-it-works">How it works</Link>
-          </Button>
-        )}
+        {floating &&
+          SECTIONS.map(({ href, label }) => (
+            <Button key={href} asChild variant="ghost" className="hidden md:inline-flex">
+              <Link href={href}>{label}</Link>
+            </Button>
+          ))}
         <Button asChild variant="ghost">
           <Link href="/pricing">Pricing</Link>
         </Button>
         {user ? <SignedInLinks /> : <SignInLink />}
+        {floating && !user && (
+          <Button asChild variant="ticket" className="ml-2 hidden sm:inline-flex">
+            <Link href="/dashboard">Start free</Link>
+          </Button>
+        )}
       </nav>
     </>
   );

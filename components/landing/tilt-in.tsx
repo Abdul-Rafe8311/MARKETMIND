@@ -4,7 +4,7 @@ import { useScroll, useTransform } from "framer-motion";
 import * as m from "framer-motion/m";
 import { useRef, type ReactNode } from "react";
 
-/** Leans back below the fold, then rises and straightens as it scrolls up. */
+/** On a wide screen, leans back below the fold, then rises and straightens as it scrolls up. */
 export function TiltIn({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.15"] });
@@ -14,7 +14,7 @@ export function TiltIn({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} className="[perspective:1800px]">
-      <m.div data-motion style={{ rotateX, y, scale }} className="origin-top will-change-transform motion-reduce:transform-none!">
+      <m.div data-motion style={{ rotateX, y, scale }} className="origin-top will-change-transform max-lg:transform-none! motion-reduce:transform-none!">
         {children}
       </m.div>
     </div>
