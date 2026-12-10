@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+
+export const metadata: Metadata = {
+  title: { default: "MarketMind: should you sell it?", template: "%s | MarketMind" },
+  description:
+    "Type a product. Four AI agents check competitors, prices and customer complaints, then tell you whether to sell it.",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={archivo.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}

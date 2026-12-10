@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-archivo);
+  --color-ticket: #ffd21f;
+  --color-ink: #17153b;
+  --color-paper: #ffffff;
+  --color-shelf: #f1f1f6;
+  --color-line: #d9d8e5;
+  --color-muted: #5c5a78;
+  --color-go: #0a7a48;
+  --color-risky: #a84b00;
+  --color-nogo: #c0192f;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-paper font-sans text-base text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Price-label lettering: Archivo's width axis, condensed and heavy. */
+@utility label-type {
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* A shelf ticket: square, with the top-right corner clipped. */
+@utility ticket-shape {
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

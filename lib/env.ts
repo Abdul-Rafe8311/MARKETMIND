@@ -1,0 +1,15 @@
+import "server-only";
+
+type ServerKey =
+  | "SUPABASE_SERVICE_ROLE_KEY"
+  | "SERPAPI_KEY"
+  | "TAVILY_API_KEY"
+  | "APIFY_TOKEN"
+  | "STRIPE_SECRET_KEY"
+  | "STRIPE_WEBHOOK_SECRET";
+
+export function serverEnv(key: ServerKey): string {
+  const value = process.env[key];
+  if (!value) throw new Error(`Missing ${key}. Add it to .env (see .env.example).`);
+  return value;
+}
