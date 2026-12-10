@@ -1,14 +1,17 @@
 import "server-only";
 import { z } from "zod";
 import { insightsSchema, marginSchema, reportResultSchema, type FullReport } from "./schemas/report";
-import { createServerSupabase } from "./supabase/server";
+import { createServerSupabase, getUser } from "./supabase/server";
 
 /** A finished report as the signed-in user is allowed to see it, or null. Row-level security decides. */
 export async function loadFullReport(id: string): Promise<FullReport | null> {
   if (!z.uuid().safeParse(id).success) return null;
+  const user = await getUser();
+  if (!user) return null;
+
   const supabase = await createServerSupabase();
   const [report, insights, margin] = await Promise.all([
-    supabase.from("reports").select("verdict, score, result").eq("id", id).maybeSingle(),
+    supabase.from("reports").select("verdict, score, result").eq("id", id).eq("user_id", user.id).maybeSingle(),
     supabase.from("report_insights").select("content").eq("report_id", id).maybeSingle(),
     supabase.from("report_margins").select("content").eq("report_id", id).maybeSingle(),
   ]);

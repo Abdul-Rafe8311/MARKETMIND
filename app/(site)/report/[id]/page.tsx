@@ -27,6 +27,9 @@ import type { Plan, ReportRow, StepRow } from "@/lib/supabase/types";
 
 export const metadata: Metadata = { title: "Report" };
 
+// Never cached: every visitor sees only their own reports.
+export const dynamic = "force-dynamic";
+
 // Longer than the pipeline is allowed to run, so anything older has died.
 const STALE_AFTER_MS = 6 * 60 * 1000;
 
@@ -35,7 +38,7 @@ type ReportPageProps = { params: Promise<{ id: string }>; searchParams: Promise<
 export default async function ReportPage({ params, searchParams }: ReportPageProps) {
   const [{ id }, { upgraded }, profile] = await Promise.all([params, searchParams, requireProfile()]);
   if (!z.uuid().safeParse(id).success) notFound();
-  const report = await loadReport(id);
+  const report = await loadReport(id, profile.id);
   const unlocking = unlockingPlan(upgraded, profile.plan);
 
   return (
@@ -116,9 +119,9 @@ function FailedReport({ query }: { query: string }) {
   );
 }
 
-async function loadReport(id: string): Promise<ReportRow> {
+async function loadReport(id: string, userId: string): Promise<ReportRow> {
   const supabase = await createServerSupabase();
-  const { data: report } = await supabase.from("reports").select("*").eq("id", id).maybeSingle();
+  const { data: report } = await supabase.from("reports").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
   if (!report) notFound();
 
   const isStale = report.status === "running" && Date.now() - Date.parse(report.created_at) > STALE_AFTER_MS;

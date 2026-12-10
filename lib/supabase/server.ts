@@ -26,6 +26,19 @@ export async function createServerSupabase() {
   );
 }
 
+/** Signs out and drops every session cookie, even if Supabase can't be reached. */
+export async function clearSession(scope: "global" | "local"): Promise<void> {
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.auth.signOut({ scope });
+  if (error) console.error("Ending the session failed:", error.message);
+
+  const cookieStore = await cookies();
+  cookieStore
+    .getAll()
+    .filter(({ name }) => name.startsWith("sb-"))
+    .forEach(({ name }) => cookieStore.delete(name));
+}
+
 export const getUser = cache(async () => {
   const supabase = await createServerSupabase();
   const { data } = await supabase.auth.getUser();

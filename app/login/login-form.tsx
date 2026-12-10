@@ -21,7 +21,8 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
   async function signInWithGoogle() {
     const { error } = await createBrowserSupabase().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: callbackUrl(nextPath) },
+      // Without the prompt, Google silently reuses the last account.
+      options: { redirectTo: callbackUrl(nextPath), queryParams: { prompt: "select_account" } },
     });
     if (error) setState({ step: "idle", error: "Google sign-in didn't open. Use your email instead." });
   }

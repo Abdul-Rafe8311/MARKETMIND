@@ -15,10 +15,14 @@ import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Your reports" };
 
+// Never cached: every visitor sees only their own reports.
+export const dynamic = "force-dynamic";
+
 type DashboardProps = { searchParams: Promise<{ q?: string; upgraded?: string }> };
 
 export default async function DashboardPage({ searchParams }: DashboardProps) {
-  const [{ q = "", upgraded }, profile, reports] = await Promise.all([searchParams, requireProfile(), loadReports()]);
+  const [{ q = "", upgraded }, profile] = await Promise.all([searchParams, requireProfile()]);
+  const reports = await loadReports(profile.id);
   const unlocking = unlockingPlan(upgraded, profile.plan);
   const left = reportsLeft(profile);
 
@@ -38,11 +42,12 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
   );
 }
 
-async function loadReports(): Promise<ReportSummary[]> {
+async function loadReports(userId: string): Promise<ReportSummary[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("reports")
     .select("id, query, result, status, verdict, score, created_at")
+    .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw new Error(`Loading reports failed: ${error.message}`);
@@ -119,6 +124,7 @@ function PlanSummary({ profile, left }: { profile: ProfileRow; left: number }) {
     <aside className="order-first self-start md:order-none bg-shelf p-5">
       <h2 className="text-xl font-bold">{PLANS[plan].name} plan</h2>
       <ReportsMeter plan={plan} left={left} />
+      {profile.email && <p className="mt-2 text-sm break-words text-muted">Signed in as {profile.email}</p>}
       {Date.parse(profile.quota_resets_at) > Date.now() && (
         <p className="mt-2 text-sm text-muted">Resets {formatDate(profile.quota_resets_at)}</p>
       )}

@@ -26,7 +26,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <p className="mt-3 text-muted">{PLANS.free.reports} free reports a month. No card needed.</p>
       {error && (
         <p role="alert" className="mt-6 border-l-4 border-nogo bg-shelf p-3">
-          That sign-in link has expired or was already used. Send a new one.
+          That sign-in didn&apos;t work. Send a new link, and open it in this browser.
         </p>
       )}
       <LoginForm nextPath={nextPath} withGoogle={await isGoogleEnabled()} />

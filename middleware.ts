@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
   if (isProtected && !data.user) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(login);
+    return NextResponse.redirect(login, { headers: { "cache-control": "no-store" } });
   }
   return response;
 }
