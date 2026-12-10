@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const product = productFromPath(nextPath);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 py-6">
+    <main className="mx-auto max-w-md px-4 pt-6 pb-20">
       <Logo />
       <h1 className="label-type mt-12 text-4xl text-balance">
         {product ? `Sign in to research ${product}` : "Sign in to MarketMind"}

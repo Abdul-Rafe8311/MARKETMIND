@@ -70,6 +70,8 @@ What each agent does (sequence)      Free / Pro / Max
 
 **Pricing `/pricing`:** three columns, Free, Pro and Max, and what a cancelled plan keeps.
 
+**Privacy `/privacy` and Terms `/terms`:** plain text, linked from the footer on every page.
+
 ## States
 
 | Screen | Empty | Loading | Error |
