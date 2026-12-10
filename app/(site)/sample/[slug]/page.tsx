@@ -9,6 +9,7 @@ import { MarketSection } from "@/components/report/market-section";
 import { Notes } from "@/components/report/notes";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { Button } from "@/components/ui/button";
+import { PLANS } from "@/lib/plans";
 import { findSample, SAMPLES, SAMPLES_DATE } from "@/lib/samples";
 
 type SamplePageProps = { params: Promise<{ slug: string }> };
@@ -46,7 +47,7 @@ export default async function SamplePage({ params }: SamplePageProps) {
       <Notes notes={result.notes} />
       <div className="ticket-shape mt-14 bg-ticket p-6 sm:p-8">
         <p className="label-type text-3xl">Now try yours</p>
-        <p className="mt-2 mb-5">Your first report is free.</p>
+        <p className="mt-2 mb-5">You get {PLANS.free.reports} free reports a month.</p>
         <Button asChild>
           <Link href="/dashboard">Research a product</Link>
         </Button>

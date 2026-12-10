@@ -41,6 +41,6 @@ Reviewed against [prd.md](prd.md) on 10 Dec 2026, as the BMAD QA role.
 
 ## Accepted risks
 
-- One free report per account, so someone can make several accounts. Add rate limits if it happens.
+- Three free reports a month per account, so someone can make several accounts. Add rate limits if it happens.
 - If every source and Groq are slow together, a report can pass Vercel's 300s limit. It is then failed and refunded.
 - `generateObject` is deprecated in AI SDK 7 but still works. CLAUDE.md specifies it.

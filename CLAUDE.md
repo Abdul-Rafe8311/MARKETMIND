@@ -13,8 +13,10 @@ Shopify / e-commerce sellers type a product name or paste a product link. 4 AI a
 Never claim exact competitor sales numbers — they aren't public.
 
 ## Money
-- Free: 1 report; complaints + strategy blurred behind paywall
-- Pro: $19/month — 30 reports/month, saved reports
+- Free: 3 reports/month; complaints + strategy blurred behind paywall
+- Pro: $10/month — 20 reports/month, full reports, saved reports
+- Max: $30/month — 50 reports/month + profit margin, price watch, PDF export
+- Every plan's reports reset monthly
 - Stripe Checkout in TEST mode + webhook that sets plan/credits
 
 ## Stack
@@ -35,7 +37,7 @@ Never claim exact competitor sales numbers — they aren't public.
 Each agent: typed input/output (Zod in `lib/schemas/`), one responsibility, errors caught so one failing source degrades gracefully instead of failing the report. Cache every external API call in `cache` table (query hash + source, 7-day expiry) to save free-tier credits.
 
 ## Database (Supabase, with RLS: users see only their own rows)
-- `profiles` (id = auth.users.id, email, plan 'free'|'pro', reports_used, stripe_customer_id, created_at)
+- `profiles` (id = auth.users.id, email, plan 'free'|'pro'|'max', reports_used, quota_resets_at, stripe_customer_id, created_at)
 - `reports` (id, user_id, query, status 'running'|'done'|'failed', verdict, score, result jsonb, created_at)
 - `report_steps` (id, report_id, agent, status 'pending'|'running'|'done'|'failed', summary, output jsonb, updated_at)
 - `cache` (key text pk, source, data jsonb, expires_at)
@@ -65,7 +67,7 @@ supabase/       migrations SQL
 - Commit after each working step with clear messages.
 
 ## Env keys
-NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, GROQ_API_KEY, SERPER_API_KEY, TAVILY_API_KEY, APIFY_TOKEN, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PRICE_ID, NEXT_PUBLIC_APP_URL
+NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, GROQ_API_KEY, SERPER_API_KEY, TAVILY_API_KEY, APIFY_TOKEN, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PRICE_PRO, NEXT_PUBLIC_STRIPE_PRICE_MAX, CRON_SECRET, MOCK_MODE, NEXT_PUBLIC_APP_URL
 
 ## Build order (do all, in order)
 1. Scaffold + Tailwind + shadcn + Supabase clients

@@ -46,8 +46,6 @@ async function handleEvent(event: Stripe.Event): Promise<void> {
   switch (event.type) {
     case "checkout.session.completed":
       return activatePlan(event.data.object);
-    case "invoice.paid":
-      return renewCredits(event.data.object);
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
       return syncPlan(event.data.object);
@@ -64,14 +62,9 @@ async function activatePlan(session: Stripe.Checkout.Session): Promise<void> {
   await updateProfile("id", session.client_reference_id, {
     plan,
     reports_used: 0,
+    quota_resets_at: monthFromNow(),
     stripe_customer_id: customer,
   });
-}
-
-async function renewCredits(invoice: Stripe.Invoice): Promise<void> {
-  const customer = customerId(invoice.customer);
-  if (invoice.billing_reason !== "subscription_cycle" || !customer) return;
-  await updateProfile("stripe_customer_id", customer, { reports_used: 0 });
 }
 
 /** Covers upgrades, downgrades, failed payments and cancellations. */
@@ -91,4 +84,10 @@ async function updateProfile(
 
 function customerId(customer: string | { id: string } | null): string | null {
   return typeof customer === "string" ? customer : (customer?.id ?? null);
+}
+
+function monthFromNow(): string {
+  const date = new Date();
+  date.setUTCMonth(date.getUTCMonth() + 1);
+  return date.toISOString();
 }

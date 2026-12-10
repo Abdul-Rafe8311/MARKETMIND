@@ -34,7 +34,7 @@ export function LockedInsights({ reportId, complaintCount, praiseCount }: Locked
             Unlock this report, {monthlyPrice("pro")}
           </BillingButton>
           <p className="mt-3 text-sm">
-            Includes {PLANS.pro.reports} reports a month. Cancel any time.{" "}
+            Includes {PLANS.pro.reports} reports a month. Resets monthly. Cancel any time.{" "}
             <Link href="/pricing" className="underline underline-offset-4">
               Compare Pro and Max
             </Link>

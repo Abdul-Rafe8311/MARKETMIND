@@ -4,6 +4,7 @@ import { Logo } from "@/components/logo";
 import { productFromPath, safeNextPath } from "@/lib/paths";
 import { getUser } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
+import { PLANS } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -21,7 +22,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <h1 className="label-type mt-12 text-4xl text-balance">
         {product ? `Sign in to research ${product}` : "Sign in to MarketMind"}
       </h1>
-      <p className="mt-3 text-muted">Your first report is free. No card needed.</p>
+      <p className="mt-3 text-muted">{PLANS.free.reports} free reports a month. No card needed.</p>
       {error && (
         <p role="alert" className="mt-6 border-l-4 border-nogo bg-shelf p-3">
           That sign-in link has expired or was already used. Send a new one.

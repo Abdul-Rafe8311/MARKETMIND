@@ -12,7 +12,7 @@ A seller deciding what to stock spends an evening across Amazon, Google Shopping
 | Who | Job | Fit |
 | --- | --- | --- |
 | **Primary: the product tester.** Shopify seller or dropshipper testing 2–10 products a month | Kill bad ideas before spending on ads | Pays monthly, because the question comes back every week |
-| Secondary: first-time store owner | Pick a first product without getting burned | One free report, some convert |
+| Secondary: first-time store owner | Pick a first product without getting burned | Three free reports a month, some convert |
 | Not for: enterprise category managers, agencies needing API access | | Out of scope |
 
 ## Objectives
@@ -51,7 +51,7 @@ A seller deciding what to stock spends an evening across Amazon, Google Shopping
 
 - **INV-1 Own data:** The system shall let a user read only their own rows.
 - **INV-2 Server-side wall:** The system shall never send locked report content to the browser of a user whose plan doesn't include it. CSS blur is presentation, not protection.
-- **INV-3 Plan integrity:** Only a signature-verified Stripe webhook shall change a plan or reset credits.
+- **INV-3 Plan integrity:** Only a signature-verified Stripe webhook shall change a plan, and only the database shall reset the monthly count.
 - **INV-4 No invented sales:** The system shall never state competitor sales figures. Review counts are labelled as a demand signal.
 - **INV-5 Grounded quotes:** The system shall show a customer quote only if that text exists in a fetched source.
 - **INV-6 Fair credits:** IF a report fails, THEN the system shall return the credit.
@@ -70,22 +70,23 @@ The wall sits **after the verdict, at the moment the next question forms**. The 
 | Strategy: price, angle, hooks | Blurred | Everything | Everything |
 | Profit margin, price watch, PDF export | No | Offered at the end of the report | Yes |
 
-Upgrade moments: the blurred sections, running out of reports ("You've used your free report", which keeps the typed product visible), and for Pro users the Max offer once they have read a full report.
+Upgrade moments: the blurred sections, running out of reports ("You've used this month's 3 free reports", which keeps the typed product visible), and for Pro users the Max offer once they have read a full report.
 
 ## Pricing
 
 | | Free | Pro | Max |
 | --- | --- | --- | --- |
 | Price | $0 | **$10 a month** | **$30 a month** |
-| Reports | 1, ever | 20 a month | 100 a month |
+| Reports | 3 a month | 20 a month | 50 a month |
 | Customer voice and strategy | Blurred | Yes | Yes |
 | Profit margin, price watch, PDF export | No | No | Yes |
 
 - **Why $10:** an easy yes for someone testing a few products. One failed ad test usually costs more.
 - **Why 20:** covers the primary user's 2–10 products a month with room to compare.
 - **Why Max:** sellers testing daily need volume, and want to know what they'd earn and when rivals move. Those three features only matter once you are serious about a product.
-- **Why one free report and not a trial:** each report costs real API money, and one complete answer shows the value.
-- **Margin check:** about $0.15 of API cost per new product, measured 10 Dec 2026; repeats within 7 days are free. A maxed-out Pro costs $3 of $10, and a maxed-out Max $15 of $30. Daily price checks add about one Google Shopping search per watched product.
+- **Why three free a month and not a trial:** enough to compare a few ideas and come back next month, while the plan to win stays locked.
+- **How resets work:** every plan resets a month after sign-up or after paying, on the same day each month. Unused reports don't carry over.
+- **Margin check:** about $0.15 of API cost per new product, measured 10 Dec 2026; repeats within 7 days are free. A maxed-out Pro costs $3 of $10, and a maxed-out Max $7.50 of $30. A free user can cost up to $0.45 a month, so Apify's free $5 covers about 11 busy free users. Daily price checks add about one Google Shopping search per watched product.
 
 ## First 100 paying users
 

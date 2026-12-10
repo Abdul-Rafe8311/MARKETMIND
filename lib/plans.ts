@@ -1,4 +1,4 @@
-import type { Plan } from "./supabase/types";
+import type { Plan, ProfileRow } from "./supabase/types";
 
 /** How many products a Max user can watch. Each costs a search a day. */
 export const MAX_WATCHES = 10;
@@ -9,9 +9,9 @@ type PlanDetails = { name: string; priceUsd: number; reports: number };
 
 // start_report() in the database enforces these report limits. Change both together.
 export const PLANS: Record<Plan, PlanDetails> = {
-  free: { name: "Free", priceUsd: 0, reports: 1 },
+  free: { name: "Free", priceUsd: 0, reports: 3 },
   pro: { name: "Pro", priceUsd: 10, reports: 20 },
-  max: { name: "Max", priceUsd: 30, reports: 100 },
+  max: { name: "Max", priceUsd: 30, reports: 50 },
 };
 
 const RANK: Record<Plan, number> = { free: 0, pro: 1, max: 2 };
@@ -21,7 +21,11 @@ export function includesPlan(plan: Plan, needed: Plan): boolean {
   return RANK[plan] >= RANK[needed];
 }
 
-export function reportsLeft(plan: Plan, used: number): number {
+type Quota = Pick<ProfileRow, "plan" | "reports_used" | "quota_resets_at">;
+
+/** Reports left this month. The database resets the count when the next report starts. */
+export function reportsLeft({ plan, reports_used, quota_resets_at }: Quota, now = Date.now()): number {
+  const used = Date.parse(quota_resets_at) <= now ? 0 : reports_used;
   return Math.max(0, PLANS[plan].reports - used);
 }
 

@@ -6,6 +6,7 @@ import { describeFailures } from "@/agents/sources";
 import { estimateMargin, verdictFor } from "@/agents/strategist";
 import { safeNextPath } from "@/lib/paths";
 import { competitorSchema, type Competitor } from "@/lib/schemas/report";
+import type { Plan } from "@/lib/supabase/types";
 import { includesPlan, reportsLeft, unlockingPlan } from "@/lib/plans";
 import { pdfText } from "@/lib/pdf-text";
 import { describePriceChange } from "@/lib/price-change";
@@ -78,8 +79,21 @@ describe("marketplaces", () => {
 });
 
 describe("plans", () => {
-  it("counts down each plan's reports", () => {
-    expect([reportsLeft("free", 0), reportsLeft("pro", 5), reportsLeft("max", 100)]).toEqual([1, 15, 0]);
+  const now = Date.parse("2026-12-10");
+  const left = (plan: Plan, reports_used: number, quota_resets_at = "2027-01-01") =>
+    reportsLeft({ plan, reports_used, quota_resets_at }, now);
+
+  it.each<[Plan, number, number]>([
+    ["free", 0, 3],
+    ["free", 3, 0],
+    ["pro", 5, 15],
+    ["max", 10, 40],
+    ["free", 20, 0],
+  ])("%s after %i reports has %i left", (plan, used, expected) => expect(left(plan, used)).toBe(expected));
+
+  it("gives every report back once the month is over", () => {
+    expect(left("free", 3, "2026-12-09")).toBe(3);
+    expect(left("pro", 20, "2026-12-09")).toBe(20);
   });
 
   it("gives Max everything in Pro, but not the reverse", () => {

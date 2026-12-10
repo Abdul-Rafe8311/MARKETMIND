@@ -96,7 +96,7 @@ async function UnlockedInsights({ reportId, plan }: { reportId: string; plan: Pl
 function FailedReport({ query }: { query: string }) {
   return (
     <div className="bg-shelf p-5 sm:p-8">
-      <p className="text-xl font-bold">This research didn&apos;t finish. Your report credit is back.</p>
+      <p className="text-xl font-bold">This research didn&apos;t finish, so it won&apos;t count towards your limit.</p>
       <p className="mt-2 mb-5 max-w-[60ch]">
         We may not have found anyone selling this. A shorter, more general product name usually works.
       </p>

@@ -39,7 +39,7 @@ function Hero() {
           <ResearchField />
         </form>
         <p className="mt-2 flex flex-wrap items-center gap-x-3">
-          <span>First report free. Try a sample:</span>
+          <span>{PLANS.free.reports} free reports a month. Try a sample:</span>
           {SAMPLES.map(({ slug, name }) => (
             <Link
               key={slug}
@@ -96,7 +96,7 @@ function PricingTeaser() {
     <section className="ticket-shape mt-20 bg-ink p-6 text-paper sm:p-10">
       <h2 className="label-type max-w-[18ch] text-4xl sm:text-5xl">Cheaper than one bad ad test</h2>
       <p className="mt-4 max-w-[55ch] text-lg">
-        Your first report is free. Pro is {monthlyPrice("pro")} for {PLANS.pro.reports} full reports, with customer
+        You get {PLANS.free.reports} free reports a month. Pro is {monthlyPrice("pro")} for {PLANS.pro.reports} full reports, with customer
         complaints, launch pricing and ad hooks. Max adds profit margins, price watch and PDFs.
       </p>
       <Button asChild variant="ticket" className="mt-6">

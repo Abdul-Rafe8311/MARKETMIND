@@ -8,13 +8,13 @@ Next.js 15, Supabase, Groq, Serper, Tavily, Apify and Stripe. Design docs are in
 
 1. `npm install`
 2. `cp .env.example .env` and fill it in. Each key has a comment saying where to get it.
-3. **Database:** paste `supabase/migrations/0001_init.sql` into the Supabase SQL editor and run it once.
+3. **Database:** paste each file in `supabase/migrations/` into the Supabase SQL editor, in order, and run each once.
 4. **Sign-in:** in Supabase, Authentication:
    - URL Configuration: add `http://localhost:3000/**` (and your live URL) to Redirect URLs.
    - Providers: turn on Google with a Google Cloud OAuth client. Email works without setup.
 5. **Stripe (test mode):**
    - Create Pro at $10 a month and Max at $30 a month, and copy both price IDs.
-   - Add a webhook to `<your URL>/api/stripe/webhook` with `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated` and `customer.subscription.deleted`.
+   - Add a webhook to `<your URL>/api/stripe/webhook` with `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`.
 6. `npm run dev`. With `MOCK_MODE=true` it uses saved results and spends no credits; remove it for real research.
 
 To test payment, use card `4242 4242 4242 4242` with any future date.

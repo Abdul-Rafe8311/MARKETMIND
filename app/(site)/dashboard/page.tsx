@@ -21,13 +21,13 @@ type ReportSummary = Pick<ReportRow, "id" | "query" | "result" | "status" | "ver
 export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [{ q = "", upgraded }, profile, reports] = await Promise.all([searchParams, requireProfile(), loadReports()]);
   const unlocking = unlockingPlan(upgraded, profile.plan);
-  const left = reportsLeft(profile.plan, profile.reports_used);
+  const left = reportsLeft(profile);
 
   return (
     <PageShell>
       {unlocking && <UnlockingNotice plan={unlocking} />}
       <h1 className="label-type text-4xl sm:text-5xl">What do you want to sell?</h1>
-      <div className="mt-5">{left > 0 ? <ResearchForm initialQuery={q} /> : <OutOfReports plan={profile.plan} query={q} />}</div>
+      <div className="mt-5">{left > 0 ? <ResearchForm initialQuery={q} /> : <OutOfReports profile={profile} query={q} />}</div>
       <div className="mt-14 grid gap-10 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_16rem]">
         <div>
           {profile.plan === "max" && <WatchList />}
@@ -50,21 +50,28 @@ async function loadReports(): Promise<ReportSummary[]> {
   return data;
 }
 
-function OutOfReports({ plan, query }: { plan: Plan; query: string }) {
+function OutOfReports({ profile, query }: { profile: ProfileRow; query: string }) {
+  const { plan } = profile;
+  const resetDay = formatDate(profile.quota_resets_at);
   if (plan === "max") {
-    return <p className="bg-shelf p-5">You&apos;ve used all {PLANS.max.reports} reports. You get more when your plan renews.</p>;
+    return (
+      <p className="bg-shelf p-5">
+        You&apos;ve used all {PLANS.max.reports} reports this month. You get {PLANS.max.reports} more on {resetDay}.
+      </p>
+    );
   }
   const next = nextPlan(plan);
   const { name, reports } = PLANS[next];
   return (
     <div className="bg-ticket p-5 sm:p-8">
       <p className="label-type text-3xl text-balance">
-        {query ? `Go ${name} to research ${query}` : `You've used ${plan === "free" ? "your free report" : "this month's reports"}`}
+        {query ? `Go ${name} to research ${query}` : `You've used this month's ${PLANS[plan].reports} ${plan === "free" ? "free " : ""}reports`}
       </p>
       <p className="mt-2 max-w-[60ch]">
         {next === "pro"
           ? `Pro gives you ${reports} full reports a month, with customer complaints, pricing and ad hooks in every one.`
-          : `Max gives you ${reports} reports a month, plus profit margins, price watch and PDF export.`}
+          : `Max gives you ${reports} reports a month, plus profit margins, price watch and PDF export.`}{" "}
+        Or wait for {PLANS[plan].reports} more on {resetDay}.
       </p>
       <div className="mt-5 max-w-xs">
         <UpgradeButton to={next} />
@@ -106,9 +113,11 @@ function PlanSummary({ profile, left }: { profile: ProfileRow; left: number }) {
     <aside className="self-start bg-shelf p-5">
       <h2 className="text-xl font-bold">{PLANS[plan].name} plan</h2>
       <p className="mt-1">
-        {pluralise(left, "report")} left of {PLANS[plan].reports}
-        {plan !== "free" && " this month"}
+        {pluralise(left, "report")} left of {PLANS[plan].reports} this month
       </p>
+      {Date.parse(profile.quota_resets_at) > Date.now() && (
+        <p className="text-sm text-muted">Resets {formatDate(profile.quota_resets_at)}</p>
+      )}
       <div className="mt-4 space-y-2">
         {plan !== "max" && <UpgradeButton to={nextPlan(plan)} />}
         {plan !== "free" && <BillingButton variant="outline">Manage billing</BillingButton>}

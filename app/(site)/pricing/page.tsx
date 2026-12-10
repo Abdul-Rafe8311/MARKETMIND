@@ -13,7 +13,12 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Pricing" };
 
-const FREE_FEATURES = ["1 report", "GO, RISKY or NO-GO verdict", "Competitors, prices and demand"];
+const FREE_FEATURES = [
+  `${PLANS.free.reports} reports a month`,
+  "GO, RISKY or NO-GO verdict",
+  "Competitors, prices and demand",
+  "A blurred preview of complaints and strategy",
+];
 const PRO_FEATURES = [
   `${PLANS.pro.reports} full reports a month`,
   "Everything in Free",
@@ -36,8 +41,8 @@ const QUESTIONS = [
       "You keep your plan until the end of the month you paid for. After that your verdicts stay, and complaints and strategy lock again.",
   },
   {
-    question: "Does a failed report use a credit?",
-    answer: "No. If the research doesn't finish, the credit comes straight back.",
+    question: "Do failed reports count?",
+    answer: "No. If the research doesn't finish, you get that report back.",
   },
   {
     question: "Do you show how much competitors sell?",

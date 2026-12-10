@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Research couldn't start. Try again." }, { status: 500 });
   }
   if (!reportId) {
-    return NextResponse.json({ error: "You've used all your reports." }, { status: 402 });
+    return NextResponse.json({ error: "You've used all your reports this month." }, { status: 402 });
   }
 
   after(() => runPipeline(reportId, query));

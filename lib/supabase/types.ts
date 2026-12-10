@@ -11,6 +11,7 @@ export type ProfileRow = {
   email: string | null;
   plan: Plan;
   reports_used: number;
+  quota_resets_at: string;
   stripe_customer_id: string | null;
   created_at: string;
 };

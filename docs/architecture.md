@@ -28,7 +28,7 @@ flowchart LR
 
 **AD-3: Browsers never write.** Clients have `select` only. Every write goes through the service role or a `security definer` function that only the service role may execute. A user cannot set their own plan (INV-3).
 
-**AD-4: Credits are spent atomically.** `start_report` locks the profile row, checks the quota, increments it and creates the report with its four steps in one transaction. Two fast clicks cannot spend one credit twice. `fail_report` refunds only on the `running` to `failed` transition, so it refunds once (INV-6).
+**AD-4: Credits are spent atomically.** `start_report` locks the profile row, checks the quota, increments it and creates the report with its four steps in one transaction. Two fast clicks cannot spend one credit twice. `fail_report` refunds only on the `running` to `failed` transition, so it refunds once (INV-6). `quota_resets_at` marks the end of the month: the first report after it resets the count inside the same transaction, so no scheduled job is needed. Paying starts a fresh month.
 
 **AD-5: Time limits over completeness.** Every external call has a timeout: Google Shopping 15s, Shopify stores 20s, each Apify source 50s, Groq 60s. Apify returns whatever it has collected when time runs out. Sources run under `Promise.allSettled`; a missing source becomes a note on the report (INV-7).
 
@@ -70,7 +70,7 @@ supabase/migrations/    schema and RLS
 
 ## Data
 
-Full SQL: `supabase/migrations/0001_init.sql`.
+Full SQL: `supabase/migrations/`, run in order.
 
 | Table | Purpose | User may read | Who writes |
 | --- | --- | --- | --- |
@@ -138,8 +138,7 @@ Limits per report: 8 Amazon products and 20 reviews. `npm test` spends nothing; 
 
 | Event | Effect |
 | --- | --- |
-| `checkout.session.completed` (paid) | plan from the price paid, store customer, credits reset |
-| `invoice.paid` with `subscription_cycle` | credits reset |
+| `checkout.session.completed` (paid) | plan from the price paid, store customer, fresh month of reports |
 | `customer.subscription.updated`, `customer.subscription.deleted` | plan from the customer's live subscriptions (active, trialing or past_due); otherwise free |
 
 A processing error releases the event id and returns 500, so Stripe retries.
@@ -150,4 +149,4 @@ See `.env.example`. Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `S
 
 ## Deferred
 
-Job queue (when reports exceed 300s or need retries). Rate limiting beyond credits (when abuse appears; one free report per account is the current limit).
+Job queue (when reports exceed 300s or need retries). Rate limiting beyond credits (when abuse appears; three free reports a month per account is the current limit).
