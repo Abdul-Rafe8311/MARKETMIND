@@ -1,10 +1,10 @@
 import { searchAmazon } from "@/lib/apify";
-import { ask } from "@/lib/gemini";
+import { ask } from "@/lib/ai";
 import { relevantAnswerSchema, type CompetitorsOutput, type SearchOutput } from "@/lib/schemas/agents";
 import type { Competitor, Market } from "@/lib/schemas/report";
 import { searchShopifyStore } from "@/lib/shopify";
 
-const MAX_CANDIDATES = 60;
+const MAX_CANDIDATES = 50;
 const MAX_SHOWN = 10;
 
 /** Combines every source into one list of true rivals with price statistics. */
@@ -44,7 +44,7 @@ export function dedupe(competitors: Competitor[]): Competitor[] {
 /** Drops accessories and look-alikes. If the model is unavailable, keeps everything. */
 async function keepRelevant(product: string, candidates: Competitor[]): Promise<Competitor[]> {
   if (candidates.length === 0) return [];
-  const list = candidates.map((item, index) => `${index}. ${item.name}, $${item.price}, ${item.store}`).join("\n");
+  const list = candidates.map((item, index) => `${index}. ${item.name.slice(0, 90)}, $${item.price}, ${item.store}`).join("\n");
   try {
     const { relevant } = await ask({
       model: "fast",

@@ -1,12 +1,13 @@
 import { fetchAmazonReviews } from "@/lib/apify";
-import { ask } from "@/lib/gemini";
+import { ask } from "@/lib/ai";
 import { voiceAnswerSchema, type ReviewsOutput, type ThemeAnswer } from "@/lib/schemas/agents";
 import type { Theme } from "@/lib/schemas/report";
 import { searchWeb } from "@/lib/tavily";
 
 const MAX_THEMES = 5;
-const MAX_SOURCES = 40;
-const MAX_SOURCE_CHARS = 900;
+// About 3,000 tokens in total, to stay inside Groq's per-minute limit.
+const MAX_SOURCES = 24;
+const MAX_SOURCE_CHARS = 500;
 
 type Source = { text: string; url: string | null };
 

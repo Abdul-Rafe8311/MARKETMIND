@@ -1,4 +1,4 @@
-import { ask } from "@/lib/gemini";
+import { ask } from "@/lib/ai";
 import { productAnswerSchema, type SearchOutput } from "@/lib/schemas/agents";
 import { searchGoogleShopping } from "@/lib/serpapi";
 import { isPublicHost } from "@/lib/shopify";

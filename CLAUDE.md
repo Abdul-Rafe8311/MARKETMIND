@@ -20,7 +20,7 @@ Never claim exact competitor sales numbers — they aren't public.
 ## Stack
 - Next.js 15 (App Router) + TypeScript (strict) + Tailwind + shadcn/ui
 - Supabase: Auth (Google + email magic link), Postgres, Realtime
-- Vercel AI SDK + Gemini (`@ai-sdk/google`) with Zod `generateObject` for every agent
+- Vercel AI SDK + Groq (`@ai-sdk/groq`) with Zod `generateObject` for every agent
 - SerpApi (Google Shopping), Tavily (search + extract), Apify (Amazon products/reviews), Shopify `/products.json`
 - Stripe (test mode), Recharts, deploy on Vercel
 
@@ -30,7 +30,7 @@ Never claim exact competitor sales numbers — they aren't public.
 1. `agents/search.ts` — normalise query, SerpApi Google Shopping → candidate products/sellers
 2. `agents/competitors.ts` — Apify Amazon search + Shopify `/products.json` for found stores → competitor list + price stats
 3. `agents/reviews.ts` — Apify Amazon reviews + Tavily (Reddit, review sites) → complaints/praises
-4. `agents/strategist.ts` — Gemini → verdict, score, price, angle, hooks
+4. `agents/strategist.ts` — Groq → verdict, score, price, angle, hooks
 
 Each agent: typed input/output (Zod in `lib/schemas/`), one responsibility, errors caught so one failing source degrades gracefully instead of failing the report. Cache every external API call in `cache` table (query hash + source, 7-day expiry) to save free-tier credits.
 
@@ -65,7 +65,7 @@ supabase/       migrations SQL
 - Commit after each working step with clear messages.
 
 ## Env keys
-NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, GOOGLE_GENERATIVE_AI_API_KEY, SERPAPI_KEY, TAVILY_API_KEY, APIFY_TOKEN, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PRICE_ID, NEXT_PUBLIC_APP_URL
+NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, GROQ_API_KEY, SERPAPI_KEY, TAVILY_API_KEY, APIFY_TOKEN, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PRICE_ID, NEXT_PUBLIC_APP_URL
 
 ## Build order (do all, in order)
 1. Scaffold + Tailwind + shadcn + Supabase clients

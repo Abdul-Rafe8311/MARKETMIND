@@ -35,20 +35,22 @@ export const strategistOutputSchema = z.object({
 export type StrategistOutput = z.infer<typeof strategistOutputSchema>;
 
 // What the model is asked to return -----------------------------------------
+// Strict structured output needs every field required. Plain numbers only:
+// .int() adds limits that strict mode may reject.
 
 export const productAnswerSchema = z.object({
   product: z.string().describe("Short generic product name a shopper would search for, 2 to 6 words"),
 });
 
 export const relevantAnswerSchema = z.object({
-  relevant: z.array(z.number().int()).describe("Index numbers of listings that are the same kind of product"),
+  relevant: z.array(z.number()).describe("Index numbers of listings that are the same kind of product"),
 });
 
 const themeAnswerSchema = z.object({
   theme: z.string().describe("3 to 6 plain words"),
   detail: z.string().describe("One sentence on what customers say"),
   quote: z.string().describe("Short quote copied exactly from a source, or an empty string"),
-  sourceId: z.number().int().describe("Number of the source the quote came from"),
+  sourceId: z.number().describe("Number of the source the quote came from"),
 });
 
 export const voiceAnswerSchema = z.object({

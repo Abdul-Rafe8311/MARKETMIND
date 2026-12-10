@@ -1,4 +1,4 @@
-import { ask } from "@/lib/gemini";
+import { ask } from "@/lib/ai";
 import {
   strategyAnswerSchema,
   type CompetitorsOutput,
