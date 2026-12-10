@@ -10,6 +10,8 @@ import { CompetitorTable } from "./competitor-table";
 import { MarketSection } from "./market-section";
 
 const POLL_MS = 5000;
+// By now the server treats an unfinished report as failed, so ask it again.
+const GIVE_UP_MS = 6.5 * 60 * 1000;
 
 /** Follows a running report, showing findings as each agent delivers them. */
 export function LiveReport({ reportId, initialSteps }: { reportId: string; initialSteps: StepRow[] }) {
@@ -67,10 +69,12 @@ function useLiveSteps(reportId: string, initialSteps: StepRow[]): StepRow[] {
       )
       .subscribe(refresh);
     const timer = setInterval(refresh, POLL_MS);
+    const giveUp = setTimeout(() => router.refresh(), GIVE_UP_MS);
 
     return () => {
       finished = true;
       clearInterval(timer);
+      clearTimeout(giveUp);
       void supabase.removeChannel(channel);
     };
   }, [reportId, router]);

@@ -42,7 +42,7 @@ export default async function PricingPage() {
   const plan = (await getUser()) ? (await requireProfile()).plan : null;
   return (
     <PageShell>
-      <h1 className="label-type max-w-[18ch] text-5xl sm:text-6xl">Know before you stock it</h1>
+      <h1 className="label-type text-5xl text-balance sm:text-6xl">Know before you stock it</h1>
       <div className="mt-8 grid gap-4 md:grid-cols-[2fr_3fr]">
         <PlanColumn name="Free" price="$0" features={FREE_FEATURES} className="bg-shelf">
           {plan === null && (

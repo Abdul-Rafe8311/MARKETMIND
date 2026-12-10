@@ -12,6 +12,7 @@ import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { Button } from "@/components/ui/button";
 import { requireProfile } from "@/lib/profile";
+import { reportTitle } from "@/lib/report-title";
 import { insightsSchema, reportResultSchema } from "@/lib/schemas/report";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
   return (
     <PageShell>
       {upgraded && profile.plan === "free" && <UnlockingNotice />}
-      <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">Should you sell {report.query}?</h1>
+      <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">{reportTitle(report)}: should you sell it?</h1>
       <ReportBody report={report} plan={profile.plan} />
     </PageShell>
   );

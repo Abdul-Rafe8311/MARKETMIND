@@ -7,6 +7,7 @@ import { ResearchForm } from "@/components/research-form";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { PRO_PRICE_USD, REPORT_LIMITS, reportsLeft } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
+import { reportTitle } from "@/lib/report-title";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { ProfileRow, ReportRow } from "@/lib/supabase/types";
 import { pluralise } from "@/lib/utils";
@@ -14,7 +15,7 @@ import { pluralise } from "@/lib/utils";
 export const metadata: Metadata = { title: "Your reports" };
 
 type DashboardProps = { searchParams: Promise<{ q?: string; upgraded?: string }> };
-type ReportSummary = Pick<ReportRow, "id" | "query" | "status" | "verdict" | "score" | "created_at">;
+type ReportSummary = Pick<ReportRow, "id" | "query" | "result" | "status" | "verdict" | "score" | "created_at">;
 
 export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [{ q = "", upgraded }, profile, reports] = await Promise.all([searchParams, requireProfile(), loadReports()]);
@@ -25,7 +26,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       {upgraded && profile.plan === "free" && <UnlockingNotice />}
       <h1 className="label-type text-4xl sm:text-5xl">What do you want to sell?</h1>
       <div className="mt-5">{left > 0 ? <ResearchForm initialQuery={q} /> : <OutOfReports plan={profile.plan} query={q} />}</div>
-      <div className="mt-14 grid gap-10 md:grid-cols-[1fr_16rem]">
+      <div className="mt-14 grid gap-10 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_16rem]">
         <ReportList reports={reports} />
         <PlanSummary profile={profile} left={left} />
       </div>
@@ -37,7 +38,7 @@ async function loadReports(): Promise<ReportSummary[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("reports")
-    .select("id, query, status, verdict, score, created_at")
+    .select("id, query, result, status, verdict, score, created_at")
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw new Error(`Loading reports failed: ${error.message}`);
@@ -73,7 +74,7 @@ function ReportList({ reports }: { reports: ReportSummary[] }) {
           <li key={report.id}>
             <Link href={`/report/${report.id}`} className="flex items-center justify-between gap-4 py-4 hover:bg-shelf">
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{report.query}</span>
+                <span className="block truncate font-semibold">{reportTitle(report)}</span>
                 <span className="text-sm text-muted">{formatDate(report.created_at)}</span>
               </span>
               <ReportStatus report={report} />

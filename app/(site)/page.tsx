@@ -38,14 +38,14 @@ function Hero() {
         <form action="/dashboard" className="mt-6 max-w-3xl">
           <ResearchField />
         </form>
-        <p className="mt-2">
-          First report free. Try
+        <p className="mt-2 flex flex-wrap items-center gap-x-3">
+          <span>First report free. Try</span>
           {EXAMPLE_PRODUCTS.map((product) => (
             <Link
               key={product}
               href={`/dashboard?q=${encodeURIComponent(product)}`}
               prefetch={false}
-              className="ml-3 inline-flex min-h-11 items-center underline underline-offset-4"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
               {product}
             </Link>

@@ -31,13 +31,13 @@ export function ResearchForm({ initialQuery }: { initialQuery: string }) {
           {error}
         </p>
       )}
-      <p className="mt-2 text-sm">
-        Try
+      <p className="mt-2 flex flex-wrap items-center gap-x-3">
+        <span>Try</span>
         {EXAMPLE_PRODUCTS.map((product) => (
           <button
             key={product}
             type="button"
-            className="ml-3 min-h-11 underline underline-offset-4"
+            className="min-h-11 underline underline-offset-4"
             onClick={() => setQuery(product)}
           >
             {product}

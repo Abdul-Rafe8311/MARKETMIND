@@ -5,7 +5,7 @@ import type { Competitor, Market } from "@/lib/schemas/report";
 import { assignRows } from "@/lib/shelf-layout";
 import { formatCount, formatPrice } from "@/lib/utils";
 
-const RAIL_Y = 28;
+const RAIL_Y = 36;
 const ROW_HEIGHT = 36;
 const INK = "var(--color-ink)";
 
@@ -41,7 +41,7 @@ export function PriceShelf({ competitors, market }: { competitors: Competitor[];
               x={market.medianPrice}
               stroke={INK}
               strokeDasharray="4 4"
-              label={{ value: `Median ${formatPrice(market.medianPrice)}`, position: "top", fill: INK, fontSize: 14, fontWeight: 600 }}
+              label={{ value: `Median ${formatPrice(market.medianPrice)}`, position: "top", offset: 12, fill: INK, fontSize: 14, fontWeight: 600 }}
             />
             <Tooltip cursor={false} isAnimationActive={false} content={<TicketTooltip />} />
             <Scatter data={tickets} shape={<PriceTicket />} isAnimationActive={false} />
@@ -49,7 +49,7 @@ export function PriceShelf({ competitors, market }: { competitors: Competitor[];
         </ResponsiveContainer>
       </div>
       <figcaption className="text-sm text-muted">
-        Each ticket is a competitor, placed by price. Gaps are prices nobody is using.
+        Each ticket is a leading competitor, placed by price. A gap could be your opening.
       </figcaption>
     </figure>
   );
