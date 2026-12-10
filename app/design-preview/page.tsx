@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { HeroIntro } from "@/components/landing/hero";
+import { ProCard } from "@/components/landing/plan-cards";
 import { LoginDivider, LoginLayout } from "@/components/login/login-layout";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,7 @@ function ThemeColumn({ option: { letter, name, theme } }: { option: Option }) {
       <div className="mx-auto max-w-[1072px] space-y-10 p-5">
         <VerdictCards />
         <Buttons />
+        <PricingCard />
       </div>
       <div className="border-t border-line">
         <LoginPreview />
@@ -111,6 +113,17 @@ function Buttons() {
         <Button variant="ghost">Pricing</Button>
         <Button disabled>Starting</Button>
       </div>
+    </div>
+  );
+}
+
+function PricingCard() {
+  return (
+    <div className="max-w-md pb-8">
+      <h3 className="label-type mb-4 text-2xl">Pricing card</h3>
+      <ProCard>
+        <Button className="w-full">Go Pro</Button>
+      </ProCard>
     </div>
   );
 }

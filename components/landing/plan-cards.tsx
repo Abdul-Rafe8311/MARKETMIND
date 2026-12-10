@@ -38,19 +38,32 @@ export function PlanCards({ actions }: { actions: Record<Plan, ReactNode> }) {
           {actions.free}
         </PlanCard>
       </Reveal>
-      <Reveal index={1} className="relative">
-        <div aria-hidden className="absolute -inset-4 rounded-full bg-ticket/60 blur-3xl" />
-        <div className="relative">
-          <PlanCard plan="pro" className="ticket-shape bg-ticket text-on-ticket lg:py-12" note={`${formatPrice(PLANS.pro.priceUsd / PLANS.pro.reports)} a report, our lowest`}>
-            {actions.pro}
-          </PlanCard>
-        </div>
+      <Reveal index={1}>
+        <ProCard>{actions.pro}</ProCard>
       </Reveal>
       <Reveal index={2} className="relative z-10">
         <PlanCard plan="max" className="bg-panel text-on-panel">
           {actions.max}
         </PlanCard>
       </Reveal>
+    </div>
+  );
+}
+
+/** Pro, with the glow that marks it as the one to pick. */
+export function ProCard({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative">
+      <div aria-hidden className="absolute -inset-4 rounded-full bg-ticket/60 blur-3xl" />
+      <div className="relative">
+        <PlanCard
+          plan="pro"
+          className="ticket-shape bg-ticket text-on-ticket lg:py-12"
+          note={`${formatPrice(PLANS.pro.priceUsd / PLANS.pro.reports)} a report, our lowest`}
+        >
+          {children}
+        </PlanCard>
+      </div>
     </div>
   );
 }
