@@ -9,6 +9,7 @@ const MAX_PRODUCTS = 5;
 const productSchema = z.object({
   title: z.string(),
   url: z.string(),
+  thumbnailImage: z.string().nullish().catch(null),
   price: z.object({ value: z.number(), currency: z.literal("USD") }),
   stars: z.number().nullish(),
   reviewsCount: z.number().nullish(),
@@ -46,6 +47,7 @@ function toCompetitor(product: z.infer<typeof productSchema>): Competitor[] {
     marketplace: "Amazon",
     // Only product pages have it, and they cost extra.
     bestSellerRank: null,
+    image: product.thumbnailImage,
   });
   return parsed.success ? [parsed.data] : [];
 }

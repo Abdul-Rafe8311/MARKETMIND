@@ -35,4 +35,6 @@ export function unlockingPlan(upgraded: string | undefined, current: Plan): Paid
   return includesPlan(current, upgraded) ? null : upgraded;
 }
 
+export const nextPlan = (plan: Plan): PaidPlan => (plan === "free" ? "pro" : "max");
+
 export const monthlyPrice = (plan: PaidPlan): string => `$${PLANS[plan].priceUsd} a month`;

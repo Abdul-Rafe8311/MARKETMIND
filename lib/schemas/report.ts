@@ -35,6 +35,8 @@ export const competitorSchema = z.object({
   link: httpUrl,
   marketplace: z.enum(MARKETPLACES),
   bestSellerRank: z.object({ rank: z.number(), category: z.string() }).nullable(),
+  /** Missing from reports made before pictures were kept. A bad one is dropped, not the listing. */
+  image: httpUrl.nullish().catch(null),
 });
 export type Competitor = z.infer<typeof competitorSchema>;
 

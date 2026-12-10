@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { marketFindingsSchema, scanProgressSchema } from "@/lib/schemas/report";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { StepRow } from "@/lib/supabase/types";
-import { CompetitorTable } from "./competitor-table";
+import { CompetitorSection } from "./competitor-section";
 import { LiveScan } from "./live-scan";
 import { MarketSection } from "./market-section";
 
@@ -29,7 +29,7 @@ export function LiveReport({ reportId, startedAt, initialSteps }: LiveReportProp
       {findings.success && (
         <div className="animate-rise">
           <MarketSection market={findings.data.market} competitors={findings.data.competitors} trend={null} />
-          <CompetitorTable competitors={findings.data.competitors} />
+          <CompetitorSection competitors={findings.data.competitors} />
         </div>
       )}
     </>

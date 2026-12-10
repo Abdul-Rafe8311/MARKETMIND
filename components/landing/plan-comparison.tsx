@@ -14,6 +14,7 @@ const ROWS: Row[] = [
   { label: "Competitors, prices and demand", free: true, pro: true, max: true },
   { label: "Customer complaints and praise", free: false, pro: true, max: true },
   { label: "Launch price, angle and ad hooks", free: false, pro: true, max: true },
+  { label: "Save competitors", free: false, pro: true, max: true },
   { label: "Estimated profit on each sale", free: false, pro: false, max: true },
   { label: "Daily price watch", free: false, pro: false, max: true },
   { label: "PDF export", free: false, pro: false, max: true },

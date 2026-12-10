@@ -47,8 +47,9 @@ Sellers think in shelves and price tickets, so the product looks like a shop she
 #### yellow, fading to white #########################
 Should you sell it?
 Type a product...       [ Product name or link ][Research it]
+"Before you stock it, MarketMind checks [Amazon]..."
 ----- real sample report in a frame, tilts in --------
-9 marketplaces    ~60s per report    GO RISKY NO-GO
+Amazon + Google Shopping + TikTok    ~60s    GO RISKY NO-GO
 #### navy: four agents + animated scan demo ##########
 Trending checks: 3 real reports, 3 products to try
 <-- data points, two rows, opposite directions -->
@@ -57,7 +58,13 @@ Free / Pro (glow) / Max, comparison table, FAQ
 
 **Login `/login`:** pitch over a dithered product on the left, form on the right. On a phone, the form with a strip of the picture above it. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".
 
-**Dashboard `/dashboard`:** the input is the page. Beneath it, reports left; on the right, plan and credits left. With no credits, the input is replaced by the upgrade prompt and keeps the typed product.
+**Signed-in pages** share a sidebar: Dashboard, New report, My reports, Saved, Upgrade, Account. On a phone it's a menu that slides in.
+
+- **Dashboard `/dashboard`:** the product box, reports left this month, and recent reports. With none left, the box becomes an upgrade card and keeps the typed product. A new user sees "Research your first product" with products to try.
+- **New report `/new`:** just the product box.
+- **My reports `/reports`:** every report as a card, with search, a verdict filter and sorting.
+- **Saved `/saved`:** competitors saved from reports. Pro and Max; Free sees an upgrade card.
+- **Account `/account`:** plan, billing and sign out.
 
 **Report `/report/[id]`:** top to bottom
 1. Product name and verdict ticket. While running, the ticket area holds the agent timeline.

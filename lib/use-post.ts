@@ -4,8 +4,11 @@ import { useState } from "react";
 
 type PostResult<T> = { ok: true; data: T } | { ok: false; status: number };
 
-/** Posts JSON to one of our routes and tracks whether it's busy. */
-export function usePost<T>(url: string) {
+/**
+ * Posts JSON to one of our routes and tracks whether it's busy. It stays busy after
+ * success, because most callers then leave the page. Pass `reusable` for those that don't.
+ */
+export function usePost<T>(url: string, { reusable = false } = {}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,7 +22,10 @@ export function usePost<T>(url: string) {
         body: JSON.stringify(body),
       });
       const json = await response.json();
-      if (response.ok) return { ok: true, data: json as T };
+      if (response.ok) {
+        if (reusable) setBusy(false);
+        return { ok: true, data: json as T };
+      }
       setError(json.error ?? "Something went wrong. Try again.");
       setBusy(false);
       return { ok: false, status: response.status };

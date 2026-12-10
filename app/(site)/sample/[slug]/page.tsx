@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
-import { CompetitorTable } from "@/components/report/competitor-table";
+import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { MarketplaceChecklist } from "@/components/report/marketplace-checklist";
 import { MarketSection } from "@/components/report/market-section";
@@ -45,7 +45,7 @@ export default async function SamplePage({ params }: SamplePageProps) {
       <VerdictTicket verdict={verdict} score={score} reason={result.reason} />
       <MarketSection market={result.market} competitors={result.competitors} trend={result.trend} suggestedPrice={insights.strategy.suggestedPrice} />
       <MarketplaceChecklist scans={result.scans} />
-      <CompetitorTable competitors={result.competitors} />
+      <CompetitorSection competitors={result.competitors} />
       <InsightsSections insights={insights} margin={margin} />
       <Notes notes={result.notes} />
       <div className="ticket-shape mt-14 bg-ticket p-6 text-on-ticket sm:p-8">

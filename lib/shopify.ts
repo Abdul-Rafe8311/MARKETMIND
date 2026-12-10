@@ -9,6 +9,7 @@ const productsSchema = z.object({
     z.object({
       title: z.string(),
       handle: z.string(),
+      images: z.array(z.object({ src: z.string() })).default([]).catch([]),
       variants: z.array(z.object({ price: z.string() })),
     }),
   ),
@@ -72,6 +73,7 @@ function toCompetitor(host: string, product: ShopifyProduct): Competitor[] {
     link: `https://${host}/products/${product.handle}`,
     marketplace: "Shopify",
     bestSellerRank: null,
+    image: product.images[0]?.src,
   });
   return parsed.success ? [parsed.data] : [];
 }

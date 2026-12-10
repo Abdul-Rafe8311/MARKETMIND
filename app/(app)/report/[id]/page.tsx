@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { PageShell } from "@/components/page-shell";
-import { CompetitorTable } from "@/components/report/competitor-table";
+import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { LiveReport } from "@/components/report/live-report";
 import { LockedInsights } from "@/components/report/locked-insights";
@@ -21,9 +21,10 @@ import { requireProfile } from "@/lib/profile";
 import { LOCKED_SECTIONS, PAID_SECTIONS } from "@/lib/report-sections";
 import { reportTitle } from "@/lib/report-title";
 import { insightsSchema, marginSchema, reportResultSchema, type Insights, type Margin } from "@/lib/schemas/report";
+import { loadSavedLinks } from "@/lib/saved";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { Plan, ReportRow, StepRow } from "@/lib/supabase/types";
+import type { ProfileRow, ReportRow, StepRow } from "@/lib/supabase/types";
 
 export const metadata: Metadata = { title: "Report" };
 
@@ -45,12 +46,13 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
     <PageShell>
       {unlocking && <UnlockingNotice plan={unlocking} />}
       <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">{reportTitle(report)}: should you sell it?</h1>
-      <ReportBody report={report} plan={profile.plan} />
+      <ReportBody report={report} profile={profile} />
     </PageShell>
   );
 }
 
-async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
+async function ReportBody({ report, profile }: { report: ReportRow; profile: ProfileRow }) {
+  const { plan } = profile;
   if (report.status === "running") {
     return <LiveReport reportId={report.id} startedAt={report.created_at} initialSteps={await loadSteps(report.id)} />;
   }
@@ -62,7 +64,9 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
 
   const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount } = result.data;
   const isPaid = includesPlan(plan, "pro");
-  const insights = isPaid ? await loadInsights(report.id) : null;
+  const [insights, savedLinks] = isPaid
+    ? await Promise.all([loadInsights(report.id), loadSavedLinks(profile.id)])
+    : [null, []];
   return (
     <>
       <SectionNav sections={insights ? PAID_SECTIONS : LOCKED_SECTIONS} />
@@ -79,7 +83,7 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
         suggestedPrice={insights?.content.strategy.suggestedPrice}
       />
       <MarketplaceChecklist scans={scans} />
-      <CompetitorTable competitors={competitors} />
+      <CompetitorSection competitors={competitors} saving={{ reportId: report.id, savedLinks, locked: !isPaid }} />
       {!isPaid && <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />}
       {insights && <InsightsSections insights={insights.content} margin={insights.margin} />}
       {isPaid && !insights && (
@@ -113,7 +117,7 @@ function FailedReport({ query }: { query: string }) {
         We may not have found anyone selling this. A shorter, more general product name usually works.
       </p>
       <Button asChild>
-        <Link href={`/dashboard?q=${encodeURIComponent(query)}`}>Try again</Link>
+        <Link href={`/new?q=${encodeURIComponent(query)}`}>Try again</Link>
       </Button>
     </div>
   );

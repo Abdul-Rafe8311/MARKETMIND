@@ -18,7 +18,7 @@ const FEATURES: Record<Plan, string[]> = {
     "What customers complain about, with quotes",
     "The price to launch at",
     "Your angle and three ad hooks",
-    "Every report saved",
+    "Save competitors to one list",
   ],
   max: [
     `${PLANS.max.reports} full reports a month`,

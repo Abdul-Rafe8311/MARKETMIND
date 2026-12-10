@@ -13,6 +13,7 @@ const responseSchema = z.object({
         title: z.string(),
         source: z.string().nullish(),
         link: z.string().nullish(),
+        imageUrl: z.string().nullish(),
         price: z.string().nullish(),
         rating: z.number().nullish(),
         ratingCount: z.number().nullish(),
@@ -83,6 +84,7 @@ function toCompetitor(item: ShoppingResult): Competitor[] {
     link: item.link,
     marketplace: marketplaceOf(item.source ?? ""),
     bestSellerRank: null,
+    image: item.imageUrl,
   });
   return parsed.success ? [parsed.data] : [];
 }

@@ -9,7 +9,7 @@ export function ReportsMeter({ plan, left }: { plan: Plan; left: number }) {
     <div>
       <p className="mt-3 flex items-end gap-2">
         <span className="label-type text-5xl">{left}</span>
-        <span>of {pluralise(total, "report")} left</span>
+        <span>of {pluralise(total, "report")} left this month</span>
       </p>
       <div
         role="meter"

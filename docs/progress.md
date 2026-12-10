@@ -22,11 +22,13 @@ Updated Thu 10 Dec 2026. **Deadline: Sun 13 Dec 2026, 15:08 PKT.**
 | UI polish: design system, live scan, score ring, chart tooltips, section bar, paywall, dashboard cards, error and loading states | Built. Checked at 1280px and 360px against a stand-in database |
 | Mock mode and fixtures | Built. No credits spent while developing |
 | First real report | Done: portable blender, 51 seconds, all 9 sources. Realtime, paywall, access rules, limits and PDF checked on the live database |
-| Database | 0001 and 0002 applied; all 9 tables answer. Both migrations and the access rules pass on an in-memory Postgres |
+| Database | 0001 and 0002 applied, 0004 not yet; all 9 tables answer. Both migrations and the access rules pass on an in-memory Postgres |
 | Checks | Build and lint clean, 93 tests pass, 2 live Groq tests skipped unless `LIVE_TESTS=true` |
 
 ## Still open
 
+- **Run `supabase/migrations/0004_saved_competitors.sql`** in the Supabase SQL editor. Until then the Saved page shows an error and saving fails. The rest of the site works.
+- **Only three sample reports exist**, so three of the six "Trending checks" tiles have no verdict. Three more entries in `lib/samples.ts` fill them.
 - **Run `supabase/migrations/0003_report_costs.sql`** in the Supabase SQL editor. Until then report costs only reach the server log.
 - **The new Amazon scraper hasn't run for real.** Check Amazon listings on the next live report.
 - **Google sign-in is off** in Supabase. The button stays hidden until it is turned on.

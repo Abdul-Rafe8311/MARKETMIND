@@ -13,6 +13,7 @@ const PRIVATE_TABLES = [
   "report_margins",
   "price_watches",
   "price_snapshots",
+  "saved_competitors",
 ];
 
 const SUPABASE_STANDIN = `
@@ -60,6 +61,10 @@ beforeAll(async () => {
   await db.query(
     "insert into public.price_snapshots (report_id, min_price, median_price, max_price, listing_count) values ($1, 1, 2, 3, 4)",
     [reportA],
+  );
+  await db.query(
+    "insert into public.saved_competitors (user_id, report_id, link, competitor) values ($1, $2, 'https://example.com', '{}')",
+    [USER_A, reportA],
   );
 }, 60_000);
 

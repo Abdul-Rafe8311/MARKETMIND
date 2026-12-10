@@ -1,9 +1,11 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createServerSupabase, getUser } from "./supabase/server";
 import type { ProfileRow } from "./supabase/types";
 
-export async function requireProfile(): Promise<ProfileRow> {
+/** Read once per request, however many components ask. */
+export const requireProfile = cache(async (): Promise<ProfileRow> => {
   const user = await getUser();
   if (!user) redirect("/login");
 
@@ -11,4 +13,4 @@ export async function requireProfile(): Promise<ProfileRow> {
   const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).single();
   if (error) throw new Error(`Loading the profile failed: ${error.message}`);
   return data;
-}
+});
