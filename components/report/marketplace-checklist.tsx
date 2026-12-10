@@ -7,16 +7,16 @@ const NOUNS: Partial<Record<ScanName, string>> = { AliExpress: "supplier", TikTo
 
 const ICONS = {
   scanning: { Icon: Loader2, style: "bg-ticket text-on-ticket" },
-  found: { Icon: Check, style: "bg-ink text-paper" },
-  empty: { Icon: Minus, style: "bg-shelf text-muted" },
-  unavailable: { Icon: Minus, style: "bg-shelf text-muted" },
+  found: { Icon: Check, style: "bg-ticket text-on-ticket" },
+  empty: { Icon: Minus, style: "bg-line text-muted" },
+  unavailable: { Icon: Minus, style: "bg-line text-muted" },
   failed: { Icon: X, style: "bg-nogo-fill text-on-nogo" },
 };
 
 export function MarketplaceChecklist({ scans }: { scans: Scan[] }) {
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-bold">Marketplaces scanned</h2>
+    <section>
+      <h3 className="text-xl font-bold">Marketplaces scanned</h3>
       <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {scans.map((scan) => (
           <ScanRow key={scan.name} scan={scan} />

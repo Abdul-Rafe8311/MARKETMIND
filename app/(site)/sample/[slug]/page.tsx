@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
-import { MarketplaceChecklist } from "@/components/report/marketplace-checklist";
 import { MarketSection } from "@/components/report/market-section";
 import { Notes } from "@/components/report/notes";
+import { ProductHeader } from "@/components/report/product-header";
 import { SectionNav } from "@/components/report/section-nav";
-import { VerdictTicket } from "@/components/report/verdict-ticket";
+import { SourcesSection } from "@/components/report/sources-section";
+import { VerdictReveal } from "@/components/report/verdict-reveal";
 import { Button } from "@/components/ui/button";
 import { PAID_SECTIONS } from "@/lib/report-sections";
 import { PLANS } from "@/lib/plans";
@@ -40,13 +41,18 @@ export default async function SamplePage({ params }: SamplePageProps) {
           See what each plan includes
         </Link>
       </p>
-      <h1 className="label-type mb-5 text-3xl text-balance sm:text-4xl">{sample.name}: should you sell it?</h1>
+      <ProductHeader
+        title={sample.name}
+        date={SAMPLES_DATE}
+        market={result.market}
+        image={result.competitors.find(({ image }) => image)?.image}
+      />
       <SectionNav sections={PAID_SECTIONS} />
-      <VerdictTicket verdict={verdict} score={score} reason={result.reason} />
+      <VerdictReveal verdict={verdict} score={score} reason={result.reason} />
       <MarketSection market={result.market} competitors={result.competitors} trend={result.trend} suggestedPrice={insights.strategy.suggestedPrice} />
-      <MarketplaceChecklist scans={result.scans} />
-      <CompetitorSection competitors={result.competitors} />
+      <CompetitorSection competitors={result.competitors} suggestedPrice={insights.strategy.suggestedPrice} />
       <InsightsSections insights={insights} margin={margin} />
+      <SourcesSection scans={result.scans} insights={insights} />
       <Notes notes={result.notes} />
       <div className="ticket-shape mt-14 bg-ticket p-6 text-on-ticket sm:p-8">
         <p className="label-type text-3xl">Now try yours</p>

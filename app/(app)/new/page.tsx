@@ -5,7 +5,7 @@ import { ReportsMeter } from "@/components/reports-meter";
 import { reportsLeft } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 
-export const metadata: Metadata = { title: "New report" };
+export const metadata: Metadata = { title: "New product research" };
 
 type NewReportProps = { searchParams: Promise<{ q?: string }> };
 

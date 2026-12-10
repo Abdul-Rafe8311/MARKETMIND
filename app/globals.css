@@ -23,10 +23,16 @@
   --color-nogo-fill: var(--nogo-fill);
   --color-on-nogo: var(--on-nogo);
 
+  /* Navy surfaces and blue borders, mixed from the theme so they follow it. */
+  --color-card: color-mix(in oklab, var(--ticket) 9%, var(--paper));
+  --color-edge: color-mix(in oklab, var(--ticket) 26%, var(--paper));
+
   --animate-rise: rise 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   --animate-appear: appear 250ms ease-out both;
   --animate-slide-in: slide-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-reveal: reveal 700ms cubic-bezier(0.2, 1.2, 0.3, 1) both;
+  --animate-grow: grow 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 350ms cubic-bezier(0.3, 1.6, 0.6, 1) both;
   --animate-scan: scan 1.6s ease-in-out infinite;
 
@@ -52,6 +58,17 @@
   @keyframes fill-ring {
     from {
       stroke-dasharray: 0 100;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(16px);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
     }
   }
   @keyframes pop {

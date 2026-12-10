@@ -44,7 +44,7 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
           aria-label="Sort"
           value={filter.sort}
           onChange={(event) => change({ sort: event.target.value as ReportSort })}
-          className="min-h-12 rounded-lg border-2 border-ink bg-paper px-3 text-base"
+          className="min-h-12 rounded-lg border border-edge bg-card px-3 text-base"
         >
           {SORTS.map(({ value, label }) => (
             <option key={value} value={value}>
@@ -62,7 +62,7 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
             onClick={() => change({ verdict: value })}
             className={cn(
               "min-h-11 rounded-lg px-4 font-semibold transition-colors",
-              filter.verdict === value ? "bg-ink text-paper" : "bg-shelf hover:bg-line",
+              filter.verdict === value ? "bg-ticket text-on-ticket" : "bg-card hover:bg-edge",
             )}
           >
             {label}
@@ -75,7 +75,7 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
       {shown.length > 0 ? (
         <ReportGrid reports={shown} />
       ) : (
-        <div className="mt-3 bg-shelf p-5">
+        <div className="mt-3 rounded-xl border border-edge bg-card p-5">
           <p className="mb-4">No reports match. Try another word or verdict.</p>
           <Button variant="outline" onClick={() => setFilter(NO_FILTER)}>
             Show all reports
@@ -86,9 +86,9 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
   );
 }
 
-export function ReportGrid({ reports }: { reports: ReportSummary[] }) {
+export function ReportGrid({ reports, className }: { reports: ReportSummary[]; className?: string }) {
   return (
-    <ul className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className={cn("mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3", className)}>
       {reports.map((report) => (
         <li key={report.id}>
           <ReportCard report={report} />

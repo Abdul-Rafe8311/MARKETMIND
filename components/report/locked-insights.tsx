@@ -19,7 +19,7 @@ export function LockedInsights({ reportId, complaintCount, praiseCount }: Locked
 
   return (
     <Section id="strategy" title="How to beat them" intro={found}>
-      <div className="relative grid overflow-hidden bg-shelf">
+      <div className="relative grid overflow-hidden rounded-2xl border border-edge bg-card">
         <div aria-hidden className="col-start-1 row-start-1 grid content-start gap-8 p-6 blur-[6px] select-none sm:grid-cols-[14rem_1fr] sm:p-8">
           <PlaceholderTicket />
           <PlaceholderThemes />

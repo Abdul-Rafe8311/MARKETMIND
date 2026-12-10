@@ -8,9 +8,9 @@ export type CompetitorItem = { competitor: Competitor; saving?: Saving };
 
 export function CompetitorList({ items }: { items: CompetitorItem[] }) {
   return (
-    <ul className="border-t-2 border-ink">
+    <ul className="grid gap-4 lg:grid-cols-2">
       {items.map(({ competitor, saving }, index) => (
-        <li key={`${competitor.link}-${index}`} className="flex gap-4 border-b border-line py-4 transition-colors hover:bg-shelf">
+        <li key={`${competitor.link}-${index}`} className="flex gap-4 rounded-xl border border-edge bg-card p-4 transition duration-200 hover:-translate-y-1 hover:border-ticket">
           <Thumbnail src={competitor.image} />
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-4">

@@ -15,7 +15,7 @@ export async function PriceWatch({ reportId }: { reportId: string }) {
   const snapshots = history.data ?? [];
 
   return (
-    <Section title="Price watch" intro="We check what competitors charge every day, so you know when the market moves.">
+    <Section id="price-watch" title="Price watch" intro="We check what competitors charge every day, so you know when the market moves.">
       {(watching || snapshots.length > 0) && <p className="text-xl font-bold">{describePriceChange(snapshots)}</p>}
       {snapshots.length > 1 && (
         <PriceHistory

@@ -58,19 +58,21 @@ Free / Pro (glow) / Max, comparison table, FAQ
 
 **Login `/login`:** pitch over a dithered product on the left, form on the right. On a phone, the form with a strip of the picture above it. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".
 
-**Signed-in pages** share a sidebar: Dashboard, New report, My reports, Saved, Upgrade, Account. On a phone it's a menu that slides in.
+**Signed-in pages** share a sidebar in three groups: Research, Track and Account. On a phone it's a menu that slides in. Cards are navy with a thin blue border (`card` and `edge`).
 
-- **Dashboard `/dashboard`:** the product box, reports left this month, and recent reports. With none left, the box becomes an upgrade card and keeps the typed product. A new user sees "Research your first product" with products to try.
-- **New report `/new`:** just the product box.
-- **My reports `/reports`:** every report as a card, with search, a verdict filter and sorting.
-- **Saved `/saved`:** competitors saved from reports. Pro and Max; Free sees an upgrade card.
-- **Account `/account`:** plan, billing and sign out.
+- **Overview `/dashboard`:** the product box, total reports, reports left, the split of verdicts, recent research and saved products. With no reports left, the box becomes an upgrade card and keeps the typed product. A new user sees "Research your first product".
+- **New product research `/new`:** just the product box.
+- **Research history `/reports`:** every report as a card, with search, a verdict filter and sorting.
+- **Saved products `/saved`:** competitors saved from reports. Pro and Max.
+- **Market trends `/trends`:** the user's own reports compared on TikTok views, reviews, listings and price. Never invented market data.
+- **Price watch `/watch`:** watched products. Max.
+- **Subscription `/subscription`, Settings `/settings`, Profile `/profile`:** plan and upgrades; CSV download, billing and privacy; email and sign out. `/account` redirects to Profile.
 
 **Report `/report/[id]`:** top to bottom
 1. Product name and verdict ticket. While running, the ticket area holds the agent timeline.
-2. While running: a navy panel with the four agents and a tag for each marketplace, which turns yellow as it answers. When done: a section bar that stays at the top.
+2. While running: four agent cards (Google Shopping, Amazon, TikTok, Review Intelligence) feeding one verdict. Every state comes from what the server has saved; `lib/agent-progress.ts` holds the rules. When done: a section bar that stays at the top.
 3. Market: three numbers and the price shelf.
-4. Competitors: table on desktop, stacked rows on mobile.
+4. Competitors: a price and reviews chart, then cards.
 5. Customer voice (Pro and Max)
 6. Strategy (Pro and Max), with the profit estimate (Max)
 

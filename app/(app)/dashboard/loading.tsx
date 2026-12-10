@@ -7,20 +7,20 @@ export default function DashboardLoading() {
   return (
     <PageShell>
       <span role="status" className="sr-only">
-        Loading your reports
+        Loading your overview
       </span>
-      <Skeleton className="h-10 w-3/4 max-w-md sm:h-12" />
-      <Skeleton className="mt-5 h-12" />
-      <div className="mt-14 grid gap-10 md:grid-cols-[minmax(0,1fr)_16rem]">
-        <div>
-          <Skeleton className="h-8 w-48" />
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {CARDS.map((card) => (
-              <Skeleton key={card} className="ticket-shape h-40" />
-            ))}
-          </div>
-        </div>
-        <Skeleton className="order-first h-64 md:order-none" />
+      <Skeleton className="h-10 w-48 sm:h-12" />
+      <Skeleton className="mt-6 h-56 rounded-2xl" />
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1.3fr_1.7fr]">
+        <Skeleton className="h-52 rounded-xl" />
+        <Skeleton className="h-52 rounded-xl" />
+        <Skeleton className="h-52 rounded-xl sm:col-span-2 lg:col-span-1" />
+      </div>
+      <Skeleton className="mt-12 h-8 w-48" />
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        {CARDS.map((card) => (
+          <Skeleton key={card} className="h-36 rounded-xl" />
+        ))}
       </div>
     </PageShell>
   );

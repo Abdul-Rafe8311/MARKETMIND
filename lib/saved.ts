@@ -22,14 +22,19 @@ export async function loadSaved(userId: string): Promise<SavedCompetitor[]> {
   });
 }
 
-/** Links already saved, to mark them in a report. A report still opens if this can't be read. */
-export async function loadSavedLinks(userId: string): Promise<string[]> {
+/** For pages that should still open when saved products can't be read. */
+export async function loadSavedSafely(userId: string): Promise<SavedCompetitor[]> {
   try {
-    return (await loadSaved(userId)).map(({ competitor }) => competitor.link);
+    return await loadSaved(userId);
   } catch (error) {
     console.error(error);
     return [];
   }
+}
+
+/** Links already saved, to mark them in a report. */
+export async function loadSavedLinks(userId: string): Promise<string[]> {
+  return (await loadSavedSafely(userId)).map(({ competitor }) => competitor.link);
 }
 
 /** A competitor exactly as it appears in one of the user's own reports, or null. */

@@ -5,7 +5,7 @@ import { PageShell } from "@/components/page-shell";
 import { requireProfile } from "@/lib/profile";
 import { loadReportSummaries } from "@/lib/report-summary";
 
-export const metadata: Metadata = { title: "My reports" };
+export const metadata: Metadata = { title: "Research history" };
 
 export default async function ReportsPage() {
   const reports = await loadReportSummaries((await requireProfile()).id);
@@ -18,7 +18,7 @@ export default async function ReportsPage() {
   }
   return (
     <PageShell>
-      <h1 className="label-type mb-6 text-4xl sm:text-5xl">My reports</h1>
+      <h1 className="label-type mb-6 text-4xl sm:text-5xl">Research history</h1>
       <ReportHistory reports={reports} />
     </PageShell>
   );

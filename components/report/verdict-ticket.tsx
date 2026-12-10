@@ -10,9 +10,9 @@ const MEANINGS: Record<Verdict, string> = {
   "NO-GO": "Skip this one",
 };
 
-type VerdictTicketProps = { verdict: Verdict; score: number; reason: string };
+type VerdictTicketProps = { verdict: Verdict; score: number; reason: string; scoreLabel?: string };
 
-export function VerdictTicket({ verdict, score, reason }: VerdictTicketProps) {
+export function VerdictTicket({ verdict, score, reason, scoreLabel = "out of 100" }: VerdictTicketProps) {
   return (
     <section
       id="verdict"
@@ -26,7 +26,7 @@ export function VerdictTicket({ verdict, score, reason }: VerdictTicketProps) {
         </div>
         <figure className="text-center text-sm @xl:pr-6">
           <ScoreRing score={score} className="size-22 @xl:size-40" />
-          <figcaption className="mt-1">out of 100</figcaption>
+          <figcaption className="mt-1">{scoreLabel}</figcaption>
         </figure>
       </div>
       <p className="mt-5 max-w-[60ch] text-lg leading-snug sm:text-xl">{reason}</p>

@@ -7,10 +7,13 @@ const FREE_SECTIONS: SectionLink[] = [
   { id: "rivals", label: "Rivals" },
 ];
 
-export const LOCKED_SECTIONS: SectionLink[] = [...FREE_SECTIONS, { id: "strategy", label: "How to win" }];
+const SOURCES: SectionLink = { id: "sources", label: "Sources" };
+
+export const LOCKED_SECTIONS: SectionLink[] = [...FREE_SECTIONS, { id: "strategy", label: "How to win" }, SOURCES];
 
 export const PAID_SECTIONS: SectionLink[] = [
   ...FREE_SECTIONS,
   { id: "customers", label: "Customers" },
   { id: "strategy", label: "How to win" },
+  SOURCES,
 ];

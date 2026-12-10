@@ -7,7 +7,7 @@ import type { Verdict } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
 
 const CARD =
-  "ticket-shape group flex h-full min-h-36 flex-col justify-between gap-4 bg-shelf p-5 pr-7 transition duration-200 hover:-translate-y-0.5 hover:bg-line/70";
+  "group flex h-full min-h-36 flex-col justify-between gap-4 rounded-xl border border-edge bg-card p-5 transition duration-200 hover:-translate-y-1 hover:border-ticket";
 
 export function ReportCard({ report }: { report: ReportSummary }) {
   return (

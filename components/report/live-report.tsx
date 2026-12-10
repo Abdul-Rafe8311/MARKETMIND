@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { readProgress } from "@/lib/agent-progress";
 import { marketFindingsSchema, scanProgressSchema } from "@/lib/schemas/report";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import type { StepRow } from "@/lib/supabase/types";
 import { CompetitorSection } from "./competitor-section";
-import { LiveScan } from "./live-scan";
 import { MarketSection } from "./market-section";
+import { ResearchRoom } from "./research-room";
 
 const POLL_MS = 5000;
+// Long enough to see the research finish before the verdict replaces it.
+const FINISH_MS = 1600;
 // By now the server treats an unfinished report as failed, so ask it again.
 const GIVE_UP_MS = 6.5 * 60 * 1000;
 
@@ -17,7 +20,7 @@ type LiveReportProps = { reportId: string; startedAt: string; initialSteps: Step
 
 /** Follows a running report, showing findings as each agent delivers them. */
 export function LiveReport({ reportId, startedAt, initialSteps }: LiveReportProps) {
-  const steps = useLiveSteps(reportId, initialSteps);
+  const { steps, complete } = useLiveSteps(reportId, initialSteps);
   const seconds = useSecondsSince(startedAt);
   const outputOf = (agent: StepRow["agent"]) => steps.find((step) => step.agent === agent)?.output;
   const progress = scanProgressSchema.safeParse(outputOf("search"));
@@ -25,7 +28,7 @@ export function LiveReport({ reportId, startedAt, initialSteps }: LiveReportProp
 
   return (
     <>
-      <LiveScan steps={steps} scans={progress.data?.scans ?? []} seconds={seconds} />
+      <ResearchRoom progress={readProgress(steps, progress.data?.scans ?? [])} complete={complete} seconds={seconds} />
       {findings.success && (
         <div className="animate-rise">
           <MarketSection market={findings.data.market} competitors={findings.data.competitors} trend={null} />
@@ -48,13 +51,15 @@ function useSecondsSince(startedAt: string): number {
 }
 
 /** Listens over Realtime, and polls as well in case the socket is blocked. */
-function useLiveSteps(reportId: string, initialSteps: StepRow[]): StepRow[] {
+function useLiveSteps(reportId: string, initialSteps: StepRow[]): { steps: StepRow[]; complete: boolean } {
   const router = useRouter();
   const [steps, setSteps] = useState(initialSteps);
+  const [complete, setComplete] = useState(false);
 
   useEffect(() => {
     const supabase = createBrowserSupabase();
     let finished = false;
+    let opening: ReturnType<typeof setTimeout> | undefined;
 
     async function refresh() {
       const [{ data: rows }, { data: report }] = await Promise.all([
@@ -65,7 +70,9 @@ function useLiveSteps(reportId: string, initialSteps: StepRow[]): StepRow[] {
       if (rows) setSteps(rows);
       if (report && report.status !== "running") {
         finished = true;
-        router.refresh();
+        const isDone = report.status === "done";
+        setComplete(isDone);
+        opening = setTimeout(() => router.refresh(), isDone ? FINISH_MS : 0);
       }
     }
 
@@ -89,9 +96,10 @@ function useLiveSteps(reportId: string, initialSteps: StepRow[]): StepRow[] {
       finished = true;
       clearInterval(timer);
       clearTimeout(giveUp);
+      clearTimeout(opening);
       void supabase.removeChannel(channel);
     };
   }, [reportId, router]);
 
-  return steps;
+  return { steps, complete };
 }

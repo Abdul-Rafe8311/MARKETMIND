@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/public-env";
 
-const PROTECTED = ["/dashboard", "/new", "/report", "/reports", "/saved", "/account"];
+const PROTECTED = ["/dashboard", "/new", "/report", "/reports", "/saved", "/trends", "/watch", "/subscription", "/settings", "/profile", "/account"];
 
 /** Refreshes the session and keeps signed-out visitors off private pages. */
 export async function middleware(request: NextRequest) {

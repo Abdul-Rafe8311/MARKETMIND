@@ -14,7 +14,7 @@ type MarketSectionProps = {
 export function MarketSection({ market, competitors, trend, suggestedPrice }: MarketSectionProps) {
   return (
     <Section id="market" title="The market">
-      <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Figure
           label="Who else sells it?"
           value={`${formatCount(market.competitorCount)} listings`}
@@ -34,7 +34,7 @@ export function MarketSection({ market, competitors, trend, suggestedPrice }: Ma
           <Figure label="Is TikTok into it?" value={`${formatCompact(trend.views)} views`} meaning={describeBuzz(trend)} />
         )}
       </dl>
-      <div className="mt-8">
+      <div className="mt-4 rounded-xl border border-edge bg-card p-4 sm:p-5">
         <PriceShelf competitors={competitors} market={market} suggestedPrice={suggestedPrice} />
       </div>
     </Section>
@@ -43,10 +43,10 @@ export function MarketSection({ market, competitors, trend, suggestedPrice }: Ma
 
 function Figure({ label, value, meaning }: { label: string; value: string; meaning: string }) {
   return (
-    <div>
+    <div className="rounded-xl border border-edge bg-card p-5">
       <dt className="font-semibold">{label}</dt>
-      <dd className="label-type mt-1 text-3xl">{value}</dd>
-      <dd className="mt-1 text-muted">{meaning}</dd>
+      <dd className="label-type mt-2 text-2xl">{value}</dd>
+      <dd className="mt-2 text-sm text-muted">{meaning}</dd>
     </div>
   );
 }

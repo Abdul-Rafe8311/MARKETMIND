@@ -7,13 +7,14 @@ import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { LiveReport } from "@/components/report/live-report";
 import { LockedInsights } from "@/components/report/locked-insights";
-import { MarketplaceChecklist } from "@/components/report/marketplace-checklist";
 import { MarketSection } from "@/components/report/market-section";
 import { MaxOffer } from "@/components/report/max-offer";
 import { Notes } from "@/components/report/notes";
 import { PriceWatch } from "@/components/report/price-watch";
+import { ProductHeader } from "@/components/report/product-header";
 import { SectionNav } from "@/components/report/section-nav";
-import { VerdictTicket } from "@/components/report/verdict-ticket";
+import { SourcesSection } from "@/components/report/sources-section";
+import { VerdictReveal } from "@/components/report/verdict-reveal";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { Button } from "@/components/ui/button";
 import { includesPlan, unlockingPlan } from "@/lib/plans";
@@ -25,6 +26,7 @@ import { loadSavedLinks } from "@/lib/saved";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { ProfileRow, ReportRow, StepRow } from "@/lib/supabase/types";
+import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Report" };
 
@@ -45,7 +47,6 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
   return (
     <PageShell>
       {unlocking && <UnlockingNotice plan={unlocking} />}
-      <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">{reportTitle(report)}: should you sell it?</h1>
       <ReportBody report={report} profile={profile} />
     </PageShell>
   );
@@ -54,12 +55,22 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
 async function ReportBody({ report, profile }: { report: ReportRow; profile: ProfileRow }) {
   const { plan } = profile;
   if (report.status === "running") {
-    return <LiveReport reportId={report.id} startedAt={report.created_at} initialSteps={await loadSteps(report.id)} />;
+    return (
+      <>
+        <PlainTitle report={report} />
+        <LiveReport reportId={report.id} startedAt={report.created_at} initialSteps={await loadSteps(report.id)} />
+      </>
+    );
   }
 
   const result = reportResultSchema.safeParse(report.result);
   if (report.status === "failed" || !result.success || !report.verdict || report.score === null) {
-    return <FailedReport query={report.query} />;
+    return (
+      <>
+        <PlainTitle report={report} />
+        <FailedReport query={report.query} />
+      </>
+    );
   }
 
   const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount } = result.data;
@@ -69,8 +80,14 @@ async function ReportBody({ report, profile }: { report: ReportRow; profile: Pro
     : [null, []];
   return (
     <>
+      <ProductHeader
+        title={reportTitle(report)}
+        date={formatDate(report.created_at)}
+        market={market}
+        image={competitors.find(({ image }) => image)?.image}
+      />
       <SectionNav sections={insights ? PAID_SECTIONS : LOCKED_SECTIONS} />
-      <VerdictTicket verdict={report.verdict} score={report.score} reason={reason} />
+      <VerdictReveal verdict={report.verdict} score={report.score} reason={reason} />
       {includesPlan(plan, "max") && (
         <Button asChild variant="outline" className="mt-5">
           <a href={`/api/reports/${report.id}/pdf`}>Download PDF</a>
@@ -82,17 +99,26 @@ async function ReportBody({ report, profile }: { report: ReportRow; profile: Pro
         trend={trend}
         suggestedPrice={insights?.content.strategy.suggestedPrice}
       />
-      <MarketplaceChecklist scans={scans} />
-      <CompetitorSection competitors={competitors} saving={{ reportId: report.id, savedLinks, locked: !isPaid }} />
+      <CompetitorSection
+        competitors={competitors}
+        saving={{ reportId: report.id, savedLinks, locked: !isPaid }}
+        suggestedPrice={insights?.content.strategy.suggestedPrice}
+      />
       {!isPaid && <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />}
       {insights && <InsightsSections insights={insights.content} margin={insights.margin} />}
       {isPaid && !insights && (
         <p id="strategy" className="mt-14 scroll-mt-20">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>
       )}
+      <SourcesSection scans={scans} insights={insights?.content} />
       {insights && (includesPlan(plan, "max") ? <PriceWatch reportId={report.id} /> : <MaxOffer reportId={report.id} />)}
       <Notes notes={notes} />
     </>
   );
+}
+
+/** Before there are findings to show beside it. */
+function PlainTitle({ report }: { report: ReportRow }) {
+  return <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">{reportTitle(report)}: should you sell it?</h1>;
 }
 
 type PaidContent = { content: Insights; margin: Margin | null };
@@ -111,7 +137,7 @@ async function loadInsights(reportId: string): Promise<PaidContent | null> {
 
 function FailedReport({ query }: { query: string }) {
   return (
-    <div className="bg-shelf p-5 sm:p-8">
+    <div className="rounded-xl border border-edge bg-card p-5 sm:p-8">
       <p className="text-xl font-bold">This research didn&apos;t finish, so it won&apos;t count towards your limit.</p>
       <p className="mt-2 mb-5 max-w-[60ch]">
         We may not have found anyone selling this. A shorter, more general product name usually works.
