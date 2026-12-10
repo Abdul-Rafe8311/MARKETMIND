@@ -6,7 +6,7 @@ import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { ProductDither } from "./product-dither";
 
-const BENEFITS = ["A clear GO, RISKY or NO-GO", "Every rival's price in about a minute", `${PLANS.free.reports} free reports a month, no card`];
+const BENEFITS = ["A clear GO, RISKY or NO-GO", "Rivals' prices in about a minute", `${PLANS.free.reports} free reports a month, no card`];
 
 /** Pitch on the left, form on the right. In a narrow space, the form with the picture as a strip above it. */
 export function LoginLayout({ subtitle, className, children }: { subtitle: string; className?: string; children: ReactNode }) {

@@ -1,29 +1,16 @@
-import {
-  Blocks,
-  Gavel,
-  MessageSquareQuote,
-  Package,
-  Percent,
-  Scissors,
-  ShoppingCart,
-  Tags,
-  TrendingUp,
-  type LucideIcon,
-} from "lucide-react";
+import { MessageSquareQuote, Package, Percent, ShoppingBag, Tags, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Chip = { label: string; Icon: LucideIcon };
 
 const CHIPS: Chip[] = [
   { label: "Amazon", Icon: Package },
-  { label: "Walmart", Icon: ShoppingCart },
-  { label: "eBay", Icon: Gavel },
-  { label: "Etsy", Icon: Scissors },
-  { label: "Shopify stores", Icon: Blocks },
+  { label: "Google Shopping", Icon: ShoppingBag },
   { label: "TikTok trend", Icon: TrendingUp },
   { label: "Reviews", Icon: MessageSquareQuote },
-  { label: "Profit margin", Icon: Percent },
   { label: "Price range", Icon: Tags },
+  { label: "Profit margin", Icon: Percent },
+  { label: "Competitors", Icon: Users },
 ];
 
 /** An even number, so half the strip can slide away and look the same. Four covers a very wide screen. */
@@ -31,14 +18,14 @@ const COPIES = 4;
 
 export function Marquee() {
   return (
-    <section aria-label="What every report looks at" className="group overflow-hidden bg-shelf py-10">
+    <section aria-label="What MarketMind looks at" className="group overflow-hidden bg-shelf py-10">
       <ul className="sr-only">
         {CHIPS.map(({ label }) => (
           <li key={label}>{label}</li>
         ))}
       </ul>
       <MarqueeRow chips={CHIPS} chipClassName="bg-ticket text-on-ticket" />
-      <MarqueeRow chips={CHIPS.toReversed()} chipClassName="bg-panel text-on-panel" className="mt-3 [animation-direction:reverse]" />
+      <MarqueeRow chips={CHIPS.toReversed()} chipClassName="bg-line" className="mt-3 [animation-direction:reverse]" />
     </section>
   );
 }

@@ -1,1 +1,1 @@
-export { domAnimation as default } from "framer-motion";
+export { domLayout as default } from "framer-motion";

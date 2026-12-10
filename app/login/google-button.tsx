@@ -65,7 +65,8 @@ export function GoogleButton({ clientId, nextPath }: { clientId: string; nextPat
       <Script src="https://accounts.google.com/gsi/client" onReady={() => void showButton()} onError={() => setStatus("blocked")} />
       <div className="relative h-12" hidden={status === "blocked"}>
         {status === "loading" && <Skeleton className="absolute inset-0 rounded-lg" />}
-        <div ref={container} className={cn("origin-top-left", status === "signing-in" && "pointer-events-none opacity-50")} style={{ scale: SCALE, width: `${100 / SCALE}%` }} />
+        {/* Google's button is light. In a dark page the browser would box it in white. */}
+        <div ref={container} className={cn("origin-top-left", status === "signing-in" && "pointer-events-none opacity-50")} style={{ colorScheme: "light", scale: SCALE, width: `${100 / SCALE}%` }} />
       </div>
       {status !== "loading" && status !== "ready" && (
         <p role={status === "signing-in" ? "status" : "alert"} className={cn("mt-3", status !== "signing-in" && "font-semibold text-nogo")}>

@@ -12,13 +12,13 @@ import { TagShelf } from "./tag-shelf";
 const SCORE = 72;
 const PRICES = [12, 15, 18, 19, 22, 24, 27, 32, 39];
 const TYPICAL_PRICE = 22;
-const MARKETPLACES = ["Amazon", "Walmart", "eBay", "Etsy", "Shopify", "TikTok"];
+const MARKETPLACES = ["Amazon", "Google Shopping", "TikTok", "Reviews"];
 
 /** Seconds after the demo scrolls into view, one per agent. */
 const STARTS = { search: 0.2, competitors: 1.6, reviews: 3.5, strategist: 4.4 };
 
 const AGENTS = [
-  { name: "Search", job: "Scans every marketplace at once.", at: STARTS.search },
+  { name: "Search", job: "Scans stores and TikTok at once.", at: STARTS.search },
   { name: "Competitors", job: "Hangs each rival's price on the line.", at: STARTS.competitors },
   { name: "Reviews", job: "Finds what buyers complain about.", at: STARTS.reviews },
   { name: "Strategist", job: "Scores it and makes the call.", at: STARTS.strategist },
@@ -70,7 +70,7 @@ export function ScanDemo() {
           </button>
         </div>
 
-        <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {MARKETPLACES.map((name, index) => (
             <MarketplaceLight key={name} name={name} delay={(STARTS.search + 0.3 + index * 0.2) * speed} duration={0.25 * speed} />
           ))}

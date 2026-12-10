@@ -9,7 +9,7 @@ const QUESTIONS = [
   {
     question: "Where do the numbers come from?",
     answer:
-      "Public listings on Amazon, Walmart, eBay, Target, Etsy, Shopify and other stores, plus reviews, Reddit and TikTok. They're looked up when you ask, and reused for up to 7 days.",
+      "Amazon, Google Shopping, Shopify stores, TikTok, and public reviews such as Reddit. We don't see every store. Numbers are looked up when you ask, and reused for up to 7 days.",
   },
   {
     question: "Do you show how much competitors sell?",

@@ -3,7 +3,9 @@ import { ResearchField } from "@/components/research-field";
 import { Button } from "@/components/ui/button";
 import { PLANS } from "@/lib/plans";
 import type { Sample } from "@/lib/samples";
+import { CheckSentence } from "./check-sentence";
 import { ReportFrame } from "./report-frame";
+import { Reveal } from "./reveal";
 import { TiltIn } from "./tilt-in";
 
 /** Starts behind the floating bar, so the yellow reaches the top of the screen. */
@@ -12,7 +14,10 @@ export function Hero({ sample }: { sample: Sample }) {
     <section className="-mt-18 overflow-x-clip bg-linear-to-b from-hero from-35% via-hero/60 via-75% to-paper px-4 pt-28 pb-14 sm:px-6 sm:pt-36">
       <div className="mx-auto max-w-[1032px]">
         <HeroIntro sampleSlug={sample.slug} />
-        <div className="mt-10 sm:mt-14">
+        <Reveal className="@container mt-12 max-w-[56rem] sm:mt-16">
+          <CheckSentence />
+        </Reveal>
+        <div className="mt-12 sm:mt-16">
           <TiltIn>
             <ReportFrame sample={sample} />
           </TiltIn>

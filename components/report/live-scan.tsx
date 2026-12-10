@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 type Agent = { name: AgentName; title: string; working: string; failed: string };
 
 const AGENTS: Agent[] = [
-  { name: "search", title: "Search", working: "Scanning every marketplace", failed: "Couldn't search for sellers" },
+  { name: "search", title: "Search", working: "Scanning marketplaces", failed: "Couldn't search for sellers" },
   { name: "competitors", title: "Competitors", working: "Comparing prices", failed: "Couldn't find competitors" },
   { name: "reviews", title: "Reviews", working: "Reading what buyers say", failed: "No reviews, carrying on without them" },
   { name: "strategist", title: "Strategist", working: "Deciding the verdict", failed: "Couldn't reach a verdict" },

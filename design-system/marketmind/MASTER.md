@@ -10,7 +10,9 @@ A shop's shelf edge, not another dashboard. Bold like a price tag, trustworthy b
 
 Defined once per theme in `app/themes.css`. `lib/theme.ts` picks the theme for the whole site. Text on a fill uses that fill's `on-` colour (`bg-panel text-on-panel`, `bg-ticket text-on-ticket`). Never write a hex in a component (the PDF is the exception: it can't read CSS).
 
-| Token | Value | Use |
+The site uses the `dark` theme: near-black, white and electric blue. The table lists `current`, the original yellow and navy; see `themes.css` for the rest.
+
+| Token | `current` value | Use |
 | --- | --- | --- |
 | `ticket` | `#FFD21F` | Hero, price tickets, the one main upgrade button. Never text on white |
 | `ink` | `#17153B` | Text, main buttons, the rail |

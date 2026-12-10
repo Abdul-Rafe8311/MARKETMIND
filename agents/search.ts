@@ -3,7 +3,7 @@ import { productAnswerSchema, type SearchOutput } from "@/lib/schemas/agents";
 import { readPage } from "@/lib/tavily";
 import { scanMarketplaces, type ScanOptions } from "./sources";
 
-/** Works out what the product is, then searches every marketplace for it. */
+/** Works out what the product is, then searches for it everywhere we look. */
 export async function runSearch(query: string, options: ScanOptions): Promise<SearchOutput> {
   const link = parseLink(query);
   const product = await identifyProduct(query, link);
