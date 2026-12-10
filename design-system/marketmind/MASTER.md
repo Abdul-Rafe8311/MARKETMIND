@@ -38,6 +38,7 @@ Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and
 | Name | Use | Time |
 | --- | --- | --- |
 | `animate-rise` | New findings and sections arriving | 450ms |
+| `animate-appear` | A page fading in | 250ms |
 | `animate-pop` | A marketplace or agent finishing | 350ms |
 | `animate-scan` | The scanner beam, only while something is really being scanned | 1.6s loop |
 | transitions | Hover, focus, press | 150 to 200ms |

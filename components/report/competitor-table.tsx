@@ -15,7 +15,7 @@ export function CompetitorTable({ competitors }: { competitors: Competitor[] }) 
         </thead>
         <tbody>
           {competitors.map((item, index) => (
-            <tr key={`${item.link}-${index}`} className="border-b border-line align-top">
+            <tr key={`${item.link}-${index}`} className="border-b border-line align-top transition-colors hover:bg-shelf">
               <td className="py-3 pr-3">
                 <a
                   href={item.link}

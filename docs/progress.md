@@ -19,10 +19,11 @@ Updated Thu 10 Dec 2026. **Deadline: Sun 13 Dec 2026, 15:08 PKT.**
 | Paywall, Stripe checkout, upgrade, cancel | Built. Webhooks tested in Stripe test mode; both plans open in US dollars; card not yet entered |
 | Max: profit margin, PDF export, daily price watch | Built |
 | Landing page with 3 real sample reports, pricing, dashboard | Built. Checked at phone width |
+| UI polish: design system, live scan, score ring, chart tooltips, section bar, paywall, dashboard cards, error and loading states | Built. Checked at 1280px and 360px against a stand-in database |
 | Mock mode and fixtures | Built. No credits spent while developing |
 | First real report | Done: portable blender, 51 seconds, all 9 sources. Realtime, paywall, access rules, limits and PDF checked on the live database |
 | Database | 0001 and 0002 applied; all 9 tables answer. Both migrations and the access rules pass on an in-memory Postgres |
-| Checks | Build and lint clean, 70 tests pass, 2 live Groq tests skipped unless `LIVE_TESTS=true` |
+| Checks | Build and lint clean, 93 tests pass, 2 live Groq tests skipped unless `LIVE_TESTS=true` |
 
 ## Still open
 

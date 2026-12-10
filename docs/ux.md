@@ -60,13 +60,13 @@ What each agent does (sequence)      Free / Pro / Max
 
 **Report `/report/[id]`:** top to bottom
 1. Product name and verdict ticket. While running, the ticket area holds the agent timeline.
-2. Agent timeline: four rows, waiting / working / done / failed, each with a plain finding. Collapses when done.
+2. While running: a navy panel with the four agents and a tag for each marketplace, which turns yellow as it answers. When done: a section bar that stays at the top.
 3. Market: three numbers and the price shelf.
 4. Competitors: table on desktop, stacked rows on mobile.
 5. Customer voice (Pro and Max)
 6. Strategy (Pro and Max), with the profit estimate (Max)
 
-**Paywall:** inside the report at sections 5 and 6. The heading and the true count stay readable ("5 complaints found"), and placeholder bars are blurred behind one button: **Unlock this report, $10 a month**. Returning from Stripe shows "Unlocking your report" until the webhook lands.
+**Paywall:** inside the report at sections 5 and 6. The heading and the true count stay readable ("5 complaints found"), and placeholder bars are blurred behind one button: **Unlock with Pro, $10/mo**. Returning from Stripe shows "Unlocking your report" until the webhook lands.
 
 **Pricing `/pricing`:** three columns, Free, Pro and Max, and what a cancelled plan keeps.
 
@@ -74,7 +74,7 @@ What each agent does (sequence)      Free / Pro / Max
 
 | Screen | Empty | Loading | Error |
 | --- | --- | --- | --- |
-| Dashboard | "Your reports will appear here." with three examples | Skeleton rows | "Couldn't load your reports. Reload to try again." |
+| Dashboard | "Your reports will appear here." with three sample reports | Skeleton rows | "Couldn't load your reports. Reload to try again." |
 | Start research | Button disabled until 2 characters | "Starting" | Reason, and the text stays |
 | Report | n/a | Agent timeline | "This research didn't finish. Your credit is back." with **Try again** |
 | Competitors | "No competitors found for this exact product." | Skeleton | Note naming the source that didn't respond |

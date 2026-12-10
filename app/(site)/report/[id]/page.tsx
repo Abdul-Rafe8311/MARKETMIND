@@ -62,7 +62,7 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
   const insights = isPaid ? await loadInsights(report.id) : null;
   return (
     <>
-      <SectionNav sections={isPaid ? PAID_SECTIONS : LOCKED_SECTIONS} />
+      <SectionNav sections={insights ? PAID_SECTIONS : LOCKED_SECTIONS} />
       <VerdictTicket verdict={report.verdict} score={report.score} reason={reason} />
       {includesPlan(plan, "max") && (
         <Button asChild variant="outline" className="mt-5">
@@ -80,7 +80,7 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
       {!isPaid && <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />}
       {insights && <InsightsSections insights={insights.content} margin={insights.margin} />}
       {isPaid && !insights && (
-        <p className="mt-14">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>
+        <p id="strategy" className="mt-14 scroll-mt-20">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>
       )}
       {insights && (includesPlan(plan, "max") ? <PriceWatch reportId={report.id} /> : <MaxOffer reportId={report.id} />)}
       <Notes notes={notes} />
