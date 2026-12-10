@@ -28,11 +28,11 @@ export default function HomePage() {
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-10 bg-ink px-4 py-20 text-paper sm:px-6 sm:py-28">
+    <section id="how-it-works" className="scroll-mt-10 bg-panel px-4 py-20 text-on-panel sm:px-6 sm:py-28">
       <div className="mx-auto max-w-[1032px]">
         <Reveal>
           <h2 className="label-type text-5xl text-balance sm:text-7xl">Four agents, one answer</h2>
-          <p className="mt-3 mb-10 max-w-[55ch] text-lg text-paper/75">Watch a minute of research in five seconds.</p>
+          <p className="mt-3 mb-10 max-w-[55ch] text-lg text-on-panel/75">Watch a minute of research in five seconds.</p>
         </Reveal>
         <ScanDemo />
       </div>

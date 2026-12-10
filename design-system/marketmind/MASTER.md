@@ -8,16 +8,17 @@ A shop's shelf edge, not another dashboard. Bold like a price tag, trustworthy b
 
 ## Colour
 
-Defined once in `app/globals.css`. Never write a hex in a component (the PDF is the exception: it can't read CSS).
+Defined once per theme in `app/themes.css`. `lib/theme.ts` picks the theme for the whole site. Text on a fill uses that fill's `on-` colour (`bg-panel text-on-panel`, `bg-ticket text-on-ticket`). Never write a hex in a component (the PDF is the exception: it can't read CSS).
 
 | Token | Value | Use |
 | --- | --- | --- |
 | `ticket` | `#FFD21F` | Hero, price tickets, the one main upgrade button. Never text on white |
-| `ink` | `#17153B` | Text, main buttons, the rail, the live panel |
+| `ink` | `#17153B` | Text, main buttons, the rail |
 | `paper` / `shelf` / `line` | `#FFFFFF` / `#F1F1F6` / `#D9D8E5` | Page / recessed areas / borders |
 | `muted` | `#5C5A78` | Secondary text |
-| `go` / `risky` / `nogo` | `#0A7A48` / `#A84B00` / `#C0192F` | Verdict text. `go` and `nogo` also fill |
-| `amber` | `#F79A1C` | RISKY fill, with ink text |
+| `go` / `risky` / `nogo` | `#0A7A48` / `#A84B00` / `#C0192F` | Verdict text |
+| `go-fill` / `risky-fill` / `nogo-fill` | `#0A7A48` / `#F79A1C` / `#C0192F` | Verdict as a filled tag |
+| `panel` | `#17153B` | Dark sections, the live panel, the footer |
 
 Verdict colour always comes with the word. Text contrast is at least 4.5:1.
 

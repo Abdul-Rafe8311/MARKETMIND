@@ -21,7 +21,7 @@ export function LiveScan({ steps, scans, seconds }: { steps: StepRow[]; scans: S
   const current = AGENTS[Math.min(finished, AGENTS.length - 1)];
 
   return (
-    <section className="ticket-shape bg-ink p-5 text-paper sm:p-8">
+    <section className="ticket-shape bg-panel p-5 text-on-panel sm:p-8">
       <p className="flex justify-between gap-4 text-sm">
         <span>
           Step {Math.min(finished + 1, AGENTS.length)} of {AGENTS.length}
@@ -33,7 +33,7 @@ export function LiveScan({ steps, scans, seconds }: { steps: StepRow[]; scans: S
       <p key={current.name} role="status" className="label-type mt-2 animate-rise text-4xl text-balance sm:text-5xl">
         {current.working}
       </p>
-      <p className="mt-3 text-sm text-paper/80">Usually takes about a minute. You can leave and come back.</p>
+      <p className="mt-3 text-sm text-on-panel/80">Usually takes about a minute. You can leave and come back.</p>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <ol>
@@ -53,10 +53,10 @@ export function LiveScan({ steps, scans, seconds }: { steps: StepRow[]; scans: S
 }
 
 const STEP_ICONS = {
-  pending: { Icon: Minus, label: "Waiting", style: "bg-paper/10 text-paper/70" },
-  running: { Icon: Loader2, label: "Working", style: "bg-ticket text-ink" },
-  done: { Icon: Check, label: "Done", style: "bg-ticket text-ink animate-pop" },
-  failed: { Icon: X, label: "Failed", style: "bg-nogo text-paper animate-pop" },
+  pending: { Icon: Minus, label: "Waiting", style: "bg-on-panel/10 text-on-panel/70" },
+  running: { Icon: Loader2, label: "Working", style: "bg-ticket text-on-ticket" },
+  done: { Icon: Check, label: "Done", style: "bg-ticket text-on-ticket animate-pop" },
+  failed: { Icon: X, label: "Failed", style: "bg-nogo-fill text-on-nogo animate-pop" },
 };
 
 function AgentRow({ agent, status, summary }: { agent: Agent; status: StepStatus; summary: string | null }) {
@@ -64,7 +64,7 @@ function AgentRow({ agent, status, summary }: { agent: Agent; status: StepStatus
   const isOver = status === "done" || status === "failed";
   return (
     <li className="group relative flex min-h-16 gap-4 pb-4">
-      <span aria-hidden className="absolute top-9 bottom-0 left-[17px] w-0.5 bg-paper/20 group-last:hidden">
+      <span aria-hidden className="absolute top-9 bottom-0 left-[17px] w-0.5 bg-on-panel/20 group-last:hidden">
         <span
           className={cn("block h-full origin-top bg-ticket transition-transform duration-700", isOver ? "scale-y-100" : "scale-y-0")}
         />
@@ -88,7 +88,7 @@ function describeStep(agent: Agent, status: StepStatus, summary: string | null):
 }
 
 function Marketplaces({ scans }: { scans: Scan[] }) {
-  if (scans.length === 0) return <p className="text-paper/80">Working out what your product is.</p>;
+  if (scans.length === 0) return <p className="text-on-panel/80">Working out what your product is.</p>;
   const left = scans.filter((scan) => scan.status === "scanning").length;
   return (
     <div>
@@ -105,11 +105,11 @@ function Marketplaces({ scans }: { scans: Scan[] }) {
 }
 
 const TAG_STYLES: Record<Scan["status"], string> = {
-  scanning: "bg-paper/10",
-  found: "bg-ticket text-ink animate-pop",
-  empty: "bg-paper/20 animate-pop",
-  unavailable: "bg-paper/20 animate-pop",
-  failed: "bg-paper/20 animate-pop",
+  scanning: "bg-on-panel/10",
+  found: "bg-ticket text-on-ticket animate-pop",
+  empty: "bg-on-panel/20 animate-pop",
+  unavailable: "bg-on-panel/20 animate-pop",
+  failed: "bg-on-panel/20 animate-pop",
 };
 
 function MarketplaceTag({ scan, index }: { scan: Scan; index: number }) {

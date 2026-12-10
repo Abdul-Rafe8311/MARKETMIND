@@ -6,11 +6,11 @@ const LABELS: Partial<Record<ScanName, string>> = { Shopify: "Shopify stores", O
 const NOUNS: Partial<Record<ScanName, string>> = { AliExpress: "supplier", TikTok: "video" };
 
 const ICONS = {
-  scanning: { Icon: Loader2, style: "bg-ticket" },
+  scanning: { Icon: Loader2, style: "bg-ticket text-on-ticket" },
   found: { Icon: Check, style: "bg-ink text-paper" },
   empty: { Icon: Minus, style: "bg-shelf text-muted" },
   unavailable: { Icon: Minus, style: "bg-shelf text-muted" },
-  failed: { Icon: X, style: "bg-nogo text-paper" },
+  failed: { Icon: X, style: "bg-nogo-fill text-on-nogo" },
 };
 
 export function MarketplaceChecklist({ scans }: { scans: Scan[] }) {

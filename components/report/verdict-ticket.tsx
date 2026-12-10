@@ -17,15 +17,15 @@ export function VerdictTicket({ verdict, score, reason }: VerdictTicketProps) {
     <section
       id="verdict"
       aria-label="Verdict"
-      className={cn("ticket-shape animate-rise scroll-mt-20 p-5 sm:p-8", VERDICT_FILL[verdict])}
+      className={cn("@container ticket-shape animate-rise scroll-mt-20 p-5 sm:p-8", VERDICT_FILL[verdict])}
     >
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-lg font-bold">{MEANINGS[verdict]}</p>
-          <p className="label-type mt-1 text-6xl whitespace-nowrap sm:text-9xl">{verdict}</p>
+          <p className="label-type mt-1 text-6xl whitespace-nowrap @xl:text-9xl">{verdict}</p>
         </div>
-        <figure className="text-center text-sm sm:pr-6">
-          <ScoreRing score={score} className="size-22 sm:size-40" />
+        <figure className="text-center text-sm @xl:pr-6">
+          <ScoreRing score={score} className="size-22 @xl:size-40" />
           <figcaption className="mt-1">out of 100</figcaption>
         </figure>
       </div>

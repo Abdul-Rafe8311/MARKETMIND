@@ -123,14 +123,14 @@ function TicketTooltip({ active, payload }: TooltipProps) {
   if (!active || !ticket) return null;
   const { price, store, name, rating, reviewCount } = ticket;
   return (
-    <div className="ticket-shape max-w-52 bg-ink p-4 pr-7 text-sm text-paper">
+    <div className="ticket-shape max-w-52 bg-panel p-4 pr-7 text-sm text-on-panel">
       <p className="font-semibold">{store}</p>
       <p className="label-type mt-1 text-3xl text-ticket">{formatPrice(price)}</p>
       <p className="mt-2">
         {rating === null ? "No rating" : `${rating.toFixed(1)} stars`}
         {reviewCount !== null && `, ${formatCount(reviewCount)} reviews`}
       </p>
-      <p className="mt-1 line-clamp-2 text-paper/75">{name}</p>
+      <p className="mt-1 line-clamp-2 text-on-panel/75">{name}</p>
     </div>
   );
 }

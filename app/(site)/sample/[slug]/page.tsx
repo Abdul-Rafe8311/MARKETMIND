@@ -48,7 +48,7 @@ export default async function SamplePage({ params }: SamplePageProps) {
       <CompetitorTable competitors={result.competitors} />
       <InsightsSections insights={insights} margin={margin} />
       <Notes notes={result.notes} />
-      <div className="ticket-shape mt-14 bg-ticket p-6 sm:p-8">
+      <div className="ticket-shape mt-14 bg-ticket p-6 text-on-ticket sm:p-8">
         <p className="label-type text-3xl">Now try yours</p>
         <p className="mt-2 mb-5">You get {PLANS.free.reports} free reports a month.</p>
         <Button asChild>

@@ -14,7 +14,7 @@ export function InsightsSections({ insights, margin }: { insights: Insights; mar
       </Section>
       <Section id="strategy" title="How to win">
         <div className="grid gap-8 sm:grid-cols-[auto_1fr]">
-          <div className="ticket-shape self-start bg-ticket p-5 pr-10 sm:max-w-64">
+          <div className="ticket-shape self-start bg-ticket text-on-ticket p-5 pr-10 sm:max-w-64">
             <p>Sell it for</p>
             <p className="label-type mt-1 text-5xl">{formatPrice(strategy.suggestedPrice)}</p>
             <p className="mt-3 text-sm">{strategy.priceRationale}</p>

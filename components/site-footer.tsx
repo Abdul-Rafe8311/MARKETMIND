@@ -22,7 +22,7 @@ const GROUPS = [
 
 export function SiteFooter() {
   return (
-    <footer className="overflow-hidden bg-ink text-paper">
+    <footer className="overflow-hidden bg-panel text-on-panel">
       <div className="mx-auto max-w-[1080px] px-4 pt-14 sm:px-6">
         <div className="grid gap-10 sm:grid-cols-3">
           {GROUPS.map(({ title, links }) => (
@@ -33,7 +33,7 @@ export function SiteFooter() {
                   <li key={href}>
                     <Link
                       href={href}
-                      className="inline-flex min-h-11 items-center text-paper/75 underline-offset-4 transition-colors hover:text-ticket hover:underline focus-visible:outline-ticket"
+                      className="inline-flex min-h-11 items-center text-on-panel/75 underline-offset-4 transition-colors hover:text-ticket hover:underline focus-visible:outline-ticket"
                     >
                       {label}
                     </Link>
@@ -43,7 +43,7 @@ export function SiteFooter() {
             </nav>
           ))}
         </div>
-        <p className="mt-10 text-sm text-paper/75">Estimates from public data. Check the numbers before you buy stock.</p>
+        <p className="mt-10 text-sm text-on-panel/75">Estimates from public data. Check the numbers before you buy stock.</p>
         <p aria-hidden className="label-type mt-6 -mb-[0.16em] text-[clamp(4rem,21vw,13.75rem)] whitespace-nowrap text-ticket">
           MarketMind
         </p>

@@ -1,17 +1,27 @@
 @import "tailwindcss";
+@import "./themes.css";
 
 @theme inline {
   --font-sans: var(--font-archivo);
-  --color-ticket: #ffd21f;
-  --color-ink: #17153b;
-  --color-paper: #ffffff;
-  --color-shelf: #f1f1f6;
-  --color-line: #d9d8e5;
-  --color-muted: #5c5a78;
-  --color-go: #0a7a48;
-  --color-risky: #a84b00;
-  --color-nogo: #c0192f;
-  --color-amber: #f79a1c;
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-shelf: var(--shelf);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-ticket: var(--ticket);
+  --color-on-ticket: var(--on-ticket);
+  --color-hero: var(--hero);
+  --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
+  --color-go: var(--go);
+  --color-risky: var(--risky);
+  --color-nogo: var(--nogo);
+  --color-go-fill: var(--go-fill);
+  --color-on-go: var(--on-go);
+  --color-risky-fill: var(--risky-fill);
+  --color-on-risky: var(--on-risky);
+  --color-nogo-fill: var(--nogo-fill);
+  --color-on-nogo: var(--on-nogo);
 
   --animate-rise: rise 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
@@ -58,9 +68,6 @@
 }
 
 @layer base {
-  html {
-    color-scheme: light;
-  }
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

@@ -63,7 +63,7 @@ export function TagShelf({ prices, markers, dropAfter, className }: TagShelfProp
               variants={dropAfter === undefined ? undefined : dropVariants(reduced ? 0 : dropAfter + index * DROP_GAP_SECONDS)}
             >
               <span className="w-px bg-current opacity-40" style={{ height: stringHeight }} />
-              <span className="tag-shape grid place-items-center bg-ticket pr-2 pl-1.5 text-ink" style={{ height: TAG_HEIGHT }}>
+              <span className="tag-shape grid place-items-center bg-ticket pr-2 pl-1.5 text-on-ticket" style={{ height: TAG_HEIGHT }}>
                 <span className="label-type text-lg">${Math.round(price)}</span>
               </span>
             </m.span>

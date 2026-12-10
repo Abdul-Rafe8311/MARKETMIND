@@ -37,8 +37,8 @@ export function Marquee() {
           <li key={label}>{label}</li>
         ))}
       </ul>
-      <MarqueeRow chips={CHIPS} chipClassName="bg-ticket" />
-      <MarqueeRow chips={CHIPS.toReversed()} chipClassName="bg-ink text-paper" className="mt-3 [animation-direction:reverse]" />
+      <MarqueeRow chips={CHIPS} chipClassName="bg-ticket text-on-ticket" />
+      <MarqueeRow chips={CHIPS.toReversed()} chipClassName="bg-panel text-on-panel" className="mt-3 [animation-direction:reverse]" />
     </section>
   );
 }

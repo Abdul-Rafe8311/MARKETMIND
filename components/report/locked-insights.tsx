@@ -25,7 +25,7 @@ export function LockedInsights({ reportId, complaintCount, praiseCount }: Locked
           <PlaceholderThemes />
         </div>
         <div className="col-start-1 row-start-1 grid place-items-center bg-gradient-to-b from-paper/20 to-paper/90 p-4 py-10 sm:p-12">
-          <div className="ticket-shape w-full max-w-lg bg-ink p-6 text-paper sm:p-8">
+          <div className="ticket-shape w-full max-w-lg bg-panel p-6 text-on-panel sm:p-8">
             <Lock aria-hidden className="size-7 text-ticket" />
             <p className="label-type mt-3 text-3xl text-balance sm:text-4xl">See what customers hate, and what to charge</p>
             <ul className="mt-4 space-y-2">
@@ -61,7 +61,7 @@ const BENEFITS = [
 /** The shape of the suggested-price ticket, with no price in it. */
 function PlaceholderTicket() {
   return (
-    <div className="ticket-shape space-y-4 self-start bg-ticket p-5">
+    <div className="ticket-shape space-y-4 self-start bg-ticket text-on-ticket p-5">
       <div className="h-3 w-1/2 bg-ink/50" />
       <div className="h-10 w-4/5 bg-ink" />
       <div className="h-3 bg-ink/50" />

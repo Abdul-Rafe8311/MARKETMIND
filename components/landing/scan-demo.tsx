@@ -40,7 +40,7 @@ export function ScanDemo() {
       <ol className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-1 lg:content-center lg:gap-y-8">
         {AGENTS.map(({ name, job, at }, index) => (
           <li key={name} className="relative pl-5">
-            <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-paper/20" />
+            <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-on-panel/20" />
             <m.span
               aria-hidden
               data-motion
@@ -50,15 +50,15 @@ export function ScanDemo() {
             <p className="label-type text-2xl">
               {index + 1}. {name}
             </p>
-            <p className="mt-1 text-paper/75">{job}</p>
+            <p className="mt-1 text-on-panel/75">{job}</p>
           </li>
         ))}
       </ol>
 
-      <div className="rounded-2xl border border-paper/20 bg-paper/5 p-4 sm:p-7">
+      <div className="rounded-2xl border border-on-panel/20 bg-on-panel/5 p-4 sm:p-7">
         <div className="flex items-center justify-between gap-3">
           <p className="font-bold">
-            Insulated tumbler <span className="block text-sm font-normal text-paper/75 sm:inline">Demo, with example numbers</span>
+            Insulated tumbler <span className="block text-sm font-normal text-on-panel/75 sm:inline">Demo, with example numbers</span>
           </p>
           <button
             type="button"
@@ -79,11 +79,11 @@ export function ScanDemo() {
         <TagShelf
           className="mt-7"
           prices={PRICES}
-          markers={[{ label: "Typical", price: TYPICAL_PRICE, className: "text-paper" }]}
+          markers={[{ label: "Typical", price: TYPICAL_PRICE, className: "text-on-panel" }]}
           dropAfter={STARTS.competitors}
         />
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-5 border-t border-paper/20 pt-5">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-5 border-t border-on-panel/20 pt-5">
           <m.p
             data-motion
             className="max-w-[24ch]"
@@ -92,7 +92,7 @@ export function ScanDemo() {
               shown: { opacity: 1, y: 0, transition: { delay: STARTS.reviews * speed, duration: 0.45 * speed } },
             }}
           >
-            <span className="block text-sm text-paper/75">Top complaint</span>
+            <span className="block text-sm text-on-panel/75">Top complaint</span>
             <span className="text-lg leading-tight font-bold">The lid leaks in a bag</span>
           </m.p>
           <div className="flex items-center gap-4">
@@ -123,12 +123,12 @@ type MarketplaceLightProps = { name: string; delay: number; duration: number };
 /** Dim until scanned, then yellow. Two layers, so only opacity animates. */
 function MarketplaceLight({ name, delay, duration }: MarketplaceLightProps) {
   return (
-    <li className="tag-shape relative bg-paper/10 text-center text-sm font-bold">
+    <li className="tag-shape relative bg-on-panel/10 text-center text-sm font-bold">
       <span className="block px-2 py-2">{name}</span>
       <m.span
         aria-hidden
         data-motion
-        className="absolute inset-0 bg-ticket px-2 py-2 text-ink"
+        className="absolute inset-0 bg-ticket px-2 py-2 text-on-ticket"
         variants={{
           hidden: { opacity: 0, scale: 0.85 },
           shown: { opacity: 1, scale: 1, transition: { delay, duration } },

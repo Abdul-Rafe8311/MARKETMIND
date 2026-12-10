@@ -41,13 +41,13 @@ export function PlanCards({ actions }: { actions: Record<Plan, ReactNode> }) {
       <Reveal index={1} className="relative">
         <div aria-hidden className="absolute -inset-4 rounded-full bg-ticket/60 blur-3xl" />
         <div className="relative">
-          <PlanCard plan="pro" className="ticket-shape bg-ticket lg:py-12" note={`${formatPrice(PLANS.pro.priceUsd / PLANS.pro.reports)} a report, our lowest`}>
+          <PlanCard plan="pro" className="ticket-shape bg-ticket text-on-ticket lg:py-12" note={`${formatPrice(PLANS.pro.priceUsd / PLANS.pro.reports)} a report, our lowest`}>
             {actions.pro}
           </PlanCard>
         </div>
       </Reveal>
       <Reveal index={2} className="relative z-10">
-        <PlanCard plan="max" className="bg-ink text-paper">
+        <PlanCard plan="max" className="bg-panel text-on-panel">
           {actions.max}
         </PlanCard>
       </Reveal>

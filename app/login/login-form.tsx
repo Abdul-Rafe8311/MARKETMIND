@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { LoginDivider, LoginError } from "@/components/login/login-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GOOGLE_CLIENT_ID } from "@/lib/public-env";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { cn } from "@/lib/utils";
 import { GoogleButton } from "./google-button";
 
-type FormState = { step: "idle" | "sending" | "sent"; error: string | null };
+type FormState = { step: "idle" | "opening-google" | "sending" | "sent"; error: string | null };
 
 function callbackUrl(nextPath: string): string {
   const url = new URL("/auth/callback", window.location.origin);
@@ -22,6 +23,7 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
 
   /** Only used until the Google client ID is set. Google names Supabase on this route. */
   async function signInThroughSupabase() {
+    setState({ step: "opening-google", error: null });
     const { error } = await createBrowserSupabase().auth.signInWithOAuth({
       provider: "google",
       // Without the prompt, Google silently reuses the last account.
@@ -61,15 +63,17 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
 
   return (
     <div className="mt-8 space-y-6">
+      {state.error && <LoginError>{state.error}</LoginError>}
       {withGoogle && GOOGLE_CLIENT_ID && <GoogleButton clientId={GOOGLE_CLIENT_ID} nextPath={nextPath} />}
       {withGoogle && !GOOGLE_CLIENT_ID && (
-        <Button className="w-full" onClick={signInThroughSupabase}>
-          Continue with Google
+        <Button className="min-h-13 w-full text-lg" disabled={state.step !== "idle"} onClick={signInThroughSupabase}>
+          {state.step === "opening-google" ? <Busy>Opening Google</Busy> : "Continue with Google"}
         </Button>
       )}
-      <form onSubmit={sendLink} className={cn("space-y-3", withGoogle && "border-t border-line pt-6")}>
+      {withGoogle && <LoginDivider />}
+      <form onSubmit={sendLink} className="space-y-3">
         <label htmlFor="email" className="block font-semibold">
-          {withGoogle ? "Or get a sign-in link by email" : "Get a sign-in link by email"}
+          Get a sign-in link by email
         </label>
         <Input
           id="email"
@@ -80,15 +84,19 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <Button variant={withGoogle ? "outline" : "default"} className="w-full" disabled={state.step === "sending"}>
-          {state.step === "sending" ? "Sending" : "Email me a link"}
+        <Button variant={withGoogle ? "outline" : "default"} className="w-full" disabled={state.step !== "idle"}>
+          {state.step === "sending" ? <Busy>Sending</Busy> : "Email me a link"}
         </Button>
-        {state.error && (
-          <p role="alert" className="text-nogo">
-            {state.error}
-          </p>
-        )}
       </form>
     </div>
+  );
+}
+
+function Busy({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Loader2 aria-hidden className="size-5 animate-spin" />
+      {children}
+    </>
   );
 }

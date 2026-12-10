@@ -17,11 +17,11 @@ export function ReportFrame({ sample }: { sample: Sample }) {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border-4 border-ink bg-paper shadow-[0_40px_80px_-24px] shadow-ink/40">
-      <div className="flex items-center gap-4 bg-ink px-3 pb-1 text-paper sm:px-4">
+    <div className="overflow-hidden rounded-2xl border-4 border-panel bg-paper shadow-[0_40px_80px_-24px] shadow-panel/40">
+      <div className="flex items-center gap-4 bg-panel px-3 pb-1 text-on-panel sm:px-4">
         <span aria-hidden className="flex gap-1.5">
-          <span className="size-3 rounded-full bg-paper/25" />
-          <span className="size-3 rounded-full bg-paper/25" />
+          <span className="size-3 rounded-full bg-on-panel/25" />
+          <span className="size-3 rounded-full bg-on-panel/25" />
           <span className="size-3 rounded-full bg-ticket" />
         </span>
         <p className="min-w-0 flex-1 truncate text-sm">{name}: a real report</p>

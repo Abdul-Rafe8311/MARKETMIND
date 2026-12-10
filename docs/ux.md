@@ -55,7 +55,7 @@ Trending checks: 3 real reports, 3 products to try
 Free / Pro (glow) / Max, comparison table, FAQ
 ```
 
-**Login `/login`:** one column. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".
+**Login `/login`:** pitch over a dithered product on the left, form on the right. On a phone, the form with a strip of the picture above it. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".
 
 **Dashboard `/dashboard`:** the input is the page. Beneath it, reports left; on the right, plan and credits left. With no credits, the input is replaced by the upgrade prompt and keeps the typed product.
 

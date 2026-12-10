@@ -1,0 +1,15 @@
+import { LoginDivider, LoginLayout } from "@/components/login/login-layout";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function Loading() {
+  return (
+    <LoginLayout subtitle="Getting sign-in ready.">
+      <div role="status" aria-label="Loading" className="mt-8 space-y-6">
+        <Skeleton className="h-12 rounded-lg" />
+        <LoginDivider />
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-11 rounded-lg" />
+      </div>
+    </LoginLayout>
+  );
+}

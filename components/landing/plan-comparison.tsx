@@ -30,7 +30,7 @@ export function PlanComparison() {
               <span className="sr-only">Feature</span>
             </th>
             {COLUMNS.map((plan) => (
-              <th key={plan} scope="col" className={cn("label-type py-3 text-xl sm:text-2xl", plan === "pro" && "bg-ticket")}>
+              <th key={plan} scope="col" className={cn("label-type py-3 text-xl sm:text-2xl", plan === "pro" && "bg-ticket text-on-ticket")}>
                 {PLANS[plan].name}
               </th>
             ))}

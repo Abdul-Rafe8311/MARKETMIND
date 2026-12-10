@@ -16,7 +16,7 @@ export function FloatingBar({ children }: { children: ReactNode }) {
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-0 -z-10 rounded-2xl shadow-[0_12px_32px_-8px] shadow-ink/25 transition-opacity duration-300",
+            "pointer-events-none absolute inset-0 -z-10 rounded-2xl shadow-[0_12px_32px_-8px] shadow-panel/25 transition-opacity duration-300",
             lifted ? "opacity-100" : "opacity-0",
           )}
         />

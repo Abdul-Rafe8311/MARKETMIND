@@ -67,7 +67,7 @@ function OutOfReports({ profile, query }: { profile: ProfileRow; query: string }
   const next = nextPlan(plan);
   const { name, reports } = PLANS[next];
   return (
-    <div className="bg-ticket p-5 sm:p-8">
+    <div className="bg-ticket p-5 text-on-ticket sm:p-8">
       <p className="label-type text-3xl text-balance">
         {query ? `Go ${name} to research ${query}` : `You've used this month's ${PLANS[plan].reports} ${plan === "free" ? "free " : ""}reports`}
       </p>
