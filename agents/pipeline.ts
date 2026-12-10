@@ -1,0 +1,106 @@
+import "server-only";
+import type { ReviewsOutput } from "@/lib/schemas/agents";
+import type { Insights, MarketFindings, ReportResult } from "@/lib/schemas/report";
+import { createAdminSupabase } from "@/lib/supabase/admin";
+import type { AgentName, Json, StepRow } from "@/lib/supabase/types";
+import { formatPrice, pluralise } from "@/lib/utils";
+import { runCompetitors } from "./competitors";
+import { runReviews } from "./reviews";
+import { runSearch } from "./search";
+import { runStrategist } from "./strategist";
+
+type Finding = { summary: string; output?: Json };
+
+/** Runs all four agents and saves the report. Never throws. */
+export async function runPipeline(reportId: string, query: string): Promise<void> {
+  try {
+    await research(reportId, query);
+  } catch (error) {
+    console.error(`Report ${reportId} failed:`, error);
+    const { error: saveError } = await createAdminSupabase().rpc("fail_report", { p_report_id: reportId });
+    if (saveError) console.error(`Report ${reportId} could not be marked failed:`, saveError.message);
+  }
+}
+
+async function research(reportId: string, query: string): Promise<void> {
+  const search = await runStep(reportId, "search", () => runSearch(query), (found) => ({
+    summary: `Found ${pluralise(found.listings.length, "listing")} for ${found.product}`,
+  }));
+
+  const rivals = await runStep(reportId, "competitors", () => runCompetitors(search), (found) => ({
+    summary: `${pluralise(found.market.competitorCount, "competitor")}, from ${formatPrice(found.market.minPrice)} to ${formatPrice(found.market.maxPrice)}`,
+    output: {
+      product: search.product,
+      market: found.market,
+      competitors: found.competitors,
+    } satisfies MarketFindings,
+  }));
+
+  // Counts only: step rows are visible to free users.
+  const voice = await runStep(reportId, "reviews", () => runReviews(search.product, rivals.amazonUrls), (found) => ({
+    summary: `Found ${pluralise(found.complaints.length, "complaint")} and ${pluralise(found.praises.length, "praise")}`,
+  })).catch((): ReviewsOutput => ({
+    complaints: [],
+    praises: [],
+    notes: ["Customer reviews couldn't be read for this report."],
+  }));
+
+  const decision = await runStep(
+    reportId,
+    "strategist",
+    () => runStrategist({ product: search.product, rivals, voice }),
+    (found) => ({ summary: `Verdict: ${found.verdict}` }),
+  );
+
+  const result: ReportResult = {
+    product: search.product,
+    market: rivals.market,
+    competitors: rivals.competitors,
+    reason: decision.reason,
+    complaintCount: voice.complaints.length,
+    praiseCount: voice.praises.length,
+    notes: [...search.notes, ...rivals.notes, ...voice.notes],
+  };
+  const insights: Insights = {
+    complaints: voice.complaints,
+    praises: voice.praises,
+    strategy: decision.strategy,
+  };
+
+  const { error } = await createAdminSupabase().rpc("complete_report", {
+    p_report_id: reportId,
+    p_verdict: decision.verdict,
+    p_score: decision.score,
+    p_result: result,
+    p_insights: insights,
+  });
+  if (error) throw new Error(`Saving the report failed: ${error.message}`);
+}
+
+/** Runs one agent, recording its progress for the live timeline. */
+async function runStep<T>(
+  reportId: string,
+  agent: AgentName,
+  run: () => Promise<T>,
+  describe: (output: T) => Finding,
+): Promise<T> {
+  await saveStep(reportId, agent, { status: "running" });
+  try {
+    const output = await run();
+    const { summary, output: publicOutput = null } = describe(output);
+    await saveStep(reportId, agent, { status: "done", summary, output: publicOutput });
+    return output;
+  } catch (error) {
+    await saveStep(reportId, agent, { status: "failed" });
+    throw error;
+  }
+}
+
+async function saveStep(reportId: string, agent: AgentName, changes: Partial<StepRow>): Promise<void> {
+  const { error } = await createAdminSupabase()
+    .from("report_steps")
+    .update({ ...changes, updated_at: new Date().toISOString() })
+    .eq("report_id", reportId)
+    .eq("agent", agent);
+  if (error) console.error(`Saving ${agent} progress failed:`, error.message);
+}

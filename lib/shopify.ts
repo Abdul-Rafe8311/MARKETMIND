@@ -1,0 +1,68 @@
+import "server-only";
+import { z } from "zod";
+import { cachedList } from "./cache";
+import { fetchJson } from "./http";
+import { competitorSchema, type Competitor } from "./schemas/report";
+
+const productsSchema = z.object({
+  products: z.array(
+    z.object({
+      title: z.string(),
+      handle: z.string(),
+      variants: z.array(z.object({ price: z.string() })),
+    }),
+  ),
+});
+type ShopifyProduct = z.infer<typeof productsSchema>["products"][number];
+
+/** A public domain name: no IP addresses, ports, credentials or internal names. */
+const PUBLIC_HOST = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
+const INTERNAL_SUFFIX = /\.(local|internal|localhost|home|lan|corp|arpa|test|invalid)$/;
+
+export function isPublicHost(host: string): boolean {
+  return PUBLIC_HOST.test(host) && !INTERNAL_SUFFIX.test(host);
+}
+
+/** Finds a store's products that match the query. Throws if the host is not a Shopify store. */
+export async function searchShopifyStore(host: string, query: string): Promise<Competitor[]> {
+  if (!isPublicHost(host)) return [];
+  return cachedList({
+    source: "shopify",
+    input: { host, query },
+    schema: competitorSchema,
+    fetcher: async () => {
+      const data = await fetchJson({
+        url: `https://${host}/products.json?limit=250`,
+        schema: productsSchema,
+        timeoutMs: 6_000,
+        redirect: "error",
+      });
+      return data.products
+        .filter((product) => matchesQuery(product.title, query))
+        .slice(0, 3)
+        .flatMap((product) => toCompetitor(host, product));
+    },
+  });
+}
+
+/** True when a title contains at least half of the query's meaningful words. */
+export function matchesQuery(title: string, query: string): boolean {
+  const words = query.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 2);
+  if (words.length === 0) return false;
+  const lowerTitle = title.toLowerCase();
+  const hits = words.filter((word) => lowerTitle.includes(word.replace(/s$/, "")));
+  return hits.length >= Math.ceil(words.length / 2);
+}
+
+function toCompetitor(host: string, product: ShopifyProduct): Competitor[] {
+  const parsed = competitorSchema.safeParse({
+    name: product.title,
+    store: host.replace(/^www\./, ""),
+    price: Number(product.variants[0]?.price),
+    rating: null,
+    reviewCount: null,
+    link: `https://${host}/products/${product.handle}`,
+    source: "Shopify",
+  });
+  return parsed.success ? [parsed.data] : [];
+}

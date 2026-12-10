@@ -29,7 +29,7 @@ flowchart LR
 
 **AD-4: Credits are spent atomically.** `start_report` locks the profile row, checks the quota, increments it and creates the report with its four steps in one transaction. Two fast clicks cannot spend one credit twice. `fail_report` refunds only on the `running` to `failed` transition, so it refunds once (INV-6).
 
-**AD-5: Time limits over completeness.** Every external call has a timeout: SerpApi 12s, Tavily 12s, Shopify 5s, Apify 30s, Gemini 25s. Results live in `Promise.allSettled`; a missing source becomes a note on the report (INV-7).
+**AD-5: Time limits over completeness.** Every external call has a timeout: SerpApi 15s, Tavily 12s, Shopify 6s, Apify 40s, Gemini 30s. Apify returns whatever it has collected when time runs out. Sources run under `Promise.allSettled`; a missing source becomes a note on the report (INV-7).
 
 **AD-6: The model judges, code decides.** Gemini extracts and scores. Code computes price statistics, derives the verdict from the score (70+ GO, 40–69 RISKY, below 40 NO-GO), and drops any quote not found in the fetched text (INV-5).
 
