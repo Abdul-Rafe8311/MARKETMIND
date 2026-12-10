@@ -50,7 +50,7 @@ Four AI agents check the competition...
 Try: posture corrector / ice roller / dog car seat
 ----- sample report (labelled "Sample") -------------
 GO 74   "reason"            price shelf ||  | |    |
-What each agent does (sequence)      Free / Pro
+What each agent does (sequence)      Free / Pro / Max
 ```
 
 **Login `/login`:** one column. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".
@@ -62,12 +62,12 @@ What each agent does (sequence)      Free / Pro
 2. Agent timeline: four rows, waiting / working / done / failed, each with a plain finding. Collapses when done.
 3. Market: three numbers and the price shelf.
 4. Competitors: table on desktop, stacked rows on mobile.
-5. Customer voice (Pro)
-6. Strategy (Pro)
+5. Customer voice (Pro and Max)
+6. Strategy (Pro and Max), with the profit estimate (Max)
 
-**Paywall:** inside the report at sections 5 and 6. The heading and the true count stay readable ("5 complaints found"), and placeholder bars are blurred behind one button: **Unlock this report, $19 a month**. Returning from Stripe shows "Unlocking your report" until the webhook lands.
+**Paywall:** inside the report at sections 5 and 6. The heading and the true count stay readable ("5 complaints found"), and placeholder bars are blurred behind one button: **Unlock this report, $10 a month**. Returning from Stripe shows "Unlocking your report" until the webhook lands.
 
-**Pricing `/pricing`:** two columns, Free and Pro, and what a cancelled plan keeps.
+**Pricing `/pricing`:** three columns, Free, Pro and Max, and what a cancelled plan keeps.
 
 ## States
 

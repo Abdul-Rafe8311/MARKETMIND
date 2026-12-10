@@ -1,6 +1,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
-export type Plan = "free" | "pro";
+export type Plan = "free" | "pro" | "max";
 export type Verdict = "GO" | "RISKY" | "NO-GO";
 export type ReportStatus = "running" | "done" | "failed";
 export type StepStatus = "pending" | "running" | "done" | "failed";
@@ -37,6 +37,25 @@ export type StepRow = {
 };
 
 type InsightsRow = { report_id: string; content: Json };
+type MarginRow = { report_id: string; content: Json };
+
+export type PriceWatchRow = {
+  report_id: string;
+  product: string;
+  last_checked_at: string | null;
+  created_at: string;
+};
+
+export type PriceSnapshotRow = {
+  id: string;
+  report_id: string;
+  min_price: number;
+  median_price: number;
+  max_price: number;
+  listing_count: number;
+  checked_at: string;
+};
+
 type CacheRow = { key: string; source: string; data: Json; expires_at: string };
 type StripeEventRow = { id: string; created_at: string };
 
@@ -49,6 +68,9 @@ export type Database = {
       reports: Table<ReportRow>;
       report_steps: Table<StepRow>;
       report_insights: Table<InsightsRow>;
+      report_margins: Table<MarginRow>;
+      price_watches: Table<PriceWatchRow>;
+      price_snapshots: Table<PriceSnapshotRow>;
       cache: Table<CacheRow>;
       stripe_events: Table<StripeEventRow>;
     };
@@ -56,9 +78,10 @@ export type Database = {
     Functions: {
       start_report: { Args: { p_user_id: string; p_query: string }; Returns: string | null };
       complete_report: {
-        Args: { p_report_id: string; p_verdict: Verdict; p_score: number; p_result: Json; p_insights: Json };
+        Args: { p_report_id: string; p_verdict: Verdict; p_score: number; p_result: Json; p_insights: Json; p_margin: Json };
         Returns: undefined;
       };
+      due_price_watches: { Args: { p_limit: number }; Returns: PriceWatchRow[] };
       fail_report: { Args: { p_report_id: string }; Returns: undefined };
     };
     Enums: Record<string, never>;

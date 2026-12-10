@@ -6,7 +6,8 @@ type ServerKey =
   | "TAVILY_API_KEY"
   | "APIFY_TOKEN"
   | "STRIPE_SECRET_KEY"
-  | "STRIPE_WEBHOOK_SECRET";
+  | "STRIPE_WEBHOOK_SECRET"
+  | "CRON_SECRET";
 
 export function serverEnv(key: ServerKey): string {
   const value = process.env[key];

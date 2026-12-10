@@ -34,7 +34,7 @@ flowchart LR
 
 **AD-9: Sources run in parallel, in the search step.** `agents/sources.ts` starts all five at once under `Promise.allSettled`, each with its own limit. Each result is saved to the search step's `output.scans`, which Realtime pushes to the "Marketplaces scanned" checklist. Saves are queued so an older one can't overwrite a newer one.
 
-**AD-10: Cautious margin.** Profit is the suggested price minus the 75th-percentile AliExpress price. AliExpress fills results with first-order teaser prices ($1.09), so the median flatters the margin. It is shown as "before shipping, ads and fees", and only to Pro users because it reveals the suggested price.
+**AD-10: Cautious margin.** Profit is the suggested price minus the 75th-percentile AliExpress price. AliExpress fills results with first-order teaser prices ($1.09), so the median flatters the margin. It is shown as "before shipping, ads and fees", and only to Max users, from its own table.
 
 **AD-6: The model judges, code decides.** The model extracts and scores. Code computes price statistics, derives the verdict from the score (70+ GO, 40–69 RISKY, below 40 NO-GO), and drops any quote not found in the fetched text (INV-5).
 
@@ -66,7 +66,9 @@ Full SQL: `supabase/migrations/0001_init.sql`.
 | `profiles` | plan, credits used, Stripe customer | own row | sign-up trigger, webhook |
 | `reports` | query, status, verdict, score, free `result` | own rows | service role |
 | `report_steps` | live agent progress | steps of own reports | service role |
-| `report_insights` | customer voice and strategy | own rows **and plan = pro** | service role |
+| `report_insights` | customer voice and strategy | own rows **and plan = pro or max** | service role |
+| `report_margins` | profit estimate | own rows **and plan = max** | service role |
+| `price_watches`, `price_snapshots` | watched reports and their price history | own rows **and plan = max** | service role |
 | `cache` | external responses, 7 days | nothing | service role |
 | `stripe_events` | processed webhook ids | nothing | service role |
 
@@ -76,9 +78,11 @@ Core policies:
 create policy "own reports" on reports for select
   using (user_id = (select auth.uid()));
 
-create policy "pro reads own insights" on report_insights for select using (
-  exists (select 1 from reports r join profiles p on p.id = r.user_id
-          where r.id = report_id and r.user_id = (select auth.uid()) and p.plan = 'pro'));
+create policy "paying users read own insights" on report_insights for select
+  using (owns_report_on_plan(report_id, array['pro', 'max']));
+
+create policy "max users read own margins" on report_margins for select
+  using (owns_report_on_plan(report_id, array['max']));
 ```
 
 ## Agent contracts
@@ -116,21 +120,20 @@ The page renders current state on the server, then subscribes to `report_steps` 
 
 ## Stripe
 
-1. `POST /api/stripe/checkout`: signed-in user, subscription mode, `client_reference_id` = user id, returns to the report they came from. Already Pro returns the billing portal.
+1. `POST /api/stripe/checkout`: signed-in user, subscription mode, `client_reference_id` = user id, takes `plan: pro | max`, returns to the report they came from. Pro to Max opens a Stripe page that changes the existing subscription; a second checkout would charge for both.
 2. `POST /api/stripe/webhook`: verify the signature on the **raw** body, skip ids already in `stripe_events`, then:
 
 | Event | Effect |
 | --- | --- |
-| `checkout.session.completed` (paid) | plan = pro, store customer, credits reset |
+| `checkout.session.completed` (paid) | plan from the price paid, store customer, credits reset |
 | `invoice.paid` with `subscription_cycle` | credits reset |
-| `customer.subscription.updated` | pro if active, trialing or past_due; otherwise free |
-| `customer.subscription.deleted` | plan = free |
+| `customer.subscription.updated`, `customer.subscription.deleted` | plan from the customer's live subscriptions (active, trialing or past_due); otherwise free |
 
 A processing error releases the event id and returns 500, so Stripe retries.
 
 ## Environment
 
-See `.env.example`. Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `SERPER_API_KEY`, `TAVILY_API_KEY`, `APIFY_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_STRIPE_PRICE_ID`, `NEXT_PUBLIC_APP_URL`.
+See `.env.example`. Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `SERPER_API_KEY`, `TAVILY_API_KEY`, `APIFY_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`. Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_STRIPE_PRICE_PRO`, `NEXT_PUBLIC_STRIPE_PRICE_MAX`, `NEXT_PUBLIC_APP_URL`.
 
 ## Deferred
 

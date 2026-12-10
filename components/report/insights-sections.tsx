@@ -2,8 +2,8 @@ import type { Insights, Margin, Theme } from "@/lib/schemas/report";
 import { formatPrice } from "@/lib/utils";
 import { Section } from "./section";
 
-export function InsightsSections({ insights }: { insights: Insights }) {
-  const { complaints, praises, strategy, margin } = insights;
+export function InsightsSections({ insights, margin }: { insights: Insights; margin: Margin | null }) {
+  const { complaints, praises, strategy } = insights;
   return (
     <>
       <Section title="What customers say">

@@ -6,6 +6,7 @@ import { describeFailures } from "@/agents/sources";
 import { estimateMargin, verdictFor } from "@/agents/strategist";
 import { safeNextPath } from "@/lib/paths";
 import { competitorSchema, type Competitor } from "@/lib/schemas/report";
+import { includesPlan, reportsLeft, unlockingPlan } from "@/lib/plans";
 import { marketplaceOf, parsePrice } from "@/lib/serper";
 import { isPublicHost, matchesQuery } from "@/lib/shopify";
 import { measureTrend } from "@/lib/tiktok";
@@ -71,6 +72,23 @@ describe("marketplaces", () => {
 
   it("gives up on a source that stalls", async () => {
     await expect(withTimeout(new Promise(() => {}), 10)).rejects.toThrow("Took longer");
+  });
+});
+
+describe("plans", () => {
+  it("counts down each plan's reports", () => {
+    expect([reportsLeft("free", 0), reportsLeft("pro", 5), reportsLeft("max", 100)]).toEqual([1, 15, 0]);
+  });
+
+  it("gives Max everything in Pro, but not the reverse", () => {
+    expect(includesPlan("max", "pro")).toBe(true);
+    expect(includesPlan("pro", "max")).toBe(false);
+  });
+
+  it("shows the unlocking notice only until the plan arrives", () => {
+    expect(unlockingPlan("max", "pro")).toBe("max");
+    expect(unlockingPlan("max", "max")).toBeNull();
+    expect(unlockingPlan("anything", "free")).toBeNull();
   });
 });
 

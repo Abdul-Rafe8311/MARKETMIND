@@ -33,7 +33,7 @@ describe("schemas sent to Groq", () => {
   });
 });
 
-describe.skipIf(!process.env.GROQ_API_KEY)("Groq, live", () => {
+describe.skipIf(process.env.LIVE_TESTS !== "true")("Groq, live", () => {
   it.each(["fast", "smart"] as const)(
     "the %s model fills every schema",
     async (model) => {

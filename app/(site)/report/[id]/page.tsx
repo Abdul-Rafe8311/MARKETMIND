@@ -9,12 +9,14 @@ import { LiveReport } from "@/components/report/live-report";
 import { LockedInsights } from "@/components/report/locked-insights";
 import { MarketplaceChecklist } from "@/components/report/marketplace-checklist";
 import { MarketSection } from "@/components/report/market-section";
+import { MaxOffer } from "@/components/report/max-offer";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { Button } from "@/components/ui/button";
+import { includesPlan, unlockingPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { reportTitle } from "@/lib/report-title";
-import { insightsSchema, reportResultSchema } from "@/lib/schemas/report";
+import { insightsSchema, marginSchema, reportResultSchema } from "@/lib/schemas/report";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Plan, ReportRow, StepRow } from "@/lib/supabase/types";
@@ -30,10 +32,11 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
   const [{ id }, { upgraded }, profile] = await Promise.all([params, searchParams, requireProfile()]);
   if (!z.uuid().safeParse(id).success) notFound();
   const report = await loadReport(id);
+  const unlocking = unlockingPlan(upgraded, profile.plan);
 
   return (
     <PageShell>
-      {upgraded && profile.plan === "free" && <UnlockingNotice />}
+      {unlocking && <UnlockingNotice plan={unlocking} />}
       <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">{reportTitle(report)}: should you sell it?</h1>
       <ReportBody report={report} plan={profile.plan} />
     </PageShell>
@@ -55,8 +58,8 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
       <MarketSection market={market} competitors={competitors} trend={trend} />
       <MarketplaceChecklist scans={scans} />
       <CompetitorTable competitors={competitors} />
-      {plan === "pro" ? (
-        <UnlockedInsights reportId={report.id} />
+      {includesPlan(plan, "pro") ? (
+        <UnlockedInsights reportId={report.id} plan={plan} />
       ) : (
         <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />
       )}
@@ -65,12 +68,22 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
   );
 }
 
-async function UnlockedInsights({ reportId }: { reportId: string }) {
+async function UnlockedInsights({ reportId, plan }: { reportId: string; plan: Plan }) {
   const supabase = await createServerSupabase();
-  const { data } = await supabase.from("report_insights").select("content").eq("report_id", reportId).maybeSingle();
-  const insights = insightsSchema.safeParse(data?.content);
+  // Row-level security returns a margin only to Max users.
+  const [insightsRow, marginRow] = await Promise.all([
+    supabase.from("report_insights").select("content").eq("report_id", reportId).maybeSingle(),
+    supabase.from("report_margins").select("content").eq("report_id", reportId).maybeSingle(),
+  ]);
+  const insights = insightsSchema.safeParse(insightsRow.data?.content);
+  const margin = marginSchema.safeParse(marginRow.data?.content);
   if (!insights.success) return <p className="mt-14">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>;
-  return <InsightsSections insights={insights.data} />;
+  return (
+    <>
+      <InsightsSections insights={insights.data} margin={margin.data ?? null} />
+      {!includesPlan(plan, "max") && <MaxOffer reportId={reportId} />}
+    </>
+  );
 }
 
 function Notes({ notes }: { notes: string[] }) {

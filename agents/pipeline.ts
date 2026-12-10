@@ -78,7 +78,6 @@ async function research(reportId: string, query: string): Promise<void> {
     complaints: voice.complaints,
     praises: voice.praises,
     strategy: decision.strategy,
-    margin: decision.margin,
   };
 
   const { error } = await createAdminSupabase().rpc("complete_report", {
@@ -87,6 +86,7 @@ async function research(reportId: string, query: string): Promise<void> {
     p_score: decision.score,
     p_result: result,
     p_insights: insights,
+    p_margin: decision.margin,
   });
   if (error) throw new Error(`Saving the report failed: ${error.message}`);
 }

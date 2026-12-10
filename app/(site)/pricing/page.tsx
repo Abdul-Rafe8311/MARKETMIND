@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { BillingButton } from "@/components/billing-button";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
-import { PRO_PRICE_USD, REPORT_LIMITS } from "@/lib/plans";
+import { includesPlan, PLANS, type PaidPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { getUser } from "@/lib/supabase/server";
 import type { Plan } from "@/lib/supabase/types";
@@ -15,18 +15,25 @@ export const metadata: Metadata = { title: "Pricing" };
 
 const FREE_FEATURES = ["1 report", "GO, RISKY or NO-GO verdict", "Competitors, prices and demand"];
 const PRO_FEATURES = [
-  `${REPORT_LIMITS.pro} reports a month`,
+  `${PLANS.pro.reports} full reports a month`,
   "Everything in Free",
   "What customers complain about, with quotes",
-  "The price to launch at, and your profit per sale",
+  "The price to launch at",
   "Your angle and three ad hooks",
   "Every report saved",
+];
+const MAX_FEATURES = [
+  `${PLANS.max.reports} full reports a month`,
+  "Everything in Pro",
+  "Estimated profit on every sale",
+  "Price watch, checked every day",
+  "PDF export",
 ];
 const QUESTIONS = [
   {
     question: "What if I cancel?",
     answer:
-      "You keep Pro until the end of the month you paid for. After that your verdicts stay, and complaints and strategy lock again.",
+      "You keep your plan until the end of the month you paid for. After that your verdicts stay, and complaints and strategy lock again.",
   },
   {
     question: "Does a failed report use a credit?",
@@ -39,27 +46,24 @@ const QUESTIONS = [
 ];
 
 export default async function PricingPage() {
-  const plan = (await getUser()) ? (await requireProfile()).plan : null;
+  const current = (await getUser()) ? (await requireProfile()).plan : null;
   return (
     <PageShell>
       <h1 className="label-type text-5xl text-balance sm:text-6xl">Know before you stock it</h1>
-      <div className="mt-8 grid gap-4 md:grid-cols-[2fr_3fr]">
-        <PlanColumn name="Free" price="$0" features={FREE_FEATURES} className="bg-shelf">
-          {plan === null && (
+      <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <PlanColumn plan="free" features={FREE_FEATURES} className="bg-shelf">
+          {current === null && (
             <Button asChild variant="outline" className="w-full">
               <Link href="/login">Start free</Link>
             </Button>
           )}
-          {plan === "free" && <p>You&apos;re on this plan.</p>}
+          {current === "free" && <p>You&apos;re on this plan.</p>}
         </PlanColumn>
-        <PlanColumn
-          name="Pro"
-          price={`$${PRO_PRICE_USD}`}
-          period="a month"
-          features={PRO_FEATURES}
-          className="ticket-shape bg-ticket"
-        >
-          <ProAction plan={plan} />
+        <PlanColumn plan="pro" features={PRO_FEATURES} className="ticket-shape bg-ticket">
+          <PlanAction plan="pro" current={current} />
+        </PlanColumn>
+        <PlanColumn plan="max" features={MAX_FEATURES} className="bg-ink text-paper">
+          <PlanAction plan="max" current={current} variant="ticket" />
         </PlanColumn>
       </div>
       <dl className="mt-14 grid gap-8 md:grid-cols-3">
@@ -74,32 +78,36 @@ export default async function PricingPage() {
   );
 }
 
-function ProAction({ plan }: { plan: Plan | null }) {
-  if (plan === "pro") return <BillingButton action="portal">Manage billing</BillingButton>;
-  if (plan === "free") return <BillingButton action="checkout">Go Pro</BillingButton>;
+type PlanActionProps = { plan: PaidPlan; current: Plan | null; variant?: "ticket" };
+
+function PlanAction({ plan, current, variant }: PlanActionProps) {
+  const { name } = PLANS[plan];
+  if (current === null) {
+    return (
+      <Button asChild variant={variant} className="w-full">
+        <Link href="/login?next=/pricing">Sign in to go {name}</Link>
+      </Button>
+    );
+  }
+  if (current === plan) return <BillingButton variant={variant}>Manage billing</BillingButton>;
+  if (includesPlan(current, plan)) return <p>Included in your plan.</p>;
   return (
-    <Button asChild className="w-full">
-      <Link href="/login?next=/pricing">Sign in to go Pro</Link>
-    </Button>
+    <BillingButton plan={plan} variant={variant}>
+      Go {name}
+    </BillingButton>
   );
 }
 
-type PlanColumnProps = {
-  name: string;
-  price: string;
-  period?: string;
-  features: string[];
-  className: string;
-  children: ReactNode;
-};
+type PlanColumnProps = { plan: Plan; features: string[]; className: string; children: ReactNode };
 
-function PlanColumn({ name, price, period, features, className, children }: PlanColumnProps) {
+function PlanColumn({ plan, features, className, children }: PlanColumnProps) {
+  const { name, priceUsd } = PLANS[plan];
   return (
     <section className={cn("flex flex-col p-6 sm:p-8", className)}>
       <h2 className="text-xl font-bold">{name}</h2>
       <p className="mt-1 flex items-end gap-2">
-        <span className="label-type text-6xl">{price}</span>
-        {period && <span>{period}</span>}
+        <span className="label-type text-6xl">${priceUsd}</span>
+        {priceUsd > 0 && <span>a month</span>}
       </p>
       <ul className="mt-5 mb-8 space-y-2">
         {features.map((feature) => (

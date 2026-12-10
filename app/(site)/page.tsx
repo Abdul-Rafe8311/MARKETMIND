@@ -3,7 +3,7 @@ import { PriceShelf } from "@/components/report/price-shelf";
 import { VerdictTicket } from "@/components/report/verdict-ticket";
 import { EXAMPLE_PRODUCTS, ResearchField } from "@/components/research-field";
 import { Button } from "@/components/ui/button";
-import { PRO_PRICE_USD, REPORT_LIMITS } from "@/lib/plans";
+import { monthlyPrice, PLANS } from "@/lib/plans";
 import { sampleCompetitors, sampleMarket, sampleVerdict } from "@/lib/sample-report";
 
 const AGENTS = [
@@ -92,8 +92,8 @@ function PricingTeaser() {
     <section className="ticket-shape mt-20 bg-ink p-6 text-paper sm:p-10">
       <h2 className="label-type max-w-[18ch] text-4xl sm:text-5xl">Cheaper than one bad ad test</h2>
       <p className="mt-4 max-w-[55ch] text-lg">
-        Your first report is free. Pro is ${PRO_PRICE_USD} a month for {REPORT_LIMITS.pro} reports, with customer
-        complaints, launch pricing and ad hooks in every one.
+        Your first report is free. Pro is {monthlyPrice("pro")} for {PLANS.pro.reports} full reports, with customer
+        complaints, launch pricing and ad hooks. Max adds profit margins, price watch and PDFs.
       </p>
       <Button asChild variant="ticket" className="mt-6">
         <Link href="/pricing">See pricing</Link>

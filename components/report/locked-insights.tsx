@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { BillingButton } from "@/components/billing-button";
-import { PRO_PRICE_USD } from "@/lib/plans";
+import { monthlyPrice, PLANS } from "@/lib/plans";
 import { pluralise } from "@/lib/utils";
 import { Section } from "./section";
 
@@ -26,13 +27,18 @@ export function LockedInsights({ reportId, complaintCount, praiseCount }: Locked
           <p className="label-type text-3xl">See what customers hate, and what to charge</p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
             <li>Every complaint and praise, with real quotes</li>
-            <li>The price to launch at, and your profit per sale</li>
+            <li>The price to launch at</li>
             <li>Your angle, plus three hooks for your ads</li>
           </ul>
-          <BillingButton action="checkout" reportId={reportId} variant="ticket" className="mt-5 max-w-sm">
-            Unlock this report, ${PRO_PRICE_USD} a month
+          <BillingButton plan="pro" reportId={reportId} variant="ticket" className="mt-5 max-w-sm">
+            Unlock this report, {monthlyPrice("pro")}
           </BillingButton>
-          <p className="mt-3 text-sm">Includes 30 reports a month. Cancel any time.</p>
+          <p className="mt-3 text-sm">
+            Includes {PLANS.pro.reports} reports a month. Cancel any time.{" "}
+            <Link href="/pricing" className="underline underline-offset-4">
+              Compare Pro and Max
+            </Link>
+          </p>
         </div>
       </div>
     </Section>

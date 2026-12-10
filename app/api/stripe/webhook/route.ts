@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { serverEnv } from "@/lib/env";
-import { getStripe } from "@/lib/stripe";
+import { currentPlan, getStripe } from "@/lib/stripe";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { ProfileRow } from "@/lib/supabase/types";
 
 const UNIQUE_VIOLATION = "23505";
-const PAYING_STATUSES: Stripe.Subscription.Status[] = ["active", "trialing", "past_due"];
 
 export async function POST(request: Request) {
   const event = await verify(request);
@@ -46,21 +45,26 @@ async function claimEvent(id: string): Promise<boolean> {
 async function handleEvent(event: Stripe.Event): Promise<void> {
   switch (event.type) {
     case "checkout.session.completed":
-      return activatePro(event.data.object);
+      return activatePlan(event.data.object);
     case "invoice.paid":
       return renewCredits(event.data.object);
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
-      return syncPlan(event.data.object.id);
+      return syncPlan(event.data.object);
   }
 }
 
-async function activatePro(session: Stripe.Checkout.Session): Promise<void> {
-  if (session.payment_status === "unpaid" || !session.client_reference_id) return;
+/** Links the Stripe customer to the account that paid, then gives it what it paid for. */
+async function activatePlan(session: Stripe.Checkout.Session): Promise<void> {
+  const customer = customerId(session.customer);
+  if (session.payment_status === "unpaid" || !session.client_reference_id || !customer) return;
+
+  const plan = await currentPlan(customer);
+  if (plan === "free") throw new Error(`Customer ${customer} paid, but for neither the Pro nor the Max price`);
   await updateProfile("id", session.client_reference_id, {
-    plan: "pro",
+    plan,
     reports_used: 0,
-    stripe_customer_id: customerId(session.customer),
+    stripe_customer_id: customer,
   });
 }
 
@@ -70,13 +74,10 @@ async function renewCredits(invoice: Stripe.Invoice): Promise<void> {
   await updateProfile("stripe_customer_id", customer, { reports_used: 0 });
 }
 
-/** Reads the subscription fresh, because Stripe doesn't promise event order. */
-async function syncPlan(subscriptionId: string): Promise<void> {
-  const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
+/** Covers upgrades, downgrades, failed payments and cancellations. */
+async function syncPlan(subscription: Stripe.Subscription): Promise<void> {
   const customer = customerId(subscription.customer);
-  if (!customer) return;
-  const plan = PAYING_STATUSES.includes(subscription.status) ? "pro" : "free";
-  await updateProfile("stripe_customer_id", customer, { plan });
+  if (customer) await updateProfile("stripe_customer_id", customer, { plan: await currentPlan(customer) });
 }
 
 async function updateProfile(

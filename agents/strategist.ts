@@ -27,6 +27,7 @@ Score it from 0 to 100:
 
 Review counts show demand. They are not sales: never state or estimate how many units anyone sells.
 Use only figures that appear in the data. Never make up a number.
+Never mention supplier cost, profit or margin in your answer: those are shown separately.
 Make the reason argue for the score you gave.
 Write plainly, for someone with no jargon. Be direct when the answer is no.`,
     data: JSON.stringify({

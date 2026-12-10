@@ -5,11 +5,11 @@ import { PageShell } from "@/components/page-shell";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { ResearchForm } from "@/components/research-form";
 import { UnlockingNotice } from "@/components/unlocking-notice";
-import { PRO_PRICE_USD, REPORT_LIMITS, reportsLeft } from "@/lib/plans";
+import { monthlyPrice, PLANS, reportsLeft, unlockingPlan, type PaidPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { reportTitle } from "@/lib/report-title";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { ProfileRow, ReportRow } from "@/lib/supabase/types";
+import type { Plan, ProfileRow, ReportRow } from "@/lib/supabase/types";
 import { pluralise } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Your reports" };
@@ -19,11 +19,12 @@ type ReportSummary = Pick<ReportRow, "id" | "query" | "result" | "status" | "ver
 
 export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [{ q = "", upgraded }, profile, reports] = await Promise.all([searchParams, requireProfile(), loadReports()]);
+  const unlocking = unlockingPlan(upgraded, profile.plan);
   const left = reportsLeft(profile.plan, profile.reports_used);
 
   return (
     <PageShell>
-      {upgraded && profile.plan === "free" && <UnlockingNotice />}
+      {unlocking && <UnlockingNotice plan={unlocking} />}
       <h1 className="label-type text-4xl sm:text-5xl">What do you want to sell?</h1>
       <div className="mt-5">{left > 0 ? <ResearchForm initialQuery={q} /> : <OutOfReports plan={profile.plan} query={q} />}</div>
       <div className="mt-14 grid gap-10 grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_16rem]">
@@ -45,21 +46,25 @@ async function loadReports(): Promise<ReportSummary[]> {
   return data;
 }
 
-function OutOfReports({ plan, query }: { plan: ProfileRow["plan"]; query: string }) {
-  if (plan === "pro") {
-    return <p className="bg-shelf p-5">You&apos;ve used all 30 reports. You get 30 more when your plan renews.</p>;
+function OutOfReports({ plan, query }: { plan: Plan; query: string }) {
+  if (plan === "max") {
+    return <p className="bg-shelf p-5">You&apos;ve used all {PLANS.max.reports} reports. You get more when your plan renews.</p>;
   }
+  const next = nextPlan(plan);
+  const { name, reports } = PLANS[next];
   return (
     <div className="bg-ticket p-5 sm:p-8">
       <p className="label-type text-3xl text-balance">
-        {query ? `Go Pro to research ${query}` : "You've used your free report"}
+        {query ? `Go ${name} to research ${query}` : `You've used ${plan === "free" ? "your free report" : "this month's reports"}`}
       </p>
       <p className="mt-2 max-w-[60ch]">
-        Pro gives you 30 reports a month, with customer complaints, pricing and ad hooks in every one.
+        {next === "pro"
+          ? `Pro gives you ${reports} full reports a month, with customer complaints, pricing and ad hooks in every one.`
+          : `Max gives you ${reports} reports a month, plus profit margins, price watch and PDF export.`}
       </p>
-      <BillingButton action="checkout" className="mt-5 max-w-xs">
-        Go Pro, ${PRO_PRICE_USD} a month
-      </BillingButton>
+      <div className="mt-5 max-w-xs">
+        <UpgradeButton to={next} />
+      </div>
     </div>
   );
 }
@@ -92,29 +97,34 @@ function ReportStatus({ report }: { report: ReportSummary }) {
 }
 
 function PlanSummary({ profile, left }: { profile: ProfileRow; left: number }) {
-  const isPro = profile.plan === "pro";
+  const { plan } = profile;
   return (
     <aside className="self-start bg-shelf p-5">
-      <h2 className="text-xl font-bold">{isPro ? "Pro plan" : "Free plan"}</h2>
+      <h2 className="text-xl font-bold">{PLANS[plan].name} plan</h2>
       <p className="mt-1">
-        {pluralise(left, "report")} left of {REPORT_LIMITS[profile.plan]}
-        {isPro && " this month"}
+        {pluralise(left, "report")} left of {PLANS[plan].reports}
+        {plan !== "free" && " this month"}
       </p>
-      {isPro ? (
-        <BillingButton action="portal" variant="outline" className="mt-4">
-          Manage billing
-        </BillingButton>
-      ) : (
-        <BillingButton action="checkout" variant="outline" className="mt-4">
-          Go Pro, ${PRO_PRICE_USD} a month
-        </BillingButton>
-      )}
+      <div className="mt-4 space-y-2">
+        {plan !== "max" && <UpgradeButton to={nextPlan(plan)} />}
+        {plan !== "free" && <BillingButton variant="outline">Manage billing</BillingButton>}
+      </div>
       <form action="/auth/signout" method="post" className="mt-2">
         <button className="min-h-11 underline underline-offset-4">Sign out</button>
       </form>
     </aside>
   );
 }
+
+function UpgradeButton({ to }: { to: PaidPlan }) {
+  return (
+    <BillingButton plan={to}>
+      Go {PLANS[to].name}, {monthlyPrice(to)}
+    </BillingButton>
+  );
+}
+
+const nextPlan = (plan: Plan): PaidPlan => (plan === "free" ? "pro" : "max");
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });

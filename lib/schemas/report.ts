@@ -82,6 +82,7 @@ export const strategySchema = z.object({
 });
 export type Strategy = z.infer<typeof strategySchema>;
 
+/** Max only, and stored apart from the other insights for that reason. */
 export const marginSchema = z.object({
   supplierCost: z.number().positive(),
   profit: z.number(),
@@ -89,11 +90,10 @@ export const marginSchema = z.object({
 });
 export type Margin = z.infer<typeof marginSchema>;
 
-/** The Pro part of a report, stored where free users cannot read it. */
+/** The paid part of a report, stored where free users cannot read it. */
 export const insightsSchema = z.object({
   complaints: z.array(themeSchema),
   praises: z.array(themeSchema),
   strategy: strategySchema,
-  margin: marginSchema.nullable(),
 });
 export type Insights = z.infer<typeof insightsSchema>;

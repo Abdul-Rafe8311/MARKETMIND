@@ -13,8 +13,8 @@ Next.js 15, Supabase, Groq, Serper, Tavily, Apify and Stripe. Design docs are in
    - URL Configuration: add `http://localhost:3000/**` (and your live URL) to Redirect URLs.
    - Providers: turn on Google with a Google Cloud OAuth client. Email works without setup.
 5. **Stripe (test mode):**
-   - Create a Pro product at $19 a month and copy its price ID.
-   - Save the Customer Portal settings once, so "Manage billing" works.
+   - Create Pro at $10 a month and Max at $30 a month, and copy both price IDs.
+   - In Customer Portal settings, turn on "Customers can switch plans", add both products, and save. "Manage billing" and Pro to Max need this.
    - Add a webhook to `<your URL>/api/stripe/webhook` with `checkout.session.completed`, `invoice.paid`, `customer.subscription.updated` and `customer.subscription.deleted`.
 6. `npm run dev`
 
@@ -38,4 +38,4 @@ To test payment, use card `4242 4242 4242 4242` with any future date.
 3. **reviews** reads what customers say
 4. **strategist** gives the verdict and the plan
 
-Progress streams to the page through Supabase Realtime. Paid content sits in its own table, which the database only lets Pro users read, so the paywall can't be bypassed in the browser.
+Progress streams to the page through Supabase Realtime. Paid content sits in its own table, which the database only lets paying users read, so the paywall can't be bypassed in the browser.

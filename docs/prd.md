@@ -13,7 +13,7 @@ A seller deciding what to stock spends an evening across Amazon, Google Shopping
 | --- | --- | --- |
 | **Primary: the product tester.** Shopify seller or dropshipper testing 2–10 products a month | Kill bad ideas before spending on ads | Pays monthly, because the question comes back every week |
 | Secondary: first-time store owner | Pick a first product without getting burned | One free report, some convert |
-| Not for: enterprise category managers, agencies needing exports or API access | | Out of scope |
+| Not for: enterprise category managers, agencies needing API access | | Out of scope |
 
 ## Objectives
 
@@ -45,11 +45,12 @@ A seller deciding what to stock spends an evening across Amazon, Google Shopping
 | CAP-4 | Report: verdict, market, competitors, customer voice, strategy | OKR-3 |
 | CAP-5 | Paywall and subscription | OKR-4 |
 | CAP-6 | Saved reports and credit balance | OKR-4 |
+| CAP-7 | Max extras: profit margin, price watch, PDF export | OKR-4 |
 
 ## Invariants
 
 - **INV-1 Own data:** The system shall let a user read only their own rows.
-- **INV-2 Server-side wall:** The system shall never send locked report content to a free user's browser. CSS blur is presentation, not protection.
+- **INV-2 Server-side wall:** The system shall never send locked report content to the browser of a user whose plan doesn't include it. CSS blur is presentation, not protection.
 - **INV-3 Plan integrity:** Only a signature-verified Stripe webhook shall change a plan or reset credits.
 - **INV-4 No invented sales:** The system shall never state competitor sales figures. Review counts are labelled as a demand signal.
 - **INV-5 Grounded quotes:** The system shall show a customer quote only if that text exists in a fetched source.
@@ -60,33 +61,35 @@ A seller deciding what to stock spends an evening across Amazon, Google Shopping
 
 The wall sits **after the verdict, at the moment the next question forms**. The free report has to be trustworthy enough that the locked part is worth paying for.
 
-| Section | Free | Pro |
-| --- | --- | --- |
-| Verdict, score, reason | Yes | Yes |
-| Market: price range, competitor count, review volume | Yes | Yes |
-| Competitor table | Yes | Yes |
-| Customer voice | How many complaints and praises were found | Everything |
-| Strategy: price, angle, hooks | Blurred | Everything |
+| Section | Free | Pro | Max |
+| --- | --- | --- | --- |
+| Verdict, score, reason | Yes | Yes | Yes |
+| Market: price range, competitor count, review volume | Yes | Yes | Yes |
+| Competitor table | Yes | Yes | Yes |
+| Customer voice | How many complaints and praises were found | Everything | Everything |
+| Strategy: price, angle, hooks | Blurred | Everything | Everything |
+| Profit margin, price watch, PDF export | No | Offered at the end of the report | Yes |
 
-There are two upgrade moments: the blurred sections, and the second research attempt ("You've used your free report"). The second keeps the typed product visible.
+Upgrade moments: the blurred sections, running out of reports ("You've used your free report", which keeps the typed product visible), and for Pro users the Max offer once they have read a full report.
 
 ## Pricing
 
-| | Free | Pro |
-| --- | --- | --- |
-| Price | $0 | **$19 a month** |
-| Reports | 1, ever | 30 a month |
-| Customer voice and strategy | No | Yes |
-| Saved reports | The one | All |
+| | Free | Pro | Max |
+| --- | --- | --- | --- |
+| Price | $0 | **$10 a month** | **$30 a month** |
+| Reports | 1, ever | 20 a month | 100 a month |
+| Customer voice and strategy | Blurred | Yes | Yes |
+| Profit margin, price watch, PDF export | No | No | Yes |
 
-- **Why $19:** the comparison is one failed ad test, which usually costs more. It is also below the point where a solo seller needs to think about it.
-- **Why 30:** about one a day. Enough never to feel metered, and it caps cost per customer.
+- **Why $10:** an easy yes for someone testing a few products. One failed ad test usually costs more.
+- **Why 20:** covers the primary user's 2–10 products a month with room to compare.
+- **Why Max:** sellers testing daily need volume, and want to know what they'd earn and when rivals move. Those three features only matter once you are serious about a product.
 - **Why one free report and not a trial:** each report costs real API money, and one complete answer shows the value.
-- **Margin check:** cached lookups cost nothing for 7 days. Target under $0.15 a report, so a maxed-out Pro user costs under $4.50 *(assumption: verify against the first week's Apify bill)*.
+- **Margin check:** about $0.15 of API cost per new product, measured 10 Dec 2026; repeats within 7 days are free. A maxed-out Pro costs $3 of $10, and a maxed-out Max $15 of $30. Daily price checks add about one Google Shopping search per watched product.
 
 ## First 100 paying users
 
-100 × $19 = **$1,900 MRR**. Working backwards *(all assumptions)*: at 5% free-to-paid, 100 customers needs about 2,000 sign-ups.
+At 80 Pro and 20 Max, 100 customers is **$1,400 MRR** (80 × $10 + 20 × $30). Working backwards *(all assumptions)*: at 5% free-to-paid, 100 customers needs about 2,000 sign-ups.
 
 | Phase | Do this | Target paid |
 | --- | --- | --- |
@@ -101,8 +104,8 @@ There are two upgrade moments: the blurred sections, and the second research att
 
 ## Non-goals
 
-Now: PDF export, teams, API, ad spy data, supplier sourcing, trend charts, annual plans.
-Later, with trigger: shareable report links (when teardowns bring sign-ups), price tracking (when month-two retention is under 70%).
+Now: teams, API, ad spy data, supplier sourcing, trend charts, annual plans.
+Later, with trigger: shareable report links (when teardowns bring sign-ups), price alerts by email (when watched prices bring people back).
 Never: claims about competitors' sales.
 
 ## Risks

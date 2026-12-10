@@ -2,9 +2,14 @@
 
 As the business, I want free users to see what they are missing and pay for it in one step.
 
-- [ ] Free users see blurred sections with true counts and one upgrade button
-- [ ] Locked content is absent from everything sent to a free user's browser
-- [ ] Checkout returns to the same report, which unlocks without a manual reload
-- [ ] The webhook rejects unsigned requests and ignores repeats
-- [ ] Cancelling returns the user to Free; renewal resets credits
-- [ ] Pro users can manage billing
+Plans: Free (1 report), Pro $10 a month (20), Max $30 a month (100, plus story 10).
+
+- [x] Free users see blurred sections with true counts and one upgrade button
+- [x] Locked content is absent from everything sent to a user whose plan doesn't include it
+- [x] Pro users are offered Max at the end of a full report and when they run out
+- [x] Checkout returns to the same report, which unlocks without a manual reload
+- [x] Pro to Max changes the existing subscription, so nobody pays for both
+- [x] The webhook sets the plan from the price actually paid, never from the browser
+- [x] The webhook rejects unsigned requests and ignores repeats
+- [x] Cancelling returns the user to Free; renewal resets credits
+- [x] Paying users can manage billing
