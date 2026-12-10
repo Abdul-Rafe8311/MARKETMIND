@@ -99,7 +99,7 @@ function SampleReport() {
         {name} prices, from a real report on {SAMPLES_DATE}.
       </p>
       <div className="mt-6">
-        <PriceShelf competitors={report.result.competitors} market={report.result.market} />
+        <PriceShelf competitors={report.result.competitors} market={report.result.market} suggestedPrice={report.insights.strategy.suggestedPrice} />
       </div>
       <p className="mt-4 flex flex-wrap items-center gap-x-4">
         <span>Full samples:</span>

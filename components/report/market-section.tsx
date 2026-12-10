@@ -3,9 +3,9 @@ import { formatCompact, formatCount, formatPrice, pluralise } from "@/lib/utils"
 import { PriceShelf } from "./price-shelf";
 import { Section } from "./section";
 
-type MarketSectionProps = { market: Market; competitors: Competitor[]; trend: Trend | null };
+type MarketSectionProps = { market: Market; competitors: Competitor[]; trend: Trend | null; suggestedPrice?: number };
 
-export function MarketSection({ market, competitors, trend }: MarketSectionProps) {
+export function MarketSection({ market, competitors, trend, suggestedPrice }: MarketSectionProps) {
   return (
     <Section title="The market">
       <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -25,7 +25,7 @@ export function MarketSection({ market, competitors, trend }: MarketSectionProps
         )}
       </dl>
       <div className="mt-8">
-        <PriceShelf competitors={competitors} market={market} />
+        <PriceShelf competitors={competitors} market={market} suggestedPrice={suggestedPrice} />
       </div>
     </Section>
   );

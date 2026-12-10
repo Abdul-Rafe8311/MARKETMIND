@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { includesPlan, unlockingPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { reportTitle } from "@/lib/report-title";
-import { insightsSchema, marginSchema, reportResultSchema } from "@/lib/schemas/report";
+import { insightsSchema, marginSchema, reportResultSchema, type Insights, type Margin } from "@/lib/schemas/report";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Plan, ReportRow, StepRow } from "@/lib/supabase/types";
@@ -56,6 +56,8 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
   }
 
   const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount } = result.data;
+  const isPaid = includesPlan(plan, "pro");
+  const insights = isPaid ? await loadInsights(report.id) : null;
   return (
     <>
       <VerdictTicket verdict={report.verdict} score={report.score} reason={reason} />
@@ -64,35 +66,37 @@ async function ReportBody({ report, plan }: { report: ReportRow; plan: Plan }) {
           <a href={`/api/reports/${report.id}/pdf`}>Download PDF</a>
         </Button>
       )}
-      <MarketSection market={market} competitors={competitors} trend={trend} />
+      <MarketSection
+        market={market}
+        competitors={competitors}
+        trend={trend}
+        suggestedPrice={insights?.content.strategy.suggestedPrice}
+      />
       <MarketplaceChecklist scans={scans} />
       <CompetitorTable competitors={competitors} />
-      {includesPlan(plan, "pro") ? (
-        <UnlockedInsights reportId={report.id} plan={plan} />
-      ) : (
-        <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />
+      {!isPaid && <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />}
+      {insights && <InsightsSections insights={insights.content} margin={insights.margin} />}
+      {isPaid && !insights && (
+        <p className="mt-14">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>
       )}
+      {insights && (includesPlan(plan, "max") ? <PriceWatch reportId={report.id} /> : <MaxOffer reportId={report.id} />)}
       <Notes notes={notes} />
     </>
   );
 }
 
-async function UnlockedInsights({ reportId, plan }: { reportId: string; plan: Plan }) {
+type PaidContent = { content: Insights; margin: Margin | null };
+
+/** Row-level security returns insights to Pro and Max, and a margin only to Max. */
+async function loadInsights(reportId: string): Promise<PaidContent | null> {
   const supabase = await createServerSupabase();
-  // Row-level security returns a margin only to Max users.
   const [insightsRow, marginRow] = await Promise.all([
     supabase.from("report_insights").select("content").eq("report_id", reportId).maybeSingle(),
     supabase.from("report_margins").select("content").eq("report_id", reportId).maybeSingle(),
   ]);
   const insights = insightsSchema.safeParse(insightsRow.data?.content);
-  const margin = marginSchema.safeParse(marginRow.data?.content);
-  if (!insights.success) return <p className="mt-14">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>;
-  return (
-    <>
-      <InsightsSections insights={insights.data} margin={margin.data ?? null} />
-      {includesPlan(plan, "max") ? <PriceWatch reportId={reportId} /> : <MaxOffer reportId={reportId} />}
-    </>
-  );
+  if (!insights.success) return null;
+  return { content: insights.data, margin: marginSchema.safeParse(marginRow.data?.content).data ?? null };
 }
 
 function FailedReport({ query }: { query: string }) {

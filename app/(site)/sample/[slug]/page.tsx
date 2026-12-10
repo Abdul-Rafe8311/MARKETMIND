@@ -40,7 +40,7 @@ export default async function SamplePage({ params }: SamplePageProps) {
       </p>
       <h1 className="label-type mb-5 text-3xl text-balance sm:text-4xl">{sample.name}: should you sell it?</h1>
       <VerdictTicket verdict={verdict} score={score} reason={result.reason} />
-      <MarketSection market={result.market} competitors={result.competitors} trend={result.trend} />
+      <MarketSection market={result.market} competitors={result.competitors} trend={result.trend} suggestedPrice={insights.strategy.suggestedPrice} />
       <MarketplaceChecklist scans={result.scans} />
       <CompetitorTable competitors={result.competitors} />
       <InsightsSections insights={insights} margin={margin} />

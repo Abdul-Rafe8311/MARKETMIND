@@ -31,7 +31,7 @@ Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and
 
 ## Signature
 
-**The price shelf:** competitors' prices hang from one rail as yellow tickets. The median is a dashed line. Our suggested price is the only navy ticket, and only people who paid see it.
+**The price shelf:** competitors' prices hang from one rail as yellow tickets. The median is a dashed line. Our suggested price is a solid green line, and only people who paid see it.
 
 ## Motion
 
