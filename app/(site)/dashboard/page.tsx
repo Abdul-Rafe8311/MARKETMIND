@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BillingButton } from "@/components/billing-button";
 import { PageShell } from "@/components/page-shell";
-import { VerdictBadge } from "@/components/report/verdict-badge";
+import { ReportCard, SampleCard, type ReportSummary } from "@/components/report-card";
+import { ReportsMeter } from "@/components/reports-meter";
 import { ResearchForm } from "@/components/research-form";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { WatchList } from "@/components/watch-list";
 import { monthlyPrice, PLANS, reportsLeft, unlockingPlan, type PaidPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
-import { reportTitle } from "@/lib/report-title";
+import { SAMPLES } from "@/lib/samples";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { Plan, ProfileRow, ReportRow } from "@/lib/supabase/types";
-import { pluralise } from "@/lib/utils";
+import type { Plan, ProfileRow } from "@/lib/supabase/types";
+import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Your reports" };
 
 type DashboardProps = { searchParams: Promise<{ q?: string; upgraded?: string }> };
-type ReportSummary = Pick<ReportRow, "id" | "query" | "result" | "status" | "verdict" | "score" | "created_at">;
 
 export default async function DashboardPage({ searchParams }: DashboardProps) {
   const [{ q = "", upgraded }, profile, reports] = await Promise.all([searchParams, requireProfile(), loadReports()]);
@@ -81,20 +80,14 @@ function OutOfReports({ profile, query }: { profile: ProfileRow; query: string }
 }
 
 function ReportList({ reports }: { reports: ReportSummary[] }) {
+  if (reports.length === 0) return <NoReports />;
   return (
     <section>
       <h2 className="label-type text-3xl">Your reports</h2>
-      {reports.length === 0 && <p className="mt-4 text-muted">Your reports will appear here. Enter a product above to start.</p>}
-      <ul className="mt-3 divide-y divide-line">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
         {reports.map((report) => (
           <li key={report.id}>
-            <Link href={`/report/${report.id}`} className="flex items-center justify-between gap-4 py-4 hover:bg-shelf">
-              <span className="min-w-0">
-                <span className="block truncate font-semibold">{reportTitle(report)}</span>
-                <span className="text-sm text-muted">{formatDate(report.created_at)}</span>
-              </span>
-              <ReportStatus report={report} />
-            </Link>
+            <ReportCard report={report} />
           </li>
         ))}
       </ul>
@@ -102,21 +95,32 @@ function ReportList({ reports }: { reports: ReportSummary[] }) {
   );
 }
 
-function ReportStatus({ report }: { report: ReportSummary }) {
-  if (report.verdict) return <VerdictBadge verdict={report.verdict} score={report.score} />;
-  return <span className="text-muted">{report.status === "running" ? "Researching" : "Didn't finish"}</span>;
+function NoReports() {
+  return (
+    <section>
+      <h2 className="label-type text-3xl">Your reports will appear here</h2>
+      <p className="mt-2 max-w-[55ch]">
+        Type a product above to get your first verdict in about a minute. Or see what you&apos;ll get:
+      </p>
+      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+        {SAMPLES.map(({ slug, name, report }) => (
+          <li key={slug}>
+            <SampleCard slug={slug} name={name} verdict={report.verdict} score={report.score} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function PlanSummary({ profile, left }: { profile: ProfileRow; left: number }) {
   const { plan } = profile;
   return (
-    <aside className="self-start bg-shelf p-5">
+    <aside className="order-first self-start md:order-none bg-shelf p-5">
       <h2 className="text-xl font-bold">{PLANS[plan].name} plan</h2>
-      <p className="mt-1">
-        {pluralise(left, "report")} left of {PLANS[plan].reports} this month
-      </p>
+      <ReportsMeter plan={plan} left={left} />
       {Date.parse(profile.quota_resets_at) > Date.now() && (
-        <p className="text-sm text-muted">Resets {formatDate(profile.quota_resets_at)}</p>
+        <p className="mt-2 text-sm text-muted">Resets {formatDate(profile.quota_resets_at)}</p>
       )}
       <div className="mt-4 space-y-2">
         {plan !== "max" && <UpgradeButton to={nextPlan(plan)} />}
@@ -138,7 +142,3 @@ function UpgradeButton({ to }: { to: PaidPlan }) {
 }
 
 const nextPlan = (plan: Plan): PaidPlan => (plan === "free" ? "pro" : "max");
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
