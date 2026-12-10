@@ -1,0 +1,14 @@
+# Stories
+
+Author: Sofia (BMAD Product Owner, who covers the Scrum Master role in BMAD v7). Built in order; each ends with a clean build, lint and commit.
+
+| # | Story | Covers | Needs |
+| --- | --- | --- | --- |
+| [1](01-scaffold.md) | Scaffold | Foundation | none |
+| [2](02-auth.md) | Database and sign-in | CAP-1, INV-1, INV-2, INV-3 | 1 |
+| [3](03-agents.md) | Agents and pipeline | CAP-2, INV-4 to INV-7 | 2 |
+| [4](04-dashboard.md) | Dashboard | CAP-2, CAP-6 | 3 |
+| [5](05-report.md) | Live report | CAP-3, CAP-4 | 3 |
+| [6](06-paywall.md) | Paywall and Stripe | CAP-5, INV-2, INV-3 | 5 |
+| [7](07-landing.md) | Landing and pricing | CAP-5 | 6 |
+| [8](08-release.md) | Release | All OKRs | 7 |

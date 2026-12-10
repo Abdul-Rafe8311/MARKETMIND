@@ -1,0 +1,86 @@
+# MarketMind: UX
+
+Author: Sally (BMAD UX Designer). Builds on [prd.md](prd.md).
+
+## Idea
+
+Sellers think in shelves and price tickets, so the product looks like a shop shelf edge rather than another dashboard. Bright ticket yellow, deep indigo ink, and heavy condensed numerals like the ones on a supermarket price label.
+
+**The signature is the price shelf:** one thick rail with every competitor's price hanging from it as a ticket, at its true position. Gaps in the market are literally gaps on the shelf. It appears on the landing page and in every report. Everything around it stays quiet.
+
+## Tokens
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `ticket` | `#FFD21F` | Landing hero, selected states. Never text on white |
+| `ink` | `#17153B` | Text, primary buttons, the rail |
+| `paper` | `#FFFFFF` | Page and tickets |
+| `shelf` | `#F1F1F6` | Recessed areas |
+| `line` | `#D9D8E5` | Borders |
+| `muted` | `#5C5A78` | Secondary text (6.4:1 on white) |
+| `go` / `risky` / `nogo` | `#0A7A48` / `#A84B00` / `#C0192F` | Verdicts only, always with the word |
+
+**Type:** Archivo variable, one family, using its width axis. Headlines and numerals at 75% width, weight 800. Body at normal width, 16px, weight 400. Scale: 14, 16, 20, 28, 44, 72.
+
+**Layout:** left-aligned, 1080px max. Tickets have square corners with one clipped corner. Inputs and buttons use 8px. Headings and space divide sections, not identical cards.
+
+**Motion:** only the agent timeline moves, because it shows real progress. Reduced motion is respected.
+
+## The first minute
+
+| Second | User sees |
+| --- | --- |
+| 0 | "Should you sell it?", one input, and a sample verdict already filled in |
+| 5 | Typed a product, pressed **Research it** |
+| 15 | One click on Google, back with the product still filled in |
+| 18 | Report page open, first agent already working |
+| 25 | "Found 24 listings on Google Shopping" |
+| 40 | Price shelf and competitor table appear |
+| 60 | Verdict |
+
+## Screens
+
+**Landing `/`**
+```
+[MarketMind]                          Pricing  Sign in
+#### yellow #########################################
+Should you sell it?
+Four AI agents check the competition...
+[ Product name or link               ][Research it]
+Try: posture corrector / ice roller / dog car seat
+----- sample report (labelled "Sample") -------------
+GO 74   "reason"            price shelf ||  | |    |
+What each agent does (sequence)      Free / Pro
+```
+
+**Login `/login`:** one column. Google button, then email. After sending: "Check your inbox" with the address and a way to change it. If a product was typed, it says "Sign in to research *ice roller*".
+
+**Dashboard `/dashboard`:** the input is the page. Beneath it, reports left; on the right, plan and credits left. With no credits, the input is replaced by the upgrade prompt and keeps the typed product.
+
+**Report `/report/[id]`:** top to bottom
+1. Product name and verdict ticket. While running, the ticket area holds the agent timeline.
+2. Agent timeline: four rows, waiting / working / done / failed, each with a plain finding. Collapses when done.
+3. Market: three numbers and the price shelf.
+4. Competitors: table on desktop, stacked rows on mobile.
+5. Customer voice (Pro)
+6. Strategy (Pro)
+
+**Paywall:** inside the report at sections 5 and 6. The heading and the true count stay readable ("5 complaints found"), and placeholder bars are blurred behind one button: **Unlock this report, $19 a month**. Returning from Stripe shows "Unlocking your report" until the webhook lands.
+
+**Pricing `/pricing`:** two columns, Free and Pro, and what a cancelled plan keeps.
+
+## States
+
+| Screen | Empty | Loading | Error |
+| --- | --- | --- | --- |
+| Dashboard | "Your reports will appear here." with three examples | Skeleton rows | "Couldn't load your reports. Reload to try again." |
+| Start research | Button disabled until 2 characters | "Starting" | Reason, and the text stays |
+| Report | n/a | Agent timeline | "This research didn't finish. Your credit is back." with **Try again** |
+| Competitors | "No competitors found for this exact product." | Skeleton | Note naming the source that didn't respond |
+| Customer voice | "Not enough public reviews to summarise." | Skeleton | Same |
+| Checkout | n/a | "Opening Stripe" | "Checkout didn't open. Try again." |
+| Login | n/a | "Sending" | Expired link: "That link has expired. Send a new one." |
+
+## Floor
+
+Usable at 360px with no sideways scroll. Visible focus ring. Every input labelled. Progress announced with `aria-live="polite"`. Verdicts are never colour alone. Touch targets at least 44px.
