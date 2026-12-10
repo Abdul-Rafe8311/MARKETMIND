@@ -12,7 +12,7 @@ flowchart LR
   R -->|start_report RPC| DB[(Supabase Postgres)]
   R -.after.-> P[agents/pipeline]
   P --> S1[search] --> S2[competitors] --> S3[reviews] --> S4[strategist]
-  S1 & S2 & S3 --> X[SerpApi, Apify, Tavily, Shopify]
+  S1 & S2 & S3 --> X[Serper, Apify, Tavily, Shopify]
   S1 & S2 & S3 & S4 --> G[Groq]
   P -->|report_steps, reports| DB
   DB -->|Realtime| B
@@ -29,7 +29,7 @@ flowchart LR
 
 **AD-4: Credits are spent atomically.** `start_report` locks the profile row, checks the quota, increments it and creates the report with its four steps in one transaction. Two fast clicks cannot spend one credit twice. `fail_report` refunds only on the `running` to `failed` transition, so it refunds once (INV-6).
 
-**AD-5: Time limits over completeness.** Every external call has a timeout: SerpApi 15s, Tavily 12s, Shopify 6s, Apify 40s, Groq 60s. Apify returns whatever it has collected when time runs out. Sources run under `Promise.allSettled`; a missing source becomes a note on the report (INV-7).
+**AD-5: Time limits over completeness.** Every external call has a timeout: Serper 15s, Tavily 12s, Shopify 6s, Apify 40s, Groq 60s. Apify returns whatever it has collected when time runs out. Sources run under `Promise.allSettled`; a missing source becomes a note on the report (INV-7).
 
 **AD-6: The model judges, code decides.** The model extracts and scores. Code computes price statistics, derives the verdict from the score (70+ GO, 40–69 RISKY, below 40 NO-GO), and drops any quote not found in the fetched text (INV-5).
 
@@ -47,7 +47,7 @@ app/                    pages and route handlers
 agents/                 search, competitors, reviews, strategist, pipeline
 lib/supabase/           browser, server, admin clients and row types
 lib/schemas/            Zod: agents.ts, report.ts
-lib/{serpapi,tavily,apify,shopify,ai,cache,stripe,env}.ts
+lib/{serper,tavily,apify,shopify,ai,cache,stripe,env}.ts
 components/             ui/ (shadcn), report/, and shared pieces
 supabase/migrations/    schema and RLS
 ```
@@ -82,7 +82,7 @@ Each agent is `(input) => Promise<Output>` in its own file, with Zod types in `l
 
 | Agent | In | Does | Out | If it fails |
 | --- | --- | --- | --- | --- |
-| search | raw query or link | resolve link to a name, normalise, SerpApi Shopping, Tavily store discovery | `product`, `listings[]`, `storeHosts[]` | unresolved name: use raw text. No listings: continue |
+| search | raw query or link | resolve link to a name, normalise, Serper Shopping, Tavily store discovery | `product`, `listings[]`, `storeHosts[]` | unresolved name: use raw text. No listings: continue |
 | competitors | search output | Apify Amazon + Shopify products, dedupe, filter to true rivals | `competitors[]`, `market` | no competitors at all: report fails |
 | reviews | product + Amazon links | Apify reviews + Tavily (Reddit, review sites) | `complaints[]`, `praises[]` | empty lists plus a note |
 | strategist | everything above | score, reason, price, angle, 3 hooks | `verdict` (free), `strategy` (locked) | report fails, credit returned |
@@ -111,7 +111,7 @@ A processing error releases the event id and returns 500, so Stripe retries.
 
 ## Environment
 
-See `.env.example`. Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `SERPAPI_KEY`, `TAVILY_API_KEY`, `APIFY_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_STRIPE_PRICE_ID`, `NEXT_PUBLIC_APP_URL`.
+See `.env.example`. Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `SERPER_API_KEY`, `TAVILY_API_KEY`, `APIFY_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_STRIPE_PRICE_ID`, `NEXT_PUBLIC_APP_URL`.
 
 ## Deferred
 

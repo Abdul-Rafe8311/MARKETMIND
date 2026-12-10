@@ -2,7 +2,7 @@ import "server-only";
 
 type ServerKey =
   | "SUPABASE_SERVICE_ROLE_KEY"
-  | "SERPAPI_KEY"
+  | "SERPER_API_KEY"
   | "TAVILY_API_KEY"
   | "APIFY_TOKEN"
   | "STRIPE_SECRET_KEY"

@@ -7,6 +7,7 @@ type JsonRequest<T> = {
   timeoutMs: number;
   method?: "GET" | "POST";
   token?: string;
+  headers?: Record<string, string>;
   body?: unknown;
   redirect?: RequestRedirect;
 };
@@ -18,6 +19,7 @@ export async function fetchJson<T>(request: JsonRequest<T>): Promise<T> {
     headers: {
       accept: "application/json",
       ...(request.body !== undefined && { "content-type": "application/json" }),
+      ...request.headers,
       ...(request.token && { authorization: `Bearer ${request.token}` }),
     },
     body: request.body === undefined ? undefined : JSON.stringify(request.body),

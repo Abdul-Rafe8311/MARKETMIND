@@ -2,7 +2,7 @@
 
 Should you sell it? Type a product or paste a link. Four AI agents check competitors, prices and customer complaints, then answer GO, RISKY or NO-GO.
 
-Next.js 15, Supabase, Groq, SerpApi, Tavily, Apify and Stripe. Design docs are in [docs/](docs/).
+Next.js 15, Supabase, Groq, Serper, Tavily, Apify and Stripe. Design docs are in [docs/](docs/).
 
 ## Set up
 

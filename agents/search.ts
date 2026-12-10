@@ -1,6 +1,6 @@
 import { ask } from "@/lib/ai";
 import { productAnswerSchema, type SearchOutput } from "@/lib/schemas/agents";
-import { searchGoogleShopping } from "@/lib/serpapi";
+import { searchGoogleShopping } from "@/lib/serper";
 import { isPublicHost } from "@/lib/shopify";
 import { readPage, searchWeb } from "@/lib/tavily";
 

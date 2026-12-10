@@ -5,6 +5,7 @@ import { nameFromLink, parseLink } from "@/agents/search";
 import { verdictFor } from "@/agents/strategist";
 import { safeNextPath } from "@/lib/paths";
 import { competitorSchema, type Competitor } from "@/lib/schemas/report";
+import { parsePrice } from "@/lib/serper";
 import { isPublicHost, matchesQuery } from "@/lib/shopify";
 
 const competitor = (changes: Partial<Competitor> = {}): Competitor => ({
@@ -31,6 +32,15 @@ describe("market statistics", () => {
   it("rejects links that could run code", () => {
     expect(competitorSchema.safeParse(competitor({ link: "javascript:alert(1)" })).success).toBe(false);
   });
+});
+
+describe("Google Shopping prices", () => {
+  it.each([
+    ["$12.99", 12.99],
+    ["$1,299.00 now", 1299],
+    ["€12.99", null],
+    ["", null],
+  ])("reads %s", (price, amount) => expect(parsePrice(price)).toBe(amount));
 });
 
 describe("verdict", () => {
