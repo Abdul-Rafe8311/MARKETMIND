@@ -1,0 +1,86 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
+
+type FormState = { step: "idle" | "sending" | "sent"; error: string | null };
+
+function callbackUrl(nextPath: string): string {
+  const url = new URL("/auth/callback", window.location.origin);
+  url.searchParams.set("next", nextPath);
+  return url.toString();
+}
+
+export function LoginForm({ nextPath }: { nextPath: string }) {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<FormState>({ step: "idle", error: null });
+
+  async function signInWithGoogle() {
+    const { error } = await createBrowserSupabase().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: callbackUrl(nextPath) },
+    });
+    if (error) setState({ step: "idle", error: "Google sign-in didn't open. Use your email instead." });
+  }
+
+  async function sendLink(event: FormEvent) {
+    event.preventDefault();
+    setState({ step: "sending", error: null });
+    const { error } = await createBrowserSupabase().auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: callbackUrl(nextPath) },
+    });
+    if (!error) return setState({ step: "sent", error: null });
+    setState({
+      step: "idle",
+      error:
+        error.status === 429
+          ? "Too many emails sent. Wait a minute and try again."
+          : "The link couldn't be sent. Check the address and try again.",
+    });
+  }
+
+  if (state.step === "sent") {
+    return (
+      <div role="status" className="mt-8 bg-shelf p-5">
+        <p className="text-xl font-bold">Check your inbox</p>
+        <p className="mt-1 break-words">We sent a sign-in link to {email}. Open it in this browser.</p>
+        <Button variant="outline" className="mt-4" onClick={() => setState({ step: "idle", error: null })}>
+          Use a different email
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-8 space-y-6">
+      <Button className="w-full" onClick={signInWithGoogle}>
+        Continue with Google
+      </Button>
+      <form onSubmit={sendLink} className="space-y-3 border-t border-line pt-6">
+        <label htmlFor="email" className="block font-semibold">
+          Or get a sign-in link by email
+        </label>
+        <Input
+          id="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="you@yourstore.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Button variant="outline" className="w-full" disabled={state.step === "sending"}>
+          {state.step === "sending" ? "Sending" : "Email me a link"}
+        </Button>
+        {state.error && (
+          <p role="alert" className="text-nogo">
+            {state.error}
+          </p>
+        )}
+      </form>
+    </div>
+  );
+}
