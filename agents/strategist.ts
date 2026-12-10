@@ -7,9 +7,7 @@ import {
   type StrategistOutput,
 } from "@/lib/schemas/agents";
 import type { Margin, Theme } from "@/lib/schemas/report";
-
-const GO_SCORE = 70;
-const RISKY_SCORE = 40;
+import { GO_SCORE, RISKY_SCORE } from "@/lib/verdict";
 
 type StrategistInput = { search: SearchOutput; rivals: CompetitorsOutput; voice: ReviewsOutput };
 

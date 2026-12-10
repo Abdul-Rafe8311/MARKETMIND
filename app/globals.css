@@ -18,6 +18,13 @@
   --animate-pop: pop 350ms cubic-bezier(0.3, 1.6, 0.6, 1) both;
   --animate-scan: scan 1.6s ease-in-out infinite;
 
+  --animate-fill-ring: fill-ring 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fill-ring {
+    from {
+      stroke-dasharray: 0 100;
+    }
+  }
   @keyframes pop {
     from {
       opacity: 0;
