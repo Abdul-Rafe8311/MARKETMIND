@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NameForm } from "@/components/app/name-form";
-import { Panel } from "@/components/app/panel";
+import { Card } from "@/components/ui/card";
 import { SignOutButton } from "@/components/app/sign-out-button";
 import { PageShell } from "@/components/page-shell";
 import { displayName } from "@/lib/display-name";
@@ -25,22 +25,22 @@ export default async function ProfilePage() {
   ];
   return (
     <PageShell>
-      <h1 className="label-type text-4xl sm:text-5xl">Profile</h1>
+      <h1 className="type-h1">Profile</h1>
       <div className="mt-6 grid max-w-2xl gap-4">
-        <Panel className="flex items-center gap-4">
-          <span aria-hidden className="label-type grid size-16 shrink-0 place-items-center rounded-full bg-ticket text-3xl text-on-ticket uppercase">
+        <Card className="flex items-center gap-4">
+          <span aria-hidden className="type-display grid size-16 shrink-0 place-items-center rounded-full bg-brand text-3xl text-on-brand uppercase">
             {(name || email || "?").charAt(0)}
           </span>
           <div className="min-w-0">
-            <p className="text-xl font-bold break-words">{name || "Add your name"}</p>
+            <p className="text-xl font-semibold break-words">{name || "Add your name"}</p>
             {email && <p className="text-muted break-all">{email}</p>}
           </div>
-        </Panel>
-        <Panel>
+        </Card>
+        <Card>
           <NameForm key={name} name={name} />
-        </Panel>
-        <Panel title="Account">
-          <dl className="mt-1 divide-y divide-edge">
+        </Card>
+        <Card title="Account">
+          <dl className="mt-1 divide-y divide-line">
             {facts.map(([label, value]) => (
               <div key={label} className="flex flex-wrap justify-between gap-x-6 py-3">
                 <dt className="text-muted">{label}</dt>
@@ -54,7 +54,7 @@ export default async function ProfilePage() {
             </Link>
           </p>
           <SignOutButton />
-        </Panel>
+        </Card>
       </div>
     </PageShell>
   );

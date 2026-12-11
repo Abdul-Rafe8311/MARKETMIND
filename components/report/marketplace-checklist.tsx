@@ -6,18 +6,18 @@ const LABELS: Partial<Record<ScanName, string>> = { Shopify: "Shopify stores", O
 const NOUNS: Partial<Record<ScanName, string>> = { AliExpress: "supplier", TikTok: "video" };
 
 const ICONS = {
-  scanning: { Icon: Loader2, style: "bg-ticket text-on-ticket" },
-  found: { Icon: Check, style: "bg-ticket text-on-ticket" },
-  empty: { Icon: Minus, style: "bg-line text-muted" },
-  unavailable: { Icon: Minus, style: "bg-line text-muted" },
+  scanning: { Icon: Loader2, style: "bg-brand text-on-brand" },
+  found: { Icon: Check, style: "bg-brand text-on-brand" },
+  empty: { Icon: Minus, style: "bg-shelf text-muted" },
+  unavailable: { Icon: Minus, style: "bg-shelf text-muted" },
   failed: { Icon: X, style: "bg-nogo-fill text-on-nogo" },
 };
 
 export function MarketplaceChecklist({ scans }: { scans: Scan[] }) {
   return (
     <section>
-      <h3 className="text-xl font-bold">Marketplaces scanned</h3>
-      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+      <h3 className="type-h3">Marketplaces scanned</h3>
+      <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
         {scans.map((scan) => (
           <ScanRow key={scan.name} scan={scan} />
         ))}
@@ -30,7 +30,7 @@ function ScanRow({ scan }: { scan: Scan }) {
   const { Icon, style } = ICONS[scan.status];
   return (
     <li className="flex items-start gap-3">
-      <span className={cn("mt-0.5 grid size-6 shrink-0 place-items-center", style)}>
+      <span className={cn("mt-0.5 grid size-6 shrink-0 place-items-center rounded-full", style)}>
         <Icon aria-hidden className={cn("size-4", scan.status === "scanning" && "animate-spin")} />
       </span>
       <span className="leading-tight">

@@ -7,7 +7,7 @@ import { getUser } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
 import { PLANS } from "@/lib/plans";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Log in" };
 
 type LoginPageProps = { searchParams: Promise<{ next?: string; error?: string }> };
 

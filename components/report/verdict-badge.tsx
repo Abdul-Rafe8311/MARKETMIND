@@ -1,5 +1,5 @@
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 import type { Verdict } from "@/lib/supabase/types";
-import { cn } from "@/lib/utils";
 
 export const VERDICT_TEXT: Record<Verdict, string> = { GO: "text-go", RISKY: "text-risky", "NO-GO": "text-nogo" };
 
@@ -9,21 +9,14 @@ export const VERDICT_FILL: Record<Verdict, string> = {
   "NO-GO": "bg-nogo-fill text-on-nogo",
 };
 
-type VerdictBadgeProps = { verdict: Verdict; score: number | null; className?: string };
+export const VERDICT_TONE: Record<Verdict, BadgeTone> = { GO: "go", RISKY: "risky", "NO-GO": "nogo" };
 
-export function VerdictBadge({ verdict, score, className }: VerdictBadgeProps) {
+type VerdictBadgeProps = { verdict: Verdict; score: number | null };
+
+export function VerdictBadge({ verdict, score }: VerdictBadgeProps) {
   return (
-    <span className={cn("label-type text-2xl whitespace-nowrap", VERDICT_TEXT[verdict], className)}>
+    <Badge tone={VERDICT_TONE[verdict]}>
       {verdict} {score}
-    </span>
-  );
-}
-
-/** A verdict as a filled tag, for dark or busy backgrounds. */
-export function VerdictTag({ verdict, className }: { verdict: Verdict; className?: string }) {
-  return (
-    <span className={cn("tag-shape label-type inline-block py-1.5 pr-4 pl-2.5 text-xl whitespace-nowrap", VERDICT_FILL[verdict], className)}>
-      {verdict}
-    </span>
+    </Badge>
   );
 }

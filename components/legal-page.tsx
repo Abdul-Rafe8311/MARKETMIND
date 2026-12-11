@@ -1,21 +1,22 @@
 import type { ReactNode } from "react";
-import { PageShell } from "@/components/page-shell";
+import { PageHero, Section } from "@/components/ui/section";
 import { CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE } from "@/lib/legal";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <PageShell>
-      <h1 className="label-type text-5xl text-balance sm:text-6xl">{title}</h1>
-      <p className="mt-3 text-muted">Effective {LEGAL_EFFECTIVE_DATE}</p>
-      <div className="mt-10 max-w-[65ch] space-y-10">{children}</div>
-    </PageShell>
+    <main>
+      <PageHero title={title} intro={`Effective ${LEGAL_EFFECTIVE_DATE}`} />
+      <Section>
+        <div className="max-w-[65ch] space-y-10">{children}</div>
+      </Section>
+    </main>
   );
 }
 
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="label-type text-3xl">{title}</h2>
+      <h2 className="type-h3">{title}</h2>
       <div className="mt-3 space-y-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">{children}</div>
     </section>
   );

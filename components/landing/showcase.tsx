@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Section, type Tone } from "@/components/ui/section";
 import { SAMPLES } from "@/lib/samples";
 import { GO_SCORE, RISKY_SCORE } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
@@ -18,8 +19,7 @@ export function Showcase() {
         title="Research smarter. Not harder."
         text="Type a product name or paste a link. In about a minute you get the demand, the rivals, the prices and a straight answer, on one page."
         action={{ href: "/dashboard", label: "Research a product" }}
-        className="bg-ink text-paper"
-        buttonClassName="bg-ticket text-on-ticket hover:bg-hero"
+        tone="white"
       >
         <FloatingDevice turn={-12}>
           <ReportLaptop sample={FIRST} />
@@ -30,8 +30,7 @@ export function Showcase() {
         title="Know what customers really think."
         text="We read Reddit and public reviews, then sort them into what people love and what drives them mad. Fix what drives them mad and you have a better product."
         action={{ href: `/sample/${FIRST.slug}#customers`, label: "Read what they said" }}
-        className="bg-linear-to-b from-ticket to-hero"
-        buttonClassName="bg-ink text-paper hover:bg-ink/85"
+        tone="brand"
       >
         <FloatingDevice turn={14}>
           <VoicePhone sample={FIRST} />
@@ -41,8 +40,7 @@ export function Showcase() {
         title="Know your competition before they beat you."
         text="See who already sells it, what they charge and how buyers rate them. Then launch at a price that gives people a reason to pick you."
         action={{ href: `/sample/${FIRST.slug}#rivals`, label: "Compare the rivals" }}
-        className="bg-linear-to-br from-panel to-hero"
-        buttonClassName="bg-ticket text-on-ticket hover:bg-ink hover:text-paper"
+        tone="blush"
       >
         <div className="relative pb-14">
           <FloatingDevice turn={-10}>
@@ -59,8 +57,7 @@ export function Showcase() {
         title="Make your next product decision with confidence."
         text="Every report ends in one word: GO, RISKY or NO-GO. You also get a score out of 100 and the reason behind it."
         action={{ href: `/sample/${FIRST.slug}`, label: "Open a real report" }}
-        className="bg-black"
-        buttonClassName="bg-ticket text-on-ticket hover:bg-ink hover:text-paper"
+        tone="brand"
       >
         <div className="relative mx-auto max-w-lg py-10">
           <FloatingDevice turn={12}>
@@ -85,24 +82,23 @@ type BandProps = {
   action: { href: string; label: string };
   /** Puts the device on the left. */
   flipped?: boolean;
-  className: string;
-  buttonClassName: string;
+  tone: Tone;
   children: ReactNode;
 };
 
-function Band({ id, title, text, action, flipped = false, className, buttonClassName, children }: BandProps) {
+function Band({ id, title, text, action, flipped = false, tone, children }: BandProps) {
   return (
-    <section id={id} className={cn("relative -mt-10 scroll-mt-16 overflow-hidden rounded-t-[2.5rem] px-4 pt-20 pb-32 sm:-mt-14 sm:rounded-t-[4rem] sm:px-8 lg:py-28 lg:pb-40", className)}>
-      <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-x-20 gap-y-14 lg:min-h-[40rem] lg:grid-cols-2">
+    <Section id={id} tone={tone} className="overflow-hidden">
+      <div className="grid grid-cols-1 items-center gap-x-20 gap-y-14 lg:min-h-[36rem] lg:grid-cols-2">
         <div className={cn(flipped && "lg:order-2")}>
-          <h2 className="label-type max-w-[14ch] text-[clamp(2.75rem,5.8vw,5.25rem)] leading-[0.94] text-balance uppercase">{title}</h2>
-          <p className="mt-6 max-w-[44ch] text-lg leading-relaxed opacity-85 sm:text-xl">{text}</p>
-          <Button asChild className={cn("mt-8 min-h-13 rounded-full px-8", buttonClassName)}>
+          <h2 className="type-h2 max-w-[16ch]">{title}</h2>
+          <p className="type-lead mt-5 max-w-[46ch] text-muted">{text}</p>
+          <Button asChild size="lg" className="mt-8">
             <Link href={action.href}>{action.label}</Link>
           </Button>
         </div>
         <div className="min-w-0">{children}</div>
       </div>
-    </section>
+    </Section>
   );
 }

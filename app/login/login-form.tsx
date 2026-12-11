@@ -51,8 +51,8 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
 
   if (state.step === "sent") {
     return (
-      <div role="status" className="mt-8 bg-shelf p-5">
-        <p className="text-xl font-bold">Check your inbox</p>
+      <div role="status" className="mt-8 rounded-3xl bg-shelf p-5 sm:p-6">
+        <p className="type-h3">Check your inbox</p>
         <p className="mt-1 break-words">We sent a sign-in link to {email}. Open it in this browser.</p>
         <Button variant="outline" className="mt-4" onClick={() => setState({ step: "idle", error: null })}>
           Use a different email
@@ -66,7 +66,7 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
       {state.error && <LoginError>{state.error}</LoginError>}
       {withGoogle && GOOGLE_CLIENT_ID && <GoogleButton clientId={GOOGLE_CLIENT_ID} nextPath={nextPath} />}
       {withGoogle && !GOOGLE_CLIENT_ID && (
-        <Button className="min-h-13 w-full text-lg" disabled={state.step !== "idle"} onClick={signInThroughSupabase}>
+        <Button size="lg" className="w-full" disabled={state.step !== "idle"} onClick={signInThroughSupabase}>
           {state.step === "opening-google" ? <Busy>Opening Google</Busy> : "Continue with Google"}
         </Button>
       )}

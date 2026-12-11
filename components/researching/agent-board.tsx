@@ -22,7 +22,7 @@ export function AgentBoard({ workflow, outcome }: { workflow: Workflow; outcome:
     decision: <DecisionVisual workflow={workflow} outcome={outcome} />,
   };
   return (
-    <div ref={board} className="relative grid grid-cols-1 gap-x-12 gap-y-16 py-4 sm:grid-cols-2 sm:py-12 xl:grid-cols-4 2xl:gap-x-16">
+    <div ref={board} className="relative grid grid-cols-1 gap-x-12 gap-y-16 py-4 sm:grid-cols-2 sm:py-12 2xl:grid-cols-4">
       <Connectors board={board} panels={panels} stages={stages} />
       {STAGE_IDS.map((id, index) => (
         <AgentPanel

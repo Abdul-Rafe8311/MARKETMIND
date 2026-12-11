@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { tabClass } from "@/components/ui/tabs";
 import type { SectionLink } from "@/lib/report-sections";
-import { cn } from "@/lib/utils";
 
-/** Stays at the top of a report and marks the section being read. */
+/** Floats under the navbar and marks the section being read. Its margins cancel out, so it takes up no room. */
 export function SectionNav({ sections }: { sections: SectionLink[] }) {
   const list = useRef<HTMLUListElement>(null);
   const active = useActiveSection(sections);
@@ -16,17 +16,14 @@ export function SectionNav({ sections }: { sections: SectionLink[] }) {
   }, [active]);
 
   return (
-    <nav aria-label="Report sections" className="sticky top-0 z-20 -mx-4 mb-5 border-b border-line bg-paper px-4 sm:-mx-6 sm:px-6">
-      <ul ref={list} className="relative flex gap-5 overflow-x-auto [scrollbar-width:none]">
+    <nav aria-label="Report sections" className="pointer-events-none sticky top-20 z-20 -mt-30 mb-16 flex h-14 justify-center px-3">
+      <ul ref={list} className="tone-light pointer-events-auto relative flex h-full max-w-full gap-1 overflow-x-auto rounded-full border border-line p-1.5 shadow-lift [scrollbar-width:none]">
         {sections.map(({ id, label }) => (
           <li key={id} className="shrink-0">
             <a
               href={`#${id}`}
               aria-current={id === active ? "true" : undefined}
-              className={cn(
-                "flex min-h-12 items-center border-b-4 border-transparent font-semibold whitespace-nowrap text-muted transition-colors hover:text-ink",
-                id === active && "border-ticket text-ink",
-              )}
+              className={tabClass(id === active)}
             >
               {label}
             </a>

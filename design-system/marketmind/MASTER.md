@@ -1,46 +1,55 @@
 # MarketMind design system
 
-The source of truth for how MarketMind looks and moves. Started from ui-ux-pro-max ("data-dense dashboard"), then fitted to our identity: the generated blue palette and Fira fonts were rejected. A file in `pages/` overrides this one for that page. Screens and wording are in [docs/ux.md](../../docs/ux.md).
+The source of truth for how MarketMind looks and moves. Started from ui-ux-pro-max ("data-dense dashboard"), then fitted to our identity: the generated blue palette and Fira fonts were rejected. Screens and wording are in [docs/ux.md](../../docs/ux.md).
 
 ## Idea
 
-A shop's shelf edge, not another dashboard. Bold like a price tag, trustworthy because every claim sits next to its number, data-driven because the numbers are the biggest thing on the page.
+One answer, said loudly. Condensed price-tag lettering on burgundy and white, trustworthy because every claim sits next to its number. Every page, from the landing page to settings, is built from the same parts.
 
 ## Colour
 
-Defined once per theme in `app/themes.css`. `lib/theme.ts` picks the theme for the whole site. Text on a fill uses that fill's `on-` colour (`bg-panel text-on-panel`, `bg-ticket text-on-ticket`). Never write a hex in a component (the PDF is the exception: it can't read CSS).
+Defined once in `app/tokens.css`. Never write a hex in a component (the PDF is the exception: it can't read CSS).
 
-The site uses the `dark` theme: near-black, white and electric blue. The table lists `current`, the original yellow and navy; see `themes.css` for the rest.
+A **tone** sets every colour for what's inside it, so a component never needs to know its background:
 
-| Token | `current` value | Use |
+| Tone | Background | Use |
 | --- | --- | --- |
-| `ticket` | `#FFD21F` | Hero, price tickets, the one main upgrade button. Never text on white |
-| `ink` | `#17153B` | Text, main buttons, the rail |
-| `paper` / `shelf` / `line` | `#FFFFFF` / `#F1F1F6` / `#D9D8E5` | Page / recessed areas / borders |
-| `muted` | `#5C5A78` | Secondary text |
-| `go` / `risky` / `nogo` | `#0A7A48` / `#A84B00` / `#C0192F` | Verdict text |
-| `go-fill` / `risky-fill` / `nogo-fill` | `#0A7A48` / `#F79A1C` / `#C0192F` | Verdict as a filled tag |
-| `panel` | `#17153B` | Dark sections, the live panel, the footer |
+| `tone-light` | `#FFFFFF` | Pages, and every card on any background |
+| `tone-blush` | `#FBF1F2` | Alternating bands, and the app behind its cards |
+| `tone-brand` | `#7A1029` | Burgundy bands and page heroes |
+| `tone-deep` | `#3A0714` | Landing hero, footer, the agents at work |
 
-Verdict colour always comes with the word. Text contrast is at least 4.5:1.
-
-The marketing pages sit in a `.night` wrapper, which deepens the theme to navy and electric blue. The app and login are outside it.
+`brand` is the accent: burgundy on light tones, white on dark ones. Verdict colours (`go`, `risky`, `nogo`) are accents only, always with the word, and never a whole block. Text contrast is at least 4.5:1.
 
 ## Type
 
-Archivo variable, one family. Headings and numerals use `label-type`: 75% width, weight 800. Body is 16px, normal width, never under 14px.
+Archivo, at two widths. `type-display` (75% wide, weight 800, uppercase) is the only display face. Everything else is plain Archivo.
 
-Landing headlines use `display-type` instead: the wide end of the same family.
+| Class | Size | Use |
+| --- | --- | --- |
+| `type-h1` | 44 to 88px | One per page |
+| `type-h2` | 36 to 64px | Each band |
+| `type-h3` | 26px | Cards and lists |
+| `type-lead` | 18 to 20px | The paragraph under a heading |
+| body, `text-sm` | 16px, 14px | Text, captions |
 
-## Shape and space
+## Components
 
-The landing page is wider (1240px), with 24px corners on its large panels. Everywhere else:
+In `components/ui`. Use these before writing anything new.
 
-Square corners, with one clipped corner on tickets (`ticket-shape`). Buttons and inputs use 8px. The floating bar, sample frame and demo panel use 16px. Content is 1080px wide at most, left-aligned. Space and headings divide a page. Cards are only for things you can open.
+| Component | Looks like |
+| --- | --- |
+| `Section`, `SectionHeader` | A full-width band whose rounded top slides over the one before |
+| `PageHero` | The burgundy band a page opens with |
+| `Card` | White, 24px corners, one shadow. `CARD_LINK` if it opens something |
+| `StatTile` | One number and what it means |
+| `Button`, `Badge`, `Tabs`, `Input` | Pills |
+
+The navbar and footer are in the root layout, so every page has them. Content is 1240px wide at most, left-aligned.
 
 ## Signature
 
-**The price shelf:** competitors' prices hang from one rail as yellow tickets. The median is a dashed line. Our suggested price is a solid green line, and only people who paid see it.
+**The bands:** light and burgundy sections with rounded tops, each sliding over the last. **The price shelf:** competitors' prices hang from one rail as tags. The median is a dashed line. Our suggested price is a solid green line, and only people who paid see it.
 
 ## Motion
 

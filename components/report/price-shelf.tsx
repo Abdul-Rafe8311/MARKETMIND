@@ -7,7 +7,7 @@ import { formatCount, formatPrice } from "@/lib/utils";
 
 const LABEL_HEIGHT = 22;
 const ROW_HEIGHT = 36;
-const INK = "var(--color-ink)";
+const INK = "var(--ink)";
 
 type Ticket = Competitor & { row: number };
 type PriceShelfProps = {
@@ -43,10 +43,10 @@ export function PriceShelf({ competitors, market, suggestedPrice }: PriceShelfPr
               tickCount={5}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "var(--color-muted)", fontSize: 14 }}
+              tick={{ fill: "var(--muted)", fontSize: 14 }}
             />
             <YAxis type="number" dataKey="row" domain={[0, rowCount + 0.6]} reversed hide allowDataOverflow />
-            <ReferenceLine y={0} stroke={INK} strokeWidth={8} />
+            <ReferenceLine y={0} stroke={INK} strokeWidth={4} />
             <ReferenceLine
               x={market.medianPrice}
               stroke={INK}
@@ -60,13 +60,13 @@ export function PriceShelf({ competitors, market, suggestedPrice }: PriceShelfPr
             {suggestedPrice && (
               <ReferenceLine
                 x={suggestedPrice}
-                stroke="var(--color-go)"
+                stroke="var(--go)"
                 strokeWidth={3}
                 label={{
                   ...labelAt(suggestedPrice, domain),
                   dy: -LABEL_HEIGHT,
                   value: `Sell yours at ${formatPrice(suggestedPrice)}`,
-                  fill: "var(--color-go)",
+                  fill: "var(--go)",
                   fontWeight: 800,
                 }}
               />
@@ -84,7 +84,7 @@ export function PriceShelf({ competitors, market, suggestedPrice }: PriceShelfPr
         </ResponsiveContainer>
       </div>
       <figcaption className="text-sm text-muted">
-        Each ticket is a leading competitor, placed by price. Hover or tap one to see whose it is. A gap could be your
+        Each tag is a leading competitor, placed by price. Hover or tap one to see whose it is. A gap could be your
         opening.
       </figcaption>
     </figure>
@@ -104,14 +104,15 @@ function PriceTicket({ cx = 0, cy = 0, railY }: { cx?: number; cy?: number; rail
     <g className="group cursor-pointer">
       <line x1={cx} x2={cx} y1={railY} y2={cy - 10} stroke={INK} strokeWidth={1} opacity={0.35} />
       <rect x={cx - 16} y={cy - 17} width={32} height={34} fill="transparent" />
-      <path
-        d={`M${cx - 10} ${cy - 13}h14l6 6v20h-20z`}
-        stroke={INK}
-        strokeWidth={2}
-        strokeLinejoin="round"
-        className="fill-ticket transition-colors duration-150 group-hover:fill-ink"
+      <rect
+        x={cx - 10}
+        y={cy - 13}
+        width={20}
+        height={26}
+        rx={6}
+        className="fill-brand transition-colors duration-150 group-hover:fill-ink"
       />
-      <circle cx={cx} cy={cy - 6} r={2.5} className="fill-ink transition-colors duration-150 group-hover:fill-ticket" />
+      <circle cx={cx} cy={cy - 6} r={2.5} className="fill-on-brand" />
     </g>
   );
 }
@@ -123,14 +124,14 @@ function TicketTooltip({ active, payload }: TooltipProps) {
   if (!active || !ticket) return null;
   const { price, store, name, rating, reviewCount } = ticket;
   return (
-    <div className="ticket-shape max-w-52 bg-panel p-4 pr-7 text-sm text-on-panel">
+    <div className="tone-light max-w-52 rounded-2xl border border-line p-4 text-sm shadow-lift">
       <p className="font-semibold">{store}</p>
-      <p className="label-type mt-1 text-3xl text-ticket">{formatPrice(price)}</p>
+      <p className="type-display mt-1 text-3xl text-brand">{formatPrice(price)}</p>
       <p className="mt-2">
         {rating === null ? "No rating" : `${rating.toFixed(1)} stars`}
         {reviewCount !== null && `, ${formatCount(reviewCount)} reviews`}
       </p>
-      <p className="mt-1 line-clamp-2 text-on-panel/75">{name}</p>
+      <p className="mt-1 line-clamp-2 text-muted">{name}</p>
     </div>
   );
 }

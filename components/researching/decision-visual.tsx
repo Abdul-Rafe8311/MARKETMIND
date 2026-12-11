@@ -49,14 +49,14 @@ function Choice({ verdict, index, deciding, outcome }: ChoiceProps) {
     <li
       style={{ animationDelay: `${index * 250}ms` }}
       className={cn(
-        "flex min-h-11 items-center justify-between rounded-lg border px-3 transition duration-700",
+        "flex min-h-11 items-center justify-between rounded-2xl border px-3 transition duration-700",
         chosen ? cn(VERDICT_FILL[verdict], "scale-[1.03] border-transparent") : cn("border-ink/10 bg-ink/5", VERDICT_TEXT[verdict]),
         decided && !chosen && "opacity-30",
         deciding && "animate-pulse",
       )}
     >
-      <span className="label-type text-xl">{verdict}</span>
-      {chosen && <span className="label-type text-xl">{outcome.score}</span>}
+      <span className="type-display text-xl">{verdict}</span>
+      {chosen && <span className="type-display text-xl">{outcome.score}</span>}
     </li>
   );
 }

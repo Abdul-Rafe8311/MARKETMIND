@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Logo } from "@/components/logo";
 import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { ProductDither } from "./product-dither";
@@ -12,33 +11,32 @@ const BENEFITS = ["A clear GO, RISKY or NO-GO", "Rivals' prices in about a minut
 export function LoginLayout({ subtitle, className, children }: { subtitle: string; className?: string; children: ReactNode }) {
   return (
     <div className="@container">
-      <main className={cn("grid min-h-dvh grid-rows-[auto_1fr] @4xl:grid-cols-2 @4xl:grid-rows-1", className)}>
-        <aside className="relative h-36 overflow-hidden bg-panel text-on-panel @4xl:h-auto">
+      <main className={cn("mx-auto grid w-full max-w-[1304px] gap-4 px-3 pt-6 pb-24 sm:px-6 sm:pb-32 @4xl:min-h-[46rem] @4xl:grid-cols-2", className)}>
+        <aside className="tone-deep relative h-36 overflow-hidden rounded-3xl @4xl:h-auto">
           <ProductDither className="absolute inset-0 @4xl:bottom-1/4" />
-          <div className="absolute inset-x-0 bottom-0 hidden bg-linear-to-t from-panel from-65% to-transparent px-10 pt-40 pb-12 @4xl:block">
-            <p className="label-type max-w-[14ch] text-5xl text-balance @5xl:text-6xl">Know if it&apos;ll sell before you stock it</p>
-            <ul className="mt-6 space-y-2.5 text-lg">
+          <div className="absolute inset-x-0 bottom-0 hidden bg-linear-to-t from-paper from-65% to-transparent px-10 pt-40 pb-12 @4xl:block">
+            <p className="type-h2 max-w-[16ch]">Know if it&apos;ll sell before you stock it</p>
+            <ul className="type-lead mt-6 space-y-2.5">
               {BENEFITS.map((benefit) => (
                 <li key={benefit} className="flex items-center gap-3">
-                  <Check aria-hidden className="size-5 shrink-0 text-ticket" strokeWidth={3} />
+                  <Check aria-hidden className="size-5 shrink-0 text-brand" strokeWidth={3} />
                   {benefit}
                 </li>
               ))}
             </ul>
           </div>
         </aside>
-        <div className="mx-auto flex w-full max-w-[26rem] flex-col px-4 py-8 @4xl:justify-center">
-          <Logo />
-          <h1 className="label-type mt-8 text-5xl text-balance">Welcome to MarketMind</h1>
-          <p className="mt-3 text-muted">{subtitle}</p>
+        <div className="mx-auto flex w-full max-w-[30rem] flex-col px-4 py-8 @4xl:justify-center">
+          <h1 className="type-h1">Welcome to MarketMind</h1>
+          <p className="type-lead mt-3 text-muted">{subtitle}</p>
           {children}
           <p className="mt-8 text-sm text-muted">
             By continuing, you agree to our{" "}
-            <Link href="/terms" className="text-ink underline underline-offset-4">
+            <Link href="/terms" className="text-brand underline underline-offset-4">
               Terms
             </Link>{" "}
             and{" "}
-            <Link href="/privacy" className="text-ink underline underline-offset-4">
+            <Link href="/privacy" className="text-brand underline underline-offset-4">
               Privacy Policy
             </Link>
             .
@@ -58,7 +56,7 @@ export function LoginDivider() {
 /** Something went wrong, said where people will see it. */
 export function LoginError({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="mt-6 border-l-4 border-nogo bg-shelf p-3 font-semibold">
+    <p role="alert" className="mt-6 rounded-2xl bg-nogo/10 p-4 font-semibold text-nogo">
       {children}
     </p>
   );

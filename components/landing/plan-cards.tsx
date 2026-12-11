@@ -1,5 +1,7 @@
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { CARD_SHAPE } from "@/components/ui/card";
 import { PLANS } from "@/lib/plans";
 import type { Plan } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
@@ -31,7 +33,7 @@ export function PlanCards({ actions }: { actions: Record<Plan, ReactNode> }) {
           <PlanCard plan="free">{actions.free}</PlanCard>
         </div>
         <div className="relative">
-          <div aria-hidden className="absolute inset-4 rounded-full bg-ticket/60 blur-3xl" />
+          <div aria-hidden className="absolute inset-4 rounded-full bg-brand/35 blur-3xl" />
           <PlanCard plan="pro" recommended>
             {actions.pro}
           </PlanCard>
@@ -52,22 +54,23 @@ function PlanCard({ plan, recommended = false, children }: PlanCardProps) {
   return (
     <section
       className={cn(
-        "relative flex flex-col rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1.5 sm:p-9 lg:min-h-[35rem]",
-        recommended ? "bg-ticket text-on-ticket lg:min-h-[39rem]" : "border border-edge bg-card",
+        CARD_SHAPE,
+        "relative flex flex-col sm:p-9 lg:min-h-[33rem]",
+        recommended ? "tone-brand lg:min-h-[37rem]" : "tone-light",
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-2xl font-semibold tracking-tight">{name}</h3>
-        {recommended && <span className="rounded-full bg-on-ticket px-3 py-1 text-sm font-semibold text-ticket">Recommended</span>}
+        <h3 className="type-h3">{name}</h3>
+        {recommended && <Badge tone="brand">Recommended</Badge>}
       </div>
       <p className="mt-5 flex items-end gap-2">
-        <span className="display-type text-7xl">${priceUsd}</span>
-        <span className={cn("pb-1.5", !recommended && "text-muted")}>a month</span>
+        <span className="type-display text-7xl">${priceUsd}</span>
+        <span className="pb-1 text-muted">a month</span>
       </p>
-      <ul className="mt-8 mb-10 space-y-3 text-lg leading-snug">
+      <ul className="mt-8 mb-10 space-y-3 leading-snug">
         {FEATURES[plan].map((feature) => (
           <li key={feature} className="flex gap-3">
-            <Check aria-hidden className={cn("mt-0.5 size-5 shrink-0", !recommended && "text-glow")} strokeWidth={2.75} />
+            <Check aria-hidden className="size-5 shrink-0 text-brand" strokeWidth={2.75} />
             {feature}
           </li>
         ))}

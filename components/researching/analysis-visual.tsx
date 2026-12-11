@@ -68,7 +68,7 @@ function Line({ prices }: { prices: number[] }) {
         <polygon points={`4,${height} ${line} ${width - 4},${height}`} className="animate-appear fill-agent/15" />
         <polyline points={line} pathLength={100} className="animate-fill-ring fill-none stroke-agent" strokeWidth={2} strokeDasharray="100 100" />
         {points.map(([x, y], index) => (
-          <circle key={index} cx={x} cy={y} r={2.6} className="animate-appear fill-panel stroke-agent" strokeWidth={1.5} />
+          <circle key={index} cx={x} cy={y} r={2.6} className="animate-appear fill-card stroke-agent" strokeWidth={1.5} />
         ))}
       </svg>
       <p aria-hidden className="mt-1 flex justify-between text-xs text-muted">
@@ -98,7 +98,7 @@ function NoData({ working }: { working: boolean }) {
 
 function Metric({ label, value }: { label: string; value: string | undefined }) {
   return (
-    <div className="flex flex-col-reverse rounded-lg border border-ink/10 bg-paper/45 px-1 py-2">
+    <div className="flex flex-col-reverse rounded-2xl border border-ink/10 bg-paper/45 px-1 py-2">
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="truncate font-bold tabular-nums">{value ?? "–"}</dd>
     </div>

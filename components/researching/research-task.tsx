@@ -25,11 +25,11 @@ export function ResearchTask({ task, usualSeconds, open }: ResearchTaskProps) {
   if (outcome.status === "failed" && !open) return <FailedTask title={title} query={task.query} />;
   return (
     <article>
-      <div className="rounded-2xl border border-edge bg-panel p-4 sm:p-5">
+      <div className="rounded-3xl border border-line bg-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
           <Thumbnail src={workflow.search.image} />
           <div className="min-w-0 flex-1 basis-56">
-            <h2 className="line-clamp-2 text-xl leading-tight font-bold break-words">{title}</h2>
+            <h2 className="line-clamp-2 text-xl leading-tight font-semibold break-words">{title}</h2>
             <Timing startedAt={task.startedAt} usualSeconds={usualSeconds} running={outcome.status === "running"} />
           </div>
           {!open && <TaskLink taskId={task.id} outcome={outcome} />}
@@ -51,7 +51,7 @@ export function ResearchTask({ task, usualSeconds, open }: ResearchTaskProps) {
 function TaskLink({ taskId, outcome }: { taskId: string; outcome: Outcome }) {
   const done = outcome.status === "done";
   return (
-    <Button asChild variant={done ? "ticket" : "outline"}>
+    <Button asChild variant={done ? "default" : "outline"}>
       <Link href={done ? `/report/${taskId}` : `/researching?task=${taskId}`}>{done ? "View full report" : "Watch live"}</Link>
     </Button>
   );

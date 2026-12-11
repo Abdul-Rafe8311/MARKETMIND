@@ -18,7 +18,7 @@ const SOURCES: { name: string; icon: ReactNode }[] = [
 /** Where the evidence comes from, sliding past. Stops under the pointer. */
 export function SourceMarquee() {
   return (
-    <div className="flex items-center gap-5 text-white/70 sm:gap-8">
+    <div className="flex items-center gap-5 text-ink/75 sm:gap-8">
       <p className="shrink-0 text-sm sm:text-base">Data from</p>
       <div className="group min-w-0 flex-1 overflow-hidden mask-[linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
         <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused]">

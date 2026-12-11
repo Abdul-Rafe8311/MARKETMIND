@@ -15,7 +15,7 @@ export function ProductDither({ className }: { className?: string }) {
     if (!ref.current) return;
     const style = getComputedStyle(ref.current);
     const read = (name: string) => style.getPropertyValue(name).trim();
-    setColours({ dark: read("--panel"), light: read("--ticket") });
+    setColours({ dark: read("--paper"), light: read("--glow") });
   }, []);
 
   return (

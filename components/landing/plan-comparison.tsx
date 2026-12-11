@@ -22,16 +22,16 @@ const ROWS: Row[] = [
 
 export function PlanComparison() {
   return (
-    <Reveal className="mt-20">
-      <h2 className="label-type text-4xl sm:text-5xl">Compare plans</h2>
-      <table className="mt-5 w-full table-fixed border-collapse">
+    <Reveal>
+      <h2 className="type-h2">Compare plans</h2>
+      <table className="mt-8 w-full table-fixed border-collapse">
         <thead>
-          <tr className="border-b-8 border-ink">
+          <tr className="border-b-2 border-ink">
             <th scope="col" className="w-[46%] py-3 text-left">
               <span className="sr-only">Feature</span>
             </th>
             {COLUMNS.map((plan) => (
-              <th key={plan} scope="col" className={cn("label-type py-3 text-xl sm:text-2xl", plan === "pro" && "bg-ticket text-on-ticket")}>
+              <th key={plan} scope="col" className={cn("type-display py-3 text-xl sm:text-2xl", plan === "pro" && "rounded-t-2xl bg-brand text-on-brand")}>
                 {PLANS[plan].name}
               </th>
             ))}
@@ -44,7 +44,7 @@ export function PlanComparison() {
                 {row.label}
               </th>
               {COLUMNS.map((plan) => (
-                <td key={plan} className={cn("py-3.5 text-center", plan === "pro" && "bg-ticket/25")}>
+                <td key={plan} className={cn("py-3.5 text-center", plan === "pro" && "bg-shelf")}>
                   <Cell value={row[plan]} />
                 </td>
               ))}
@@ -57,7 +57,7 @@ export function PlanComparison() {
 }
 
 function Cell({ value }: { value: string | boolean }) {
-  if (typeof value === "string") return <span className="label-type text-2xl">{value}</span>;
+  if (typeof value === "string") return <span className="type-display text-2xl">{value}</span>;
   const Icon = value ? Check : Minus;
   return (
     <>

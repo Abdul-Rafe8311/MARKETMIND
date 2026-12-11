@@ -1,105 +1,68 @@
 import Link from "next/link";
+import { displayName } from "@/lib/display-name";
+import { SAMPLES } from "@/lib/samples";
 import { getUser } from "@/lib/supabase/server";
-import { FloatingBar } from "./landing/floating-bar";
 import { Logo } from "./logo";
+import { SiteMenu } from "./site-menu";
 import { Button } from "./ui/button";
 
 const LINKS = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/#sample-report", label: "Samples" },
+  { href: `/sample/${SAMPLES[0].slug}`, label: "Samples" },
 ];
 
-/** Floating on marketing pages. Plain elsewhere, where reports have their own sticky bar. */
-export async function SiteHeader({ floating = false }: { floating?: boolean }) {
+/** The floating pill at the top of every page. */
+export async function SiteHeader() {
   const user = await getUser();
-  if (floating) {
-    return (
-      <FloatingBar>
+  return (
+    <header className="sticky top-3 z-30 mx-auto mt-3 h-15 w-full max-w-[1272px] px-3">
+      <div className="tone-light grid h-full grid-cols-[1fr_auto] items-center gap-2 rounded-full border border-line px-1.5 shadow-lift sm:px-3 md:grid-cols-[1fr_auto_1fr]">
         <div>
           <Logo />
         </div>
         <nav aria-label="Main" className="hidden md:flex">
           {LINKS.map(({ href, label }) => (
-            <Button key={href} asChild variant="ghost">
+            <Button key={href} asChild variant="ghost" className="px-4">
               <Link href={href}>{label}</Link>
             </Button>
           ))}
         </nav>
-        <div className="flex items-center justify-end gap-2">
-          <PricingLink className="md:hidden" />
-          {user ? <SignedInPills /> : <SignedOutPills />}
+        <div className="flex items-center justify-end gap-1 sm:gap-2">
+          {user ? <SignedIn initial={(displayName(user) || user.email || "?").charAt(0)} /> : <SignedOut />}
+          <SiteMenu links={user ? LINKS : [...LINKS, { href: "/login", label: "Log in" }]} />
         </div>
-      </FloatingBar>
-    );
-  }
-  return (
-    <header className="border-b border-line bg-paper">
-      <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-2 px-4 py-2 sm:px-6">
-        <Logo />
-        <nav aria-label="Main" className="flex items-center">
-          <PricingLink />
-          {user ? <SignedInLinks /> : <SignInLink />}
-        </nav>
       </div>
     </header>
   );
 }
 
-function PricingLink({ className }: { className?: string }) {
-  return (
-    <Button asChild variant="ghost" className={className}>
-      <Link href="/pricing">Pricing</Link>
-    </Button>
-  );
-}
-
-const WHITE_PILL = "rounded-full bg-ink text-paper hover:bg-ink/85";
-const ACCENT_PILL = "hidden rounded-full bg-ticket text-on-ticket hover:bg-ticket/85 sm:inline-flex";
-
-function SignedOutPills() {
+function SignedOut() {
   return (
     <>
-      <Button asChild className={WHITE_PILL}>
+      <Button asChild variant="ghost" className="hidden px-4 md:inline-flex">
         <Link href="/login">Log in</Link>
       </Button>
-      <Button asChild className={ACCENT_PILL}>
+      <Button asChild>
         <Link href="/dashboard">Start free</Link>
       </Button>
     </>
   );
 }
 
-function SignedInPills() {
+function SignedIn({ initial }: { initial: string }) {
   return (
     <>
-      <form action="/auth/signout" method="post" className="hidden sm:block">
-        <Button variant="ghost">Sign out</Button>
-      </form>
-      <Button asChild className={WHITE_PILL}>
-        <Link href="/dashboard">Reports</Link>
+      <Button asChild className="px-3.5 text-sm sm:px-5 sm:text-base">
+        <Link href="/dashboard">Dashboard</Link>
       </Button>
-    </>
-  );
-}
-
-function SignInLink() {
-  return (
-    <Button asChild variant="ghost">
-      <Link href="/login">Sign in</Link>
-    </Button>
-  );
-}
-
-function SignedInLinks() {
-  return (
-    <>
-      <Button asChild variant="ghost">
-        <Link href="/dashboard">Reports</Link>
-      </Button>
-      <form action="/auth/signout" method="post" className="hidden sm:block">
-        <Button variant="ghost">Sign out</Button>
-      </form>
+      <Link
+        href="/profile"
+        aria-label="Your profile"
+        className="type-display grid size-11 shrink-0 place-items-center rounded-full border border-line bg-shelf text-xl text-brand transition-colors hover:border-brand"
+      >
+        {initial}
+      </Link>
     </>
   );
 }

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { ReportCard } from "@/components/report-card";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Tabs } from "@/components/ui/tabs";
 import { filterReports, type ReportFilter, type ReportSort } from "@/lib/report-filter";
 import type { ReportSummary } from "@/lib/report-summary";
 import { cn, pluralise } from "@/lib/utils";
@@ -44,7 +46,7 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
           aria-label="Sort"
           value={filter.sort}
           onChange={(event) => change({ sort: event.target.value as ReportSort })}
-          className="min-h-12 rounded-lg border border-edge bg-card px-3 text-base"
+          className="min-h-12 rounded-full border border-ink/30 bg-card px-5 text-base"
         >
           {SORTS.map(({ value, label }) => (
             <option key={value} value={value}>
@@ -53,21 +55,8 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
           ))}
         </select>
       </div>
-      <div role="group" aria-label="Verdict" className="mt-3 flex flex-wrap gap-2">
-        {VERDICTS.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter.verdict === value}
-            onClick={() => change({ verdict: value })}
-            className={cn(
-              "min-h-11 rounded-lg px-4 font-semibold transition-colors",
-              filter.verdict === value ? "bg-ticket text-on-ticket" : "bg-card hover:bg-edge",
-            )}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mt-3">
+        <Tabs label="Verdict" options={VERDICTS} selected={filter.verdict} onSelect={(verdict) => change({ verdict })} />
       </div>
       <p role="status" className="mt-5 text-sm text-muted">
         {pluralise(shown.length, "report")}
@@ -75,12 +64,12 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
       {shown.length > 0 ? (
         <ReportGrid reports={shown} />
       ) : (
-        <div className="mt-3 rounded-xl border border-edge bg-card p-5">
+        <Card className="mt-3">
           <p className="mb-4">No reports match. Try another word or verdict.</p>
           <Button variant="outline" onClick={() => setFilter(NO_FILTER)}>
             Show all reports
           </Button>
-        </div>
+        </Card>
       )}
     </>
   );
@@ -88,7 +77,7 @@ export function ReportHistory({ reports }: { reports: ReportSummary[] }) {
 
 export function ReportGrid({ reports, className }: { reports: ReportSummary[]; className?: string }) {
   return (
-    <ul className={cn("mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3", className)}>
+    <ul className={cn("mt-3 grid gap-4 sm:grid-cols-2", className)}>
       {reports.map((report) => (
         <li key={report.id}>
           <ReportCard report={report} />

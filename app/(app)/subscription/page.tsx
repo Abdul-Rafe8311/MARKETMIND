@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BillingStatus } from "@/components/app/billing-status";
-import { Panel } from "@/components/app/panel";
+import { Card } from "@/components/ui/card";
 import { BillingButton } from "@/components/billing-button";
 import { PlanCards } from "@/components/landing/plan-cards";
 import { PlanComparison } from "@/components/landing/plan-comparison";
@@ -20,17 +20,17 @@ export default async function SubscriptionPage() {
   const left = reportsLeft(profile);
   return (
     <PageShell>
-      <h1 className="label-type text-4xl sm:text-5xl">Subscription</h1>
+      <h1 className="type-h1">Subscription</h1>
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <Panel title="This month">
+        <Card title="This month">
           <ReportsMeter plan={plan} left={left} />
           <p className="mt-2 text-sm text-muted">
             {PLANS[plan].reports - left} used.
             {Date.parse(quota_resets_at) > Date.now() && ` Resets ${formatDate(quota_resets_at)}.`}
           </p>
-        </Panel>
-        <Panel title="Your plan">
-          <p className="label-type mt-3 text-5xl">{PLANS[plan].name}</p>
+        </Card>
+        <Card title="Your plan">
+          <p className="type-display mt-3 text-5xl">{PLANS[plan].name}</p>
           <p className="mt-2">{plan === "free" ? "Nothing to pay." : monthlyPrice(plan)}</p>
           {stripe_customer_id && plan !== "free" && (
             <Suspense>
@@ -45,13 +45,15 @@ export default async function SubscriptionPage() {
               <p className="mt-2 text-sm text-muted">Change your card, see invoices, switch plan or cancel.</p>
             </>
           )}
-        </Panel>
+        </Card>
       </div>
       <div id="plans" className="mt-12 scroll-mt-8">
-        <h2 className="label-type mb-6 text-4xl">Plans</h2>
+        <h2 className="type-h2 mb-6">Plans</h2>
         <PlanCards actions={planActions(plan)} />
       </div>
-      <PlanComparison />
+      <div className="mt-20">
+        <PlanComparison />
+      </div>
     </PageShell>
   );
 }

@@ -22,7 +22,7 @@ export function UnlockingNotice({ plan }: { plan: PaidPlan }) {
   }, [checks, waiting, router]);
 
   return (
-    <p role="status" className="mb-6 bg-ticket p-4 text-on-ticket font-semibold">
+    <p role="status" className="mb-6 rounded-3xl bg-brand px-6 py-4 font-semibold text-on-brand">
       {waiting
         ? `Payment received. Unlocking ${PLANS[plan].name} now.`
         : "Payment received, but unlocking is taking longer than usual. Reload this page in a minute."}

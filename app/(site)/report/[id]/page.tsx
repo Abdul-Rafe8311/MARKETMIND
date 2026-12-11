@@ -1,22 +1,22 @@
+import { ArrowLeft, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import { PageShell } from "@/components/page-shell";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { LockedInsights } from "@/components/report/locked-insights";
 import { MarketSection } from "@/components/report/market-section";
 import { MaxOffer } from "@/components/report/max-offer";
-import { Notes } from "@/components/report/notes";
 import { PriceWatch } from "@/components/report/price-watch";
-import { ProductHeader } from "@/components/report/product-header";
+import { ReportHero } from "@/components/report/report-hero";
 import { SectionNav } from "@/components/report/section-nav";
 import { SourcesSection } from "@/components/report/sources-section";
-import { VerdictReveal } from "@/components/report/verdict-reveal";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { Button } from "@/components/ui/button";
-import { includesPlan, unlockingPlan } from "@/lib/plans";
+import { PageHero, Section } from "@/components/ui/section";
+import { includesPlan, unlockingPlan, type PaidPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { LOCKED_SECTIONS, PAID_SECTIONS } from "@/lib/report-sections";
 import { reportTitle } from "@/lib/report-title";
@@ -39,23 +39,36 @@ export default async function ReportPage({ params, searchParams }: ReportPagePro
   if (!z.uuid().safeParse(id).success) notFound();
   const report = await loadReport(id, profile.id);
   if (report.status === "running") redirect(`/researching?task=${id}`);
-  const unlocking = unlockingPlan(upgraded, profile.plan);
 
   return (
-    <PageShell>
-      {unlocking && <UnlockingNotice plan={unlocking} />}
-      <ReportBody report={report} profile={profile} />
-    </PageShell>
+    <main>
+      <ReportBody report={report} profile={profile} before={<BackLink unlocking={unlockingPlan(upgraded, profile.plan)} />} />
+    </main>
   );
 }
 
-async function ReportBody({ report, profile }: { report: ReportRow; profile: ProfileRow }) {
+function BackLink({ unlocking }: { unlocking: PaidPlan | null }) {
+  return (
+    <>
+      {unlocking && <UnlockingNotice plan={unlocking} />}
+      <Link href="/reports" className="mb-4 inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline">
+        <ArrowLeft aria-hidden className="size-5" />
+        Your reports
+      </Link>
+    </>
+  );
+}
+
+type ReportBodyProps = { report: ReportRow; profile: ProfileRow; before: ReactNode };
+
+async function ReportBody({ report, profile, before }: ReportBodyProps) {
   const { plan } = profile;
+  const title = reportTitle(report);
   const result = reportResultSchema.safeParse(report.result);
   if (report.status === "failed" || !result.success || !report.verdict || report.score === null) {
     return (
       <>
-        <PlainTitle report={report} />
+        <PageHero title={`${title}: should you sell it?`} before={before} />
         <FailedReport query={report.query} />
       </>
     );
@@ -63,50 +76,52 @@ async function ReportBody({ report, profile }: { report: ReportRow; profile: Pro
 
   const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount } = result.data;
   const isPaid = includesPlan(plan, "pro");
+  const isMax = includesPlan(plan, "max");
   const [insights, savedLinks] = isPaid
     ? await Promise.all([loadInsights(report.id), loadSavedLinks(profile.id)])
     : [null, []];
+  const suggestedPrice = insights?.content.strategy.suggestedPrice;
   return (
     <>
-      <ProductHeader
-        title={reportTitle(report)}
+      <ReportHero
+        title={title}
         date={formatDate(report.created_at)}
         market={market}
-        image={competitors.find(({ image }) => image)?.image}
+        verdict={report.verdict}
+        score={report.score}
+        reason={reason}
+        before={before}
+        actions={isMax && <PdfButton reportId={report.id} />}
       />
       <SectionNav sections={insights ? PAID_SECTIONS : LOCKED_SECTIONS} />
-      <VerdictReveal verdict={report.verdict} score={report.score} reason={reason} />
-      {includesPlan(plan, "max") && (
-        <Button asChild variant="outline" className="mt-5">
-          <a href={`/api/reports/${report.id}/pdf`}>Download PDF</a>
-        </Button>
-      )}
-      <MarketSection
-        market={market}
-        competitors={competitors}
-        trend={trend}
-        suggestedPrice={insights?.content.strategy.suggestedPrice}
-      />
+      <MarketSection market={market} competitors={competitors} trend={trend} suggestedPrice={suggestedPrice} />
       <CompetitorSection
         competitors={competitors}
         saving={{ reportId: report.id, savedLinks, locked: !isPaid }}
-        suggestedPrice={insights?.content.strategy.suggestedPrice}
+        suggestedPrice={suggestedPrice}
       />
       {!isPaid && <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />}
       {insights && <InsightsSections insights={insights.content} margin={insights.margin} />}
       {isPaid && !insights && (
-        <p id="strategy" className="mt-14 scroll-mt-20">Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>
+        <Section id="strategy" tone="blush">
+          <p>Customer reviews and strategy couldn&apos;t be loaded. Reload to try again.</p>
+        </Section>
       )}
-      <SourcesSection scans={scans} insights={insights?.content} />
-      {insights && (includesPlan(plan, "max") ? <PriceWatch reportId={report.id} /> : <MaxOffer reportId={report.id} />)}
-      <Notes notes={notes} />
+      <SourcesSection scans={scans} insights={insights?.content} notes={notes} />
+      {insights && (isMax ? <PriceWatch reportId={report.id} /> : <MaxOffer reportId={report.id} />)}
     </>
   );
 }
 
-/** For when there are no findings to show beside it. */
-function PlainTitle({ report }: { report: ReportRow }) {
-  return <h1 className="label-type mb-5 text-3xl break-words text-balance sm:text-4xl">{reportTitle(report)}: should you sell it?</h1>;
+function PdfButton({ reportId }: { reportId: string }) {
+  return (
+    <Button asChild variant="outline">
+      <a href={`/api/reports/${reportId}/pdf`}>
+        <Download aria-hidden className="size-5" />
+        Download PDF
+      </a>
+    </Button>
+  );
 }
 
 type PaidContent = { content: Insights; margin: Margin | null };
@@ -125,15 +140,15 @@ async function loadInsights(reportId: string): Promise<PaidContent | null> {
 
 function FailedReport({ query }: { query: string }) {
   return (
-    <div className="rounded-xl border border-edge bg-card p-5 sm:p-8">
-      <p className="text-xl font-bold">This research didn&apos;t finish, so it won&apos;t count towards your limit.</p>
+    <Section>
+      <p className="type-lead font-semibold">This research didn&apos;t finish, so it won&apos;t count towards your limit.</p>
       <p className="mt-2 mb-5 max-w-[60ch]">
         We may not have found anyone selling this. A shorter, more general product name usually works.
       </p>
       <Button asChild>
         <Link href={`/new?q=${encodeURIComponent(query)}`}>Try again</Link>
       </Button>
-    </div>
+    </Section>
   );
 }
 

@@ -10,7 +10,7 @@ export function planActions(current: Plan | null): Record<Plan, ReactNode> {
   return {
     free: <FreeAction current={current} />,
     pro: <PlanAction plan="pro" current={current} />,
-    max: <PlanAction plan="max" current={current} variant="ticket" />,
+    max: <PlanAction plan="max" current={current} />,
   };
 }
 
@@ -24,21 +24,21 @@ function FreeAction({ current }: { current: Plan | null }) {
   );
 }
 
-type PlanActionProps = { plan: PaidPlan; current: Plan | null; variant?: "ticket" };
+type PlanActionProps = { plan: PaidPlan; current: Plan | null };
 
-function PlanAction({ plan, current, variant }: PlanActionProps) {
+function PlanAction({ plan, current }: PlanActionProps) {
   const { name } = PLANS[plan];
   if (current === null) {
     return (
-      <Button asChild variant={variant} className="w-full">
-        <Link href="/login?next=/pricing">Sign in to go {name}</Link>
+      <Button asChild className="w-full">
+        <Link href="/login?next=/pricing">Log in to go {name}</Link>
       </Button>
     );
   }
-  if (current === plan) return <BillingButton variant={variant}>Manage billing</BillingButton>;
-  if (includesPlan(current, plan)) return <BillingButton variant={variant}>Switch to {name} in billing</BillingButton>;
+  if (current === plan) return <BillingButton>Manage billing</BillingButton>;
+  if (includesPlan(current, plan)) return <BillingButton>Switch to {name} in billing</BillingButton>;
   return (
-    <BillingButton plan={plan} variant={variant}>
+    <BillingButton plan={plan}>
       Go {name}
     </BillingButton>
   );

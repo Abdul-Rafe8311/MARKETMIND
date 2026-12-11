@@ -9,7 +9,7 @@ type BillingButtonProps = {
   /** The plan to buy. Without one, the button opens billing. */
   plan?: PaidPlan;
   reportId?: string;
-  variant?: "default" | "ticket" | "outline";
+  variant?: "default" | "outline";
   className?: string;
   children: ReactNode;
 };

@@ -30,7 +30,7 @@ export function ResearchVisual({ search, state }: { search: SearchProgress; stat
         ))}
       </ul>
       <p className="mt-4 flex items-baseline gap-2">
-        <span className="label-type text-4xl text-agent tabular-nums">{countListings(search)}</span>
+        <span className="type-display text-4xl text-agent tabular-nums">{countListings(search)}</span>
         <span className="text-sm text-muted">listings collected</span>
       </p>
       <p className="mt-2 text-sm">
@@ -51,7 +51,7 @@ function SourceTile({ source: { label, names, icon }, scans }: { source: Source;
     <li
       title={`${label}: ${state}`}
       className={cn(
-        "grid aspect-square place-items-center rounded-lg border transition duration-500",
+        "grid aspect-square place-items-center rounded-2xl border transition duration-500",
         searching || found ? "border-agent bg-agent/15 text-agent" : "border-ink/10 bg-ink/5 text-muted",
         searching && "animate-pulse",
         found && "shadow-[0_0_14px_color-mix(in_oklab,var(--agent)_45%,transparent)]",

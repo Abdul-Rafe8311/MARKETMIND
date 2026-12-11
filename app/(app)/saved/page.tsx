@@ -4,6 +4,7 @@ import { LockedPage } from "@/components/app/locked-page";
 import { PageShell } from "@/components/page-shell";
 import { CompetitorList } from "@/components/report/competitor-list";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { includesPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { loadSaved } from "@/lib/saved";
@@ -14,7 +15,7 @@ export default async function SavedPage() {
   const { id, plan } = await requireProfile();
   return (
     <PageShell>
-      <h1 className="label-type mb-6 text-4xl sm:text-5xl">Saved products</h1>
+      <h1 className="type-h1 mb-6 ">Saved products</h1>
       {includesPlan(plan, "pro") ? (
         <SavedList userId={id} />
       ) : (
@@ -30,12 +31,12 @@ async function SavedList({ userId }: { userId: string }) {
   const saved = await loadSaved(userId);
   if (saved.length === 0) {
     return (
-      <div className="max-w-xl rounded-xl border border-edge bg-card p-6">
+      <Card className="max-w-xl">
         <p className="mb-5">Nothing saved yet. Open a report and press Save beside a competitor to keep an eye on it here.</p>
         <Button asChild>
           <Link href="/reports">Open research history</Link>
         </Button>
-      </div>
+      </Card>
     );
   }
   const savedLinks = saved.map(({ competitor }) => competitor.link);

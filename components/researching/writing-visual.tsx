@@ -36,7 +36,7 @@ function Part({ Icon, label, value, ready }: PartProps) {
   return (
     <li
       className={cn(
-        "rounded-lg border px-1 py-2 text-center text-xs transition-colors duration-500",
+        "rounded-2xl border px-1 py-2 text-center text-xs transition-colors duration-500",
         ready ? "border-agent/60 bg-agent/15" : "border-ink/10 bg-paper/45 text-muted",
       )}
     >

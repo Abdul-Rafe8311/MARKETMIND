@@ -1,0 +1,82 @@
+/*
+ * Every colour on the site. A tone sets them for everything inside it, so a component looks right on any background.
+ *   paper, ink        background and its text      brand, on-brand   the accent, and text on it
+ *   shelf, line       recessed areas, borders      muted             secondary text
+ *   go, risky, nogo   a verdict as text            *-fill, on-*      a verdict as a filled badge
+ */
+@layer base {
+  :root,
+  .tone-light,
+  .tone-blush {
+    color-scheme: light;
+    --paper: #ffffff;
+    --ink: #2b0d16;
+    --shelf: #fbf1f2;
+    --line: #ecdade;
+    --muted: #6f545b;
+    --brand: #7a1029;
+    --on-brand: #ffffff;
+    --card: #ffffff;
+    --glow: #7a1029;
+    --go: #0a7a48;
+    --risky: #965000;
+    --nogo: #d11f2f;
+    --go-fill: #0a7a48;
+    --on-go: #ffffff;
+    --risky-fill: #f2a51e;
+    --on-risky: #2b0d16;
+    --nogo-fill: #d11f2f;
+    --on-nogo: #ffffff;
+  }
+
+  .tone-blush {
+    --paper: #fbf1f2;
+    --shelf: #f5e3e6;
+  }
+
+  .tone-brand,
+  .tone-deep {
+    color-scheme: dark;
+    --paper: #7a1029;
+    --ink: #ffffff;
+    --shelf: #8a1f38;
+    --line: #a04a5e;
+    --muted: #f4d3da;
+    --brand: #ffffff;
+    --on-brand: #7a1029;
+    --card: #8a1f38;
+    --glow: #f7bdc9;
+    --go: #7be0ab;
+    --risky: #ffc868;
+    --nogo: #ffa79b;
+    --go-fill: #7be0ab;
+    --on-go: #2b0d16;
+    --risky-fill: #ffc868;
+    --on-risky: #2b0d16;
+    --nogo-fill: #ffa79b;
+    --on-nogo: #2b0d16;
+  }
+
+  .tone-deep {
+    --paper: #3a0714;
+    --shelf: #4a0d1d;
+    --line: #6b2537;
+    --muted: #e6c1c9;
+    --on-brand: #3a0714;
+    --card: #4a0d1d;
+    --agent-research: #7be0ab;
+    --agent-analysis: #ffd97a;
+    --agent-writing: #f9a9bd;
+    --agent-decision: #ffa36b;
+    --flow-from: #f9a9bd;
+    --flow-to: #ffd97a;
+  }
+
+  .tone-light,
+  .tone-blush,
+  .tone-brand,
+  .tone-deep {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+}

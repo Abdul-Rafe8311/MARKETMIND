@@ -10,7 +10,7 @@ const SIZE = 64;
 export function Thumbnail({ src }: { src: string | null | undefined }) {
   const [failed, setFailed] = useState(false);
   return (
-    <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-white">
+    <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-white">
       {src && !failed ? (
         <Image
           src={src}
@@ -25,7 +25,7 @@ export function Thumbnail({ src }: { src: string | null | undefined }) {
           className="size-full object-contain"
         />
       ) : (
-        <span className="grid size-full place-items-center bg-line">
+        <span className="grid size-full place-items-center bg-shelf">
           <Package aria-hidden className="size-6 text-muted" />
         </span>
       )}

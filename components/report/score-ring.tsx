@@ -17,7 +17,7 @@ export function ScoreRing({ score, className }: { score: number; className?: str
           className="animate-fill-ring"
         />
       </g>
-      <text x={60} y={74} textAnchor="middle" fill="currentColor" fontSize={44} className="label-type">
+      <text x={60} y={74} textAnchor="middle" fill="currentColor" fontSize={44} className="type-display">
         {score}
       </text>
     </svg>

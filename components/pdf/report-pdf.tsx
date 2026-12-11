@@ -4,16 +4,16 @@ import { pdfText } from "@/lib/pdf-text";
 import type { FullReport, Margin, Strategy, Theme } from "@/lib/schemas/report";
 import { formatCount, formatPrice } from "@/lib/utils";
 
-const INK = "#17153b";
-const TICKET = "#ffd21f";
-const MUTED = "#5b5975";
-const LINE = "#d9d8e3";
+const INK = "#2b0d16";
+const BURGUNDY = "#7a1029";
+const MUTED = "#6f545b";
+const LINE = "#ecdade";
 
 const styles = StyleSheet.create({
   page: { padding: 40, fontSize: 10, lineHeight: 1.4, color: INK, fontFamily: "Helvetica" },
-  brand: { alignSelf: "flex-start", backgroundColor: TICKET, padding: 5, fontFamily: "Helvetica-Bold", fontSize: 11 },
+  brand: { alignSelf: "flex-start", backgroundColor: BURGUNDY, padding: 5, color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 11 },
   title: { marginTop: 14, marginBottom: 4, fontSize: 20, lineHeight: 1.3, fontFamily: "Helvetica-Bold" },
-  verdict: { marginTop: 10, backgroundColor: TICKET, padding: 14 },
+  verdict: { marginTop: 10, backgroundColor: BURGUNDY, color: "#ffffff", padding: 14 },
   verdictText: { fontSize: 26, lineHeight: 1.2, fontFamily: "Helvetica-Bold" },
   section: { marginTop: 18 },
   heading: { fontSize: 14, fontFamily: "Helvetica-Bold", marginBottom: 6 },

@@ -4,7 +4,7 @@ import { Bookmark, ChartNoAxesColumn, Frown, LayoutDashboard, Smile, Star, type 
 import { useRef } from "react";
 import { Logo } from "@/components/logo";
 import { ScoreRing } from "@/components/report/score-ring";
-import { VERDICT_FILL, VERDICT_TEXT } from "@/components/report/verdict-badge";
+import { VERDICT_TEXT } from "@/components/report/verdict-badge";
 import type { Sample } from "@/lib/samples";
 import type { Competitor, Theme } from "@/lib/schemas/report";
 import type { Verdict } from "@/lib/supabase/types";
@@ -29,27 +29,27 @@ export function ReportLaptop({ sample: { name, report } }: { sample: Sample }) {
   return (
     <Laptop>
       <div aria-hidden className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[3.75rem_minmax(0,1fr)]">
-        <div className="hidden flex-col items-center gap-2 border-r border-line bg-panel py-4 sm:flex">
+        <div className="hidden flex-col items-center gap-2 border-r border-line bg-shelf py-4 sm:flex">
           {MENU.map((Icon, index) => (
-            <span key={index} className={cn("grid size-10 place-items-center rounded-lg", index === 0 ? "bg-ticket text-on-ticket" : "text-muted")}>
+            <span key={index} className={cn("grid size-10 place-items-center rounded-full", index === 0 ? "bg-brand text-on-brand" : "text-muted")}>
               <Icon className="size-5" />
             </span>
           ))}
         </div>
         <div className="p-4 sm:p-6">
-          <p className="label-type text-2xl sm:text-3xl">{name}</p>
-          <div className={cn("mt-3 flex items-center justify-between gap-4 rounded-xl p-4", VERDICT_FILL[verdict])}>
+          <p className="type-display text-2xl sm:text-3xl">{name}</p>
+          <div className="mt-3 flex items-center justify-between gap-4 rounded-3xl border border-line p-4 sm:p-5">
             <div>
-              <p className="label-type text-5xl sm:text-6xl">{verdict}</p>
+              <p className={cn("type-display text-5xl sm:text-6xl", VERDICT_TEXT[verdict])}>{verdict}</p>
               <p className="mt-2 line-clamp-3 max-w-[40ch] text-xs leading-snug sm:text-sm">{reason}</p>
             </div>
-            <ScoreRing score={score} className="size-20 sm:size-24" />
+            <ScoreRing score={score} className={cn("size-20 sm:size-24", VERDICT_TEXT[verdict])} />
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
             {facts.map(([label, value]) => (
-              <div key={label} className="rounded-lg border border-edge bg-card p-2.5 sm:p-3">
+              <div key={label} className="rounded-2xl border border-line p-2.5 sm:p-3">
                 <p className="text-xs text-muted">{label}</p>
-                <p className="label-type mt-1 text-xl sm:text-2xl">{value}</p>
+                <p className="type-display mt-1 text-xl sm:text-2xl">{value}</p>
               </div>
             ))}
           </div>
@@ -75,7 +75,7 @@ export function VoicePhone({ sample: { name, report } }: { sample: Sample }) {
         <span className="self-start [zoom:0.7]">
           <Logo />
         </span>
-        <p className="label-type mt-4 text-3xl">{name}</p>
+        <p className="type-display mt-4 text-3xl">{name}</p>
         <div key={title} className="mt-4 flex-1 animate-appear">
           <p className={cn("flex items-center gap-2 font-bold", tone)}>
             <Icon className="size-5" />
@@ -89,7 +89,7 @@ export function VoicePhone({ sample: { name, report } }: { sample: Sample }) {
         </div>
         <div className="flex justify-center gap-2">
           {pages.map((page, index) => (
-            <span key={page.title} className={cn("h-1.5 rounded-full transition-all duration-500", index === active ? "w-6 bg-ticket" : "w-1.5 bg-line")} />
+            <span key={page.title} className={cn("h-1.5 rounded-full transition-all duration-500", index === active ? "w-6 bg-brand" : "w-1.5 bg-line")} />
           ))}
         </div>
       </Phone>
@@ -99,7 +99,7 @@ export function VoicePhone({ sample: { name, report } }: { sample: Sample }) {
 
 function ThemeRow({ theme: { theme, detail } }: { theme: Theme }) {
   return (
-    <li className="rounded-xl border border-edge bg-card p-3">
+    <li className="rounded-2xl border border-line p-3">
       <p className="text-sm font-semibold first-letter:uppercase">{theme}</p>
       <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted">{detail}</p>
     </li>
@@ -112,7 +112,7 @@ export function RivalSheet({ sample: { name, report } }: { sample: Sample }) {
     <Sheet>
       <div aria-hidden>
         <div className="flex items-end justify-between gap-4">
-          <p className="label-type text-2xl sm:text-3xl">{name}</p>
+          <p className="type-display text-2xl sm:text-3xl">{name}</p>
           <p className="text-sm text-muted">{formatCount(market.competitorCount)} listings</p>
         </div>
         <PriceRows competitors={competitors.slice(0, 6)} className="mt-5" />
@@ -124,9 +124,9 @@ export function RivalSheet({ sample: { name, report } }: { sample: Sample }) {
 /** The price to launch at, for floating in front of the rivals'. */
 export function PriceTag({ price, typical }: { price: number; typical: number }) {
   return (
-    <div aria-hidden className="ticket-shape bg-ticket p-5 pr-12 text-on-ticket">
+    <div aria-hidden className="tone-brand rounded-3xl p-5 pr-9 shadow-lift">
       <p className="text-sm">Sell yours at</p>
-      <p className="label-type mt-1 text-5xl">{formatPrice(price)}</p>
+      <p className="type-display mt-1 text-5xl">{formatPrice(price)}</p>
       <p className="mt-2 text-sm">Typical price {formatPrice(typical)}</p>
     </div>
   );
@@ -140,10 +140,10 @@ function PriceRows({ competitors, className }: { competitors: Competitor[]; clas
         <li key={name}>
           <p className="flex items-baseline justify-between gap-4 text-sm">
             <span className="truncate font-semibold">{name}</span>
-            <span className="label-type shrink-0 text-lg">{formatPrice(price)}</span>
+            <span className="type-display shrink-0 text-lg">{formatPrice(price)}</span>
           </p>
           <div className="mt-1 h-2 overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-ticket" style={{ width: `${(price / highest) * 100}%` }} />
+            <div className="h-full rounded-full bg-brand" style={{ width: `${(price / highest) * 100}%` }} />
           </div>
           <p className="mt-1 flex items-center gap-1 text-xs text-muted">
             {store}
@@ -170,12 +170,12 @@ export function VerdictPhone({ verdict, score, name, reason }: VerdictPhoneProps
           <Logo />
         </span>
         <p className="mt-4 text-center font-semibold">{name}</p>
-        <div className={cn("mt-4 flex flex-1 flex-col items-center justify-center gap-5 rounded-3xl p-5 text-center", VERDICT_FILL[verdict])}>
-          <ScoreRing score={score} className="size-32" />
-          <p className="label-type text-8xl">{verdict}</p>
+        <div className="mt-4 flex flex-1 flex-col items-center justify-center gap-5 rounded-3xl border border-line p-5 text-center">
+          <ScoreRing score={score} className={cn("size-36", VERDICT_TEXT[verdict])} />
+          <p className={cn("type-display text-8xl", VERDICT_TEXT[verdict])}>{verdict}</p>
           <p className="line-clamp-5 text-sm leading-snug">{reason}</p>
         </div>
-        <p className="mt-4 rounded-xl bg-ticket py-3 text-center text-sm font-semibold text-on-ticket">View full report</p>
+        <p className="mt-4 rounded-full bg-brand py-3 text-center text-sm font-semibold text-on-brand">View full report</p>
       </Phone>
     </div>
   );
@@ -185,7 +185,7 @@ export function VerdictSheet({ verdict, title, text }: { verdict: Verdict; title
   return (
     <Sheet className="p-4 sm:p-5">
       <div aria-hidden>
-        <p className={cn("label-type text-4xl sm:text-5xl", VERDICT_TEXT[verdict])}>{verdict}</p>
+        <p className={cn("type-display text-4xl sm:text-5xl", VERDICT_TEXT[verdict])}>{verdict}</p>
         <p className="mt-2 text-sm font-semibold sm:text-base">{title}</p>
         <p className="mt-0.5 text-xs text-muted sm:text-sm">{text}</p>
       </div>

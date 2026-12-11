@@ -41,7 +41,7 @@ export function NameForm({ name }: { name: string }) {
             setSaving("idle");
           }}
         />
-        <Button variant="ticket" className="min-h-12" disabled={saving === "busy" || !trimmed || trimmed === name}>
+        <Button  className="min-h-12" disabled={saving === "busy" || !trimmed || trimmed === name}>
           {saving === "busy" ? "Saving" : "Save changes"}
         </Button>
       </div>

@@ -34,17 +34,17 @@ export function VerdictFinale({ reportId, outcome: { verdict, score, reason } }:
       ref={card}
       role="status"
       className={cn(
-        "relative mt-6 flex animate-reveal flex-col items-center gap-6 overflow-hidden rounded-2xl border border-current bg-panel p-6 text-center sm:flex-row sm:p-10 sm:text-left",
+        "relative mt-6 flex animate-reveal flex-col items-center gap-6 overflow-hidden rounded-3xl border border-current bg-card p-6 text-center sm:flex-row sm:p-10 sm:text-left",
         VERDICT_TEXT[verdict],
       )}
     >
       <div aria-hidden className="absolute -inset-x-10 -top-32 h-64 bg-current opacity-20 blur-3xl" />
       <ScoreRing score={score} className="relative size-32 sm:size-40" />
       <div className="relative min-w-0 flex-1">
-        <p className="label-type text-7xl sm:text-8xl">{verdict}</p>
+        <p className="type-display text-7xl sm:text-8xl">{verdict}</p>
         <p className="mt-3 max-w-[60ch] text-lg text-ink">{reason}</p>
       </div>
-      <Button asChild variant="ticket" className="relative w-full sm:w-auto">
+      <Button asChild className="relative w-full sm:w-auto">
         <Link href={`/report/${reportId}`}>View full report</Link>
       </Button>
     </section>

@@ -28,7 +28,7 @@ export function AgentPanel({ stage, ref, children }: AgentPanelProps) {
       <div
         aria-hidden
         className={cn(
-          "absolute inset-0 rounded-2xl transition-opacity duration-700",
+          "absolute inset-0 rounded-3xl transition-opacity duration-700",
           state !== "failed" && "agent-halo",
           state === "pending" && "opacity-15",
           state === "running" && "animate-breathe",
@@ -37,16 +37,16 @@ export function AgentPanel({ stage, ref, children }: AgentPanelProps) {
       />
       <div
         className={cn(
-          "agent-glass relative flex h-full flex-col rounded-2xl border p-3.5 transition-colors duration-700",
+          "agent-glass relative flex h-full flex-col rounded-3xl border p-3.5 transition-colors duration-700",
           state === "pending" ? "border-agent/35" : state === "failed" ? "border-nogo" : "border-agent",
         )}
       >
         <header className="flex items-center gap-3">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-agent/50 bg-agent/15 text-agent">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-agent/50 bg-agent/15 text-agent">
             <Icon aria-hidden className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-[0.8rem] leading-tight font-bold uppercase">{name}</h3>
+            <h3 className="type-display text-xl">{name}</h3>
             <p className={cn("text-sm", state === "failed" ? "text-nogo" : "text-agent")}>{status}</p>
           </div>
           <StateMark state={state} />
@@ -63,7 +63,7 @@ export function AgentPanel({ stage, ref, children }: AgentPanelProps) {
 function StateMark({ state }: { state: StageState }) {
   if (state === "completed") {
     return (
-      <span className="grid size-7 animate-pop place-items-center rounded-full bg-agent text-panel">
+      <span className="grid size-7 animate-pop place-items-center rounded-full bg-agent text-paper">
         <Check aria-hidden strokeWidth={3} className="size-4" />
       </span>
     );
@@ -85,7 +85,7 @@ function StateMark({ state }: { state: StageState }) {
 function TaskBar({ stage: { task, done, total } }: { stage: Stage }) {
   const percent = Math.round((done / total) * 100);
   return (
-    <div className="mt-3 overflow-hidden rounded-lg border border-ink/10 bg-ink/5">
+    <div className="mt-3 overflow-hidden rounded-2xl border border-ink/10 bg-ink/5">
       <p className="flex justify-between gap-2 px-3 pt-2 pb-1.5 text-sm">
         <span className="truncate">{task}</span>
         <span className="text-muted tabular-nums">{percent}%</span>
@@ -103,7 +103,7 @@ function TaskBar({ stage: { task, done, total } }: { stage: Stage }) {
 /** A darker box inside a panel. */
 export function Well({ title, aside, className, children }: { title?: string; aside?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-lg border border-ink/10 bg-paper/45 p-3", className)}>
+    <div className={cn("rounded-2xl border border-ink/10 bg-paper/45 p-3", className)}>
       {title && (
         <p className="mb-2 flex items-baseline justify-between gap-2 text-sm font-semibold">
           {title}

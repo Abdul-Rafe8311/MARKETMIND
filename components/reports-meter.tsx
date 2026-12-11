@@ -8,7 +8,7 @@ export function ReportsMeter({ plan, left }: { plan: Plan; left: number }) {
   return (
     <div>
       <p className="mt-3 flex items-end gap-2">
-        <span className="label-type text-5xl">{left}</span>
+        <span className="type-display text-5xl">{left}</span>
         <span>of {pluralise(total, "report")} left this month</span>
       </p>
       <div
@@ -17,10 +17,10 @@ export function ReportsMeter({ plan, left }: { plan: Plan; left: number }) {
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={left}
-        className="mt-3 h-3 overflow-hidden bg-line"
+        className="mt-3 h-2 overflow-hidden rounded-full bg-line"
       >
         <div
-          className={cn("h-full origin-left", left / total > 0.25 ? "bg-ink" : "bg-nogo")}
+          className={cn("h-full rounded-full", left / total > 0.25 ? "bg-brand" : "bg-nogo")}
           style={{ width: `${(left / total) * 100}%` }}
         />
       </div>

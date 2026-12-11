@@ -11,7 +11,7 @@ export default async function WatchPage() {
   const { plan } = await requireProfile();
   return (
     <PageShell>
-      <h1 className="label-type text-4xl sm:text-5xl">Price watch</h1>
+      <h1 className="type-h1">Price watch</h1>
       <p className="mt-3 mb-6 max-w-[55ch] text-muted">We check what competitors charge every day, so you know when the market moves.</p>
       {includesPlan(plan, "max") ? (
         <WatchList />

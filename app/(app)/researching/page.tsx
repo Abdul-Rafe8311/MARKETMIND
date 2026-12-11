@@ -27,10 +27,10 @@ export default async function ResearchingPage({ searchParams }: ResearchingProps
   const openId = isActive ? wanted : active[0]?.id;
   const tasks = active.toSorted((a, b) => Number(b.id === openId) - Number(a.id === openId));
   return (
-    <div className="night agent-grid min-h-dvh bg-paper">
-      <PageShell className="max-w-[1560px]">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <h1 className="label-type text-4xl sm:text-5xl">Researching</h1>
+    <PageShell className="max-w-[1560px]">
+      <div className="tone-deep agent-grid rounded-3xl p-4 sm:p-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="type-h1">Researching</h1>
           {active.length > 0 && (
             <Button asChild variant="outline">
               <Link href="/new">New research</Link>
@@ -38,8 +38,8 @@ export default async function ResearchingPage({ searchParams }: ResearchingProps
           )}
         </div>
         {active.length === 0 && (
-          <section className="rounded-2xl border border-edge bg-linear-to-br from-hero to-panel p-5 sm:p-8">
-            <h2 className="label-type text-3xl text-balance sm:text-4xl">Your agents are free</h2>
+          <section className="rounded-3xl border border-line bg-card p-5 sm:p-8">
+            <h2 className="type-h3">Your agents are free</h2>
             <p className="mt-2 mb-5 max-w-[60ch] text-muted">Give them a product and watch them work out whether to sell it.</p>
             <StartResearch profile={profile} query="" />
           </section>
@@ -51,14 +51,14 @@ export default async function ResearchingPage({ searchParams }: ResearchingProps
         </div>
         {failed.length > 0 && (
           <section className="mt-10 space-y-3">
-            <h2 className="font-bold">Didn&apos;t finish in the last day</h2>
+            <h2 className="type-h3">Didn&apos;t finish in the last day</h2>
             {failed.map(({ id, title, query }) => (
               <FailedTask key={id} title={title} query={query} />
             ))}
           </section>
         )}
-      </PageShell>
-    </div>
+      </div>
+    </PageShell>
   );
 }
 

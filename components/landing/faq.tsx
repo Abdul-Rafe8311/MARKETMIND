@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useId, useState } from "react";
+import { CARD } from "@/components/ui/card";
 import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
@@ -38,9 +39,9 @@ const QUESTIONS = [
 
 export function Faq() {
   return (
-    <section id="faq" className="mt-20 scroll-mt-24 sm:mt-32">
+    <section id="faq" className="scroll-mt-24">
       <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-        <h2 className="display-type text-[clamp(2.5rem,5vw,4.25rem)] text-balance lg:sticky lg:top-28 lg:self-start">Questions, answered</h2>
+        <h2 className="type-h2 lg:sticky lg:top-28 lg:self-start">Questions, answered</h2>
         <div className="space-y-3">
           {QUESTIONS.map((item) => (
             <FaqItem key={item.question} {...item} />
@@ -55,14 +56,14 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <div className={cn("rounded-2xl border px-5 transition-colors duration-300 sm:px-7", open ? "border-ticket bg-hero/60" : "border-line bg-card hover:border-edge")}>
+    <div className={cn(CARD, "py-0 transition-colors duration-300 sm:py-0", open ? "border-brand" : "hover:border-brand/50")}>
       <h3>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen(!open)}
-          className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left text-lg font-semibold sm:text-xl"
+          className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left text-lg font-semibold"
         >
           {question}
           <Plus aria-hidden className={cn("size-6 shrink-0 transition-transform duration-300", open && "rotate-45")} />
@@ -71,7 +72,7 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
       {/* Opening a row has to move the ones below it, so this is the one animation that isn't transform or opacity. */}
       <div id={id} inert={!open} className={cn("grid transition-[grid-template-rows] duration-300 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
         <div className="overflow-hidden">
-          <p className={cn("max-w-[62ch] pb-6 text-lg leading-relaxed text-ink/85 transition-opacity duration-300", open ? "opacity-100" : "opacity-0")}>{answer}</p>
+          <p className={cn("max-w-[62ch] pb-6 leading-relaxed text-muted transition-opacity duration-300", open ? "opacity-100" : "opacity-0")}>{answer}</p>
         </div>
       </div>
     </div>

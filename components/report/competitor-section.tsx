@@ -1,8 +1,8 @@
 import { CompareBars, type Metric } from "@/components/compare-bars";
+import { Section, SectionHeader } from "@/components/ui/section";
 import type { Competitor } from "@/lib/schemas/report";
 import { CompetitorList } from "./competitor-list";
 import type { Saving } from "./save-button";
-import { Section } from "./section";
 
 type CompetitorSectionProps = {
   competitors: Competitor[];
@@ -13,7 +13,8 @@ type CompetitorSectionProps = {
 
 export function CompetitorSection({ competitors, saving, suggestedPrice }: CompetitorSectionProps) {
   return (
-    <Section id="rivals" title="Who you're up against" intro="The competitors with the most reviews.">
+    <Section id="rivals" tone="brand">
+      <SectionHeader title="Who you're up against" intro="The competitors with the most reviews." />
       <CompareBars
         metrics={comparisons(suggestedPrice)}
         items={competitors.map(({ name, price, reviewCount }) => ({ name, values: { price, reviews: reviewCount } }))}

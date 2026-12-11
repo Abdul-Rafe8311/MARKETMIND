@@ -7,7 +7,8 @@ import { VerdictBadge } from "@/components/report/verdict-badge";
 import { loadFinishedReports, type FinishedReport } from "@/lib/finished-reports";
 import { describeBuzz, describeCompetition } from "@/lib/plain-language";
 import { requireProfile } from "@/lib/profile";
-import { formatCompact, formatCount, formatPrice } from "@/lib/utils";
+import { CARD_LINK } from "@/components/ui/card";
+import { cn, formatCompact, formatCount, formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Market trends" };
 
@@ -31,7 +32,7 @@ export default async function TrendsPage() {
   }
   return (
     <PageShell>
-      <h1 className="label-type text-4xl sm:text-5xl">Market trends</h1>
+      <h1 className="type-h1">Market trends</h1>
       <p className="mt-3 mb-6 max-w-[60ch] text-muted">
         Your latest products side by side. Figures are from the day you ran each report.
       </p>
@@ -63,10 +64,10 @@ function TrendCard({ report: { id, title, verdict, score, result } }: { report: 
   return (
     <Link
       href={`/report/${id}`}
-      className="block h-full rounded-xl border border-edge bg-card p-5 transition duration-200 hover:-translate-y-1 hover:border-ticket"
+      className={cn(CARD_LINK, "block h-full")}
     >
       <span className="flex items-start justify-between gap-4">
-        <span className="text-lg leading-tight font-bold break-words">{title}</span>
+        <span className="text-lg leading-tight font-semibold break-words">{title}</span>
         <VerdictBadge verdict={verdict} score={score} />
       </span>
       <span className="mt-3 block text-sm text-muted">

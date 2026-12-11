@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { Bar, BarChart, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { cn, formatCompact, formatPrice } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Tabs } from "@/components/ui/tabs";
+import { formatCompact, formatPrice } from "@/lib/utils";
 
 export type Metric = {
   key: string;
@@ -31,23 +33,13 @@ export function CompareBars({ metrics, items }: { metrics: Metric[]; items: BarI
     .map((bar, index) => ({ ...bar, label: `${index + 1}. ${shorten(bar.name)}` }));
 
   return (
-    <div className="rounded-xl border border-edge bg-card p-4 sm:p-5">
-      <div role="group" aria-label="Compare by" className="flex flex-wrap gap-2">
-        {usable.map(({ key, label }) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={key === metric.key}
-            onClick={() => setSelected(key)}
-            className={cn(
-              "min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors",
-              key === metric.key ? "bg-ticket text-on-ticket" : "bg-line hover:bg-edge",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+    <Card>
+      <Tabs
+        label="Compare by"
+        options={usable.map(({ key, label }) => ({ value: key, label }))}
+        selected={metric.key}
+        onSelect={setSelected}
+      />
       <div className="mt-4" style={{ height: bars.length * ROW_HEIGHT + 32 }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart layout="vertical" data={bars} margin={{ top: 24, right: 64, bottom: 0, left: 0 }}>
@@ -59,24 +51,24 @@ export function CompareBars({ metrics, items }: { metrics: Metric[]; items: BarI
               interval={0}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "var(--color-muted)", fontSize: 13 }}
+              tick={{ fill: "var(--muted)", fontSize: 13 }}
             />
-            <Tooltip cursor={{ fill: "var(--color-line)", opacity: 0.5 }} content={<BarTooltip format={format} />} />
-            <Bar dataKey="value" fill="var(--color-ticket)" radius={[0, 4, 4, 0]} barSize={18} animationDuration={600}>
-              <LabelList dataKey="value" position="right" formatter={(value) => format(Number(value))} fill="var(--color-ink)" fontSize={13} />
+            <Tooltip cursor={{ fill: "var(--line)", opacity: 0.5 }} content={<BarTooltip format={format} />} />
+            <Bar dataKey="value" fill="var(--brand)" radius={[0, 9, 9, 0]} barSize={18} animationDuration={600}>
+              <LabelList dataKey="value" position="right" formatter={(value) => format(Number(value))} fill="var(--ink)" fontSize={13} />
             </Bar>
             {metric.marker && (
               <ReferenceLine
                 x={metric.marker.value}
-                stroke="var(--color-ink)"
+                stroke="var(--ink)"
                 strokeDasharray="4 4"
-                label={{ value: metric.marker.label, position: "top", fill: "var(--color-ink)", fontSize: 13, fontWeight: 600 }}
+                label={{ value: metric.marker.label, position: "top", fill: "var(--ink)", fontSize: 13, fontWeight: 600 }}
               />
             )}
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -90,9 +82,9 @@ function BarTooltip({ format, active, payload }: BarTooltipProps) {
   const bar = payload?.[0]?.payload;
   if (!active || !bar) return null;
   return (
-    <div className="max-w-56 rounded-lg border border-edge bg-panel p-3 text-sm text-on-panel">
+    <div className="tone-light max-w-56 rounded-2xl border border-line p-4 text-sm shadow-lift">
       <p className="line-clamp-2 font-semibold">{bar.name}</p>
-      <p className="label-type mt-1 text-2xl text-ticket">{format(bar.value)}</p>
+      <p className="type-display mt-1 text-2xl text-brand">{format(bar.value)}</p>
     </div>
   );
 }

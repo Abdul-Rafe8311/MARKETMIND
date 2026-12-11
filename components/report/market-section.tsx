@@ -1,8 +1,8 @@
-import { describeBuzz, describeCompetition, describeDemand, describePrices } from "@/lib/plain-language";
+import { Card } from "@/components/ui/card";
+import { Section, SectionHeader } from "@/components/ui/section";
 import type { Competitor, Market, Trend } from "@/lib/schemas/report";
-import { formatCompact, formatCount, formatPrice } from "@/lib/utils";
+import { MarketStats } from "./market-stats";
 import { PriceShelf } from "./price-shelf";
-import { Section } from "./section";
 
 type MarketSectionProps = {
   market: Market;
@@ -13,40 +13,12 @@ type MarketSectionProps = {
 
 export function MarketSection({ market, competitors, trend, suggestedPrice }: MarketSectionProps) {
   return (
-    <Section id="market" title="The market">
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Figure
-          label="Who else sells it?"
-          value={`${formatCount(market.competitorCount)} listings`}
-          meaning={describeCompetition(market)}
-        />
-        <Figure
-          label="What do they charge?"
-          value={`${formatPrice(market.minPrice)} to ${formatPrice(market.maxPrice)}`}
-          meaning={describePrices(market)}
-        />
-        <Figure
-          label="Do people want it?"
-          value={`${formatCompact(market.reviewVolume)} reviews`}
-          meaning={describeDemand(market)}
-        />
-        {trend && (
-          <Figure label="Is TikTok into it?" value={`${formatCompact(trend.views)} views`} meaning={describeBuzz(trend)} />
-        )}
-      </dl>
-      <div className="mt-4 rounded-xl border border-edge bg-card p-4 sm:p-5">
+    <Section id="market">
+      <SectionHeader title="The market" intro="How crowded it is, what people pay and how many buy." />
+      <MarketStats market={market} trend={trend} />
+      <Card className="mt-4">
         <PriceShelf competitors={competitors} market={market} suggestedPrice={suggestedPrice} />
-      </div>
+      </Card>
     </Section>
-  );
-}
-
-function Figure({ label, value, meaning }: { label: string; value: string; meaning: string }) {
-  return (
-    <div className="rounded-xl border border-edge bg-card p-5">
-      <dt className="font-semibold">{label}</dt>
-      <dd className="label-type mt-2 text-2xl">{value}</dd>
-      <dd className="mt-2 text-sm text-muted">{meaning}</dd>
-    </div>
   );
 }

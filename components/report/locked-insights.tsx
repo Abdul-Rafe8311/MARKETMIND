@@ -1,9 +1,10 @@
 import { Check, Lock } from "lucide-react";
 import Link from "next/link";
 import { BillingButton } from "@/components/billing-button";
+import { CARD } from "@/components/ui/card";
+import { Section, SectionHeader } from "@/components/ui/section";
 import { PLANS } from "@/lib/plans";
 import { cn, pluralise } from "@/lib/utils";
-import { Section } from "./section";
 
 type LockedInsightsProps = { reportId: string; complaintCount: number; praiseCount: number };
 
@@ -18,25 +19,26 @@ export function LockedInsights({ reportId, complaintCount, praiseCount }: Locked
       : "Your pricing and ad strategy are ready.";
 
   return (
-    <Section id="strategy" title="How to beat them" intro={found}>
-      <div className="relative grid overflow-hidden rounded-2xl border border-edge bg-card">
+    <Section id="strategy" tone="blush">
+      <SectionHeader title="How to win" intro={found} />
+      <div className="relative grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-3xl border border-line bg-card">
         <div aria-hidden className="col-start-1 row-start-1 grid content-start gap-8 p-6 blur-[6px] select-none sm:grid-cols-[14rem_1fr] sm:p-8">
-          <PlaceholderTicket />
+          <PlaceholderPrice />
           <PlaceholderThemes />
         </div>
-        <div className="col-start-1 row-start-1 grid place-items-center bg-gradient-to-b from-paper/20 to-paper/90 p-4 py-10 sm:p-12">
-          <div className="ticket-shape w-full max-w-lg bg-panel p-6 text-on-panel sm:p-8">
-            <Lock aria-hidden className="size-7 text-ticket" />
-            <p className="label-type mt-3 text-3xl text-balance sm:text-4xl">See what customers hate, and what to charge</p>
+        <div className="relative col-start-1 row-start-1 grid place-items-center bg-linear-to-b from-paper/20 to-paper/80 p-4 py-10 sm:p-12">
+          <div className={cn(CARD, "w-full max-w-lg sm:p-8")}>
+            <Lock aria-hidden className="size-7 text-brand" />
+            <p className="type-h3 mt-4">See what customers hate, and what to charge</p>
             <ul className="mt-4 space-y-2">
               {BENEFITS.map((benefit) => (
                 <li key={benefit} className="flex gap-2">
-                  <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-ticket" />
+                  <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-brand" />
                   {benefit}
                 </li>
               ))}
             </ul>
-            <BillingButton plan="pro" reportId={reportId} variant="ticket" className="mt-6">
+            <BillingButton plan="pro" reportId={reportId}  className="mt-6">
               Unlock with Pro, ${PLANS.pro.priceUsd}/mo
             </BillingButton>
             <p className="mt-3 text-sm">
@@ -58,14 +60,14 @@ const BENEFITS = [
   "Your angle, plus three hooks for your ads",
 ];
 
-/** The shape of the suggested-price ticket, with no price in it. */
-function PlaceholderTicket() {
+/** The shape of the suggested-price card, with no price in it. */
+function PlaceholderPrice() {
   return (
-    <div className="ticket-shape space-y-4 self-start bg-ticket text-on-ticket p-5">
-      <div className="h-3 w-1/2 bg-ink/50" />
-      <div className="h-10 w-4/5 bg-ink" />
-      <div className="h-3 bg-ink/50" />
-      <div className="h-3 w-2/3 bg-ink/50" />
+    <div className="space-y-4 self-start rounded-3xl bg-brand p-5 text-on-brand">
+      <div className="h-3 w-1/2 bg-on-brand/50" />
+      <div className="h-10 w-4/5 bg-on-brand" />
+      <div className="h-3 bg-on-brand/50" />
+      <div className="h-3 w-2/3 bg-on-brand/50" />
     </div>
   );
 }

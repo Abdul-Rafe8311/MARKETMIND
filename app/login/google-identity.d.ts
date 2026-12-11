@@ -8,7 +8,7 @@ interface GoogleIdentity {
   }): void;
   renderButton(
     parent: HTMLElement,
-    options: { type: "standard"; theme: "outline"; size: "large"; text: "continue_with"; width: number },
+    options: { type: "standard"; theme: "outline"; size: "large"; shape: "pill"; text: "continue_with"; width: number },
   ): void;
   prompt(): void;
   cancel(): void;

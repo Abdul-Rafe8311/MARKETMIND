@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PageShell } from "@/components/page-shell";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { MarketSection } from "@/components/report/market-section";
-import { Notes } from "@/components/report/notes";
-import { ProductHeader } from "@/components/report/product-header";
+import { ReportHero } from "@/components/report/report-hero";
 import { SectionNav } from "@/components/report/section-nav";
 import { SourcesSection } from "@/components/report/sources-section";
-import { VerdictReveal } from "@/components/report/verdict-reveal";
 import { Button } from "@/components/ui/button";
+import { Section, SectionHeader } from "@/components/ui/section";
+import { tabClass } from "@/components/ui/tabs";
 import { PAID_SECTIONS } from "@/lib/report-sections";
 import { PLANS } from "@/lib/plans";
 import { findSample, SAMPLES, SAMPLES_DATE } from "@/lib/samples";
@@ -32,35 +31,52 @@ export default async function SamplePage({ params }: SamplePageProps) {
   const sample = findSample((await params).slug);
   if (!sample) notFound();
   const { verdict, score, result, insights, margin } = sample.report;
+  const { market, competitors } = result;
+  const { suggestedPrice } = insights.strategy;
 
   return (
-    <PageShell>
-      <p className="mb-6 bg-shelf p-4">
-        A real report from {SAMPLES_DATE}, with everything unlocked.{" "}
-        <Link href="/pricing" className="underline underline-offset-4">
+    <main>
+      <ReportHero
+        title={sample.name}
+        date={SAMPLES_DATE}
+        market={market}
+        verdict={verdict}
+        score={score}
+        reason={result.reason}
+        before={<SampleTabs current={sample.slug} />}
+      />
+      <SectionNav sections={PAID_SECTIONS} />
+      <MarketSection market={market} competitors={competitors} trend={result.trend} suggestedPrice={suggestedPrice} />
+      <CompetitorSection competitors={competitors} suggestedPrice={suggestedPrice} />
+      <InsightsSections insights={insights} margin={margin} />
+      <SourcesSection scans={result.scans} insights={insights} notes={result.notes} />
+      <Section tone="brand">
+        <SectionHeader title="Now try yours" intro={`You get ${PLANS.free.reports} free reports a month.`} />
+        <Button asChild size="lg">
+          <Link href="/dashboard">Research a product</Link>
+        </Button>
+      </Section>
+    </main>
+  );
+}
+
+/** Says it's a sample, and links to the others. */
+function SampleTabs({ current }: { current: string }) {
+  return (
+    <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <nav aria-label="Sample reports" className="flex max-w-full flex-wrap gap-1">
+        {SAMPLES.map(({ slug, name }) => (
+          <Link key={slug} href={`/sample/${slug}`} aria-current={slug === current ? "page" : undefined} className={tabClass(slug === current)}>
+            {name}
+          </Link>
+        ))}
+      </nav>
+      <p className="text-muted">
+        Real reports, with everything unlocked.{" "}
+        <Link href="/pricing" className="font-semibold text-ink underline underline-offset-4">
           See what each plan includes
         </Link>
       </p>
-      <ProductHeader
-        title={sample.name}
-        date={SAMPLES_DATE}
-        market={result.market}
-        image={result.competitors.find(({ image }) => image)?.image}
-      />
-      <SectionNav sections={PAID_SECTIONS} />
-      <VerdictReveal verdict={verdict} score={score} reason={result.reason} />
-      <MarketSection market={result.market} competitors={result.competitors} trend={result.trend} suggestedPrice={insights.strategy.suggestedPrice} />
-      <CompetitorSection competitors={result.competitors} suggestedPrice={insights.strategy.suggestedPrice} />
-      <InsightsSections insights={insights} margin={margin} />
-      <SourcesSection scans={result.scans} insights={insights} />
-      <Notes notes={result.notes} />
-      <div className="ticket-shape mt-14 bg-ticket p-6 text-on-ticket sm:p-8">
-        <p className="label-type text-3xl">Now try yours</p>
-        <p className="mt-2 mb-5">You get {PLANS.free.reports} free reports a month.</p>
-        <Button asChild>
-          <Link href="/dashboard">Research a product</Link>
-        </Button>
-      </div>
-    </PageShell>
+    </div>
   );
 }

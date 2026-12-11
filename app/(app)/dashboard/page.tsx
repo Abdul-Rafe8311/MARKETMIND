@@ -8,6 +8,7 @@ import { SavedPanel } from "@/components/app/saved-panel";
 import { StartResearch } from "@/components/app/start-research";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { unlockingPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
@@ -34,8 +35,8 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
   return (
     <PageShell>
       {unlocking && <UnlockingNotice plan={unlocking} />}
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="label-type text-4xl sm:text-5xl">Overview</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="type-h1">Overview</h1>
         <Button asChild>
           <Link href="/new">
             <Plus aria-hidden className="size-5" />
@@ -44,17 +45,17 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
         </Button>
       </div>
       {active.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-ticket bg-card p-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 tone-brand rounded-3xl p-5">
           <p className="font-semibold">Researching {active.length === 1 ? active[0].title : pluralise(active.length, "product")}</p>
-          <Button asChild variant="ticket">
+          <Button asChild >
             <Link href="/researching">Watch live</Link>
           </Button>
         </div>
       )}
-      <div className="mt-6 rounded-2xl border border-edge bg-linear-to-br from-hero to-card p-5 sm:p-8">
-        <h2 className="label-type mb-4 text-3xl text-balance sm:text-4xl">What do you want to sell?</h2>
+      <Card className="mt-6 sm:p-8">
+        <h2 className="type-h3 mb-4 ">What do you want to sell?</h2>
         <StartResearch profile={profile} query={q} />
-      </div>
+      </Card>
       <div className="mt-4">
         <DashboardStats profile={profile} stats={countReports(reports)} />
       </div>
@@ -70,7 +71,7 @@ function RecentReports({ reports, profile }: RecentReportsProps) {
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <section>
         <div className="flex items-center justify-between gap-4">
-          <h2 className="label-type text-3xl">Recent research</h2>
+          <h2 className="type-h3">Recent research</h2>
           <Link href="/reports" className="group inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline">
             See all {reports.length}
             <ArrowRight aria-hidden className="size-5 transition-transform duration-200 group-hover:translate-x-1" />

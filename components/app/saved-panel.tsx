@@ -5,7 +5,7 @@ import { includesPlan } from "@/lib/plans";
 import { loadSavedSafely } from "@/lib/saved";
 import type { ProfileRow } from "@/lib/supabase/types";
 import { formatPrice } from "@/lib/utils";
-import { Panel } from "./panel";
+import { Card } from "@/components/ui/card";
 
 const SHOWN = 3;
 
@@ -14,7 +14,7 @@ export async function SavedPanel({ profile: { id, plan } }: { profile: ProfileRo
   const isPaid = includesPlan(plan, "pro");
   const saved = isPaid ? await loadSavedSafely(id) : [];
   return (
-    <Panel title="Saved products">
+    <Card title="Saved products">
       {saved.length > 0 ? (
         <ul className="mt-4 space-y-3">
           {saved.slice(0, SHOWN).map(({ competitor }) => (
@@ -39,6 +39,6 @@ export async function SavedPanel({ profile: { id, plan } }: { profile: ProfileRo
         {saved.length > 0 ? `See all ${saved.length}` : "Saved products"}
         <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
       </Link>
-    </Panel>
+    </Card>
   );
 }

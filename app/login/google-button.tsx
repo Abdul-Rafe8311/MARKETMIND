@@ -42,6 +42,7 @@ export function GoogleButton({ clientId, nextPath }: { clientId: string; nextPat
       type: "standard",
       theme: "outline",
       size: "large",
+      shape: "pill",
       text: "continue_with",
       width: Math.min(MAX_BUTTON_WIDTH, container.current.clientWidth),
     });
@@ -64,7 +65,7 @@ export function GoogleButton({ clientId, nextPath }: { clientId: string; nextPat
     <div>
       <Script src="https://accounts.google.com/gsi/client" onReady={() => void showButton()} onError={() => setStatus("blocked")} />
       <div className="relative h-12" hidden={status === "blocked"}>
-        {status === "loading" && <Skeleton className="absolute inset-0 rounded-lg" />}
+        {status === "loading" && <Skeleton className="absolute inset-0 rounded-full" />}
         {/* Google's button is light. In a dark page the browser would box it in white. */}
         <div ref={container} className={cn("origin-top-left", status === "signing-in" && "pointer-events-none opacity-50")} style={{ colorScheme: "light", scale: SCALE, width: `${100 / SCALE}%` }} />
       </div>

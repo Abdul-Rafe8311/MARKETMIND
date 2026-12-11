@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/utils";
 type PricePoint = { day: string; median: number };
 
 export function PriceHistory({ points }: { points: PricePoint[] }) {
-  const tick = { fill: "var(--color-muted)", fontSize: 14 };
+  const tick = { fill: "var(--muted)", fontSize: 14 };
   return (
     <div className="mt-5 h-56">
       <ResponsiveContainer width="100%" height="100%">
@@ -21,7 +21,7 @@ export function PriceHistory({ points }: { points: PricePoint[] }) {
             width={64}
           />
           <Tooltip formatter={(value) => [formatPrice(Number(value)), "Median price"]} />
-          <Line dataKey="median" stroke="var(--color-ink)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
+          <Line dataKey="median" stroke="var(--ink)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

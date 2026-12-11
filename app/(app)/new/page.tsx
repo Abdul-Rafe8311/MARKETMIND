@@ -13,7 +13,7 @@ export default async function NewReportPage({ searchParams }: NewReportProps) {
   const [{ q = "" }, profile] = await Promise.all([searchParams, requireProfile()]);
   return (
     <PageShell>
-      <h1 className="label-type text-4xl text-balance sm:text-6xl">Should you sell it?</h1>
+      <h1 className="type-h1">Should you sell it?</h1>
       <p className="mt-3 max-w-[55ch] text-muted">Name a product or paste its link. The verdict takes about a minute.</p>
       <div className="mt-6">
         <StartResearch key={q} profile={profile} query={q} />
