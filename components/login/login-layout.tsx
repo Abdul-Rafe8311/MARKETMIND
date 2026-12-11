@@ -13,8 +13,10 @@ export function LoginLayout({ subtitle, className, children }: { subtitle: strin
     <div className="@container">
       <main className={cn("grid min-h-dvh grid-rows-[auto_1fr] @4xl:grid-cols-2 @4xl:grid-rows-1", className)}>
         <aside className="relative h-36 overflow-hidden bg-[#1a0a10] text-white @4xl:h-auto">
-          <ProductDither className="absolute inset-x-0 top-0 h-full @4xl:h-[76%]" />
-          <div aria-hidden className="absolute inset-x-0 top-[46%] hidden h-[30%] bg-linear-to-t from-[#1a0a10] to-transparent @4xl:block" />
+          {/* A faint dot texture, so any space the picture doesn't reach still has dots. It fades out toward the bottom. */}
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(#7a1f3d_1px,transparent_1.6px)] [background-size:7px_7px] opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+          <ProductDither className="absolute inset-0" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-[45%] bg-linear-to-t from-[#1a0a10]/95 via-[#1a0a10]/70 to-transparent @4xl:block" />
           <Link
             href="/"
             className="absolute top-4 left-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1a0a10]/70 pr-4 pl-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-[#1a0a10] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
