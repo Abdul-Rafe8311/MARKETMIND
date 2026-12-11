@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { PLANS } from "@/lib/plans";
 import type { Plan } from "@/lib/supabase/types";
 import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
 
 const FEATURES: Record<Plan, string[]> = {
   free: [`${PLANS.free.reports} reports a month`, "Basic GO, RISKY or NO-GO verdict", "Limited report details"],
@@ -28,18 +27,18 @@ export function PlanCards({ actions }: { actions: Record<Plan, ReactNode> }) {
   return (
     <>
       <div className="grid gap-5 lg:grid-cols-3 lg:items-center">
-        <Reveal>
+        <div>
           <PlanCard plan="free">{actions.free}</PlanCard>
-        </Reveal>
-        <Reveal index={1} className="relative">
+        </div>
+        <div className="relative">
           <div aria-hidden className="absolute inset-4 rounded-full bg-ticket/60 blur-3xl" />
           <PlanCard plan="pro" recommended>
             {actions.pro}
           </PlanCard>
-        </Reveal>
-        <Reveal index={2}>
+        </div>
+        <div>
           <PlanCard plan="max">{actions.max}</PlanCard>
-        </Reveal>
+        </div>
       </div>
       <p className="mt-6 text-muted">Every plan&apos;s verdict draws on Google Shopping, Amazon, TikTok and reviews.</p>
     </>

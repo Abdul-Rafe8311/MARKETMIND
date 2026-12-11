@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
 
 type SectionProps = { id?: string; className?: string; children: ReactNode };
 
@@ -15,9 +14,9 @@ export function Section({ id, className, children }: SectionProps) {
 
 export function SectionHeading({ title, className, children }: { title: string; className?: string; children?: ReactNode }) {
   return (
-    <Reveal className={cn("mb-12 flex flex-wrap items-end justify-between gap-x-16 gap-y-5 sm:mb-16", className)}>
+    <div className={cn("mb-12 flex flex-wrap items-end justify-between gap-x-16 gap-y-5 sm:mb-16", className)}>
       <h2 className="display-type max-w-[18ch] text-[clamp(2.5rem,5.6vw,4.75rem)] text-balance">{title}</h2>
       {children && <p className="max-w-[36ch] text-lg text-muted sm:text-xl">{children}</p>}
-    </Reveal>
+    </div>
   );
 }

@@ -12,7 +12,7 @@ export function FloatingBar({ children }: { children: ReactNode }) {
 
   return (
     <header className="sticky top-3 z-30 mx-auto mt-3 h-15 max-w-[1272px] px-3">
-      <div className="relative flex h-full items-center justify-between gap-2 rounded-2xl border border-ink/10 bg-paper/70 px-2 backdrop-blur-xl sm:px-3">
+      <div className="relative flex h-full items-center justify-between gap-2 rounded-2xl border border-ink/10 bg-paper/90 px-2 backdrop-blur-xl sm:px-3">
         <span
           aria-hidden
           className={cn(

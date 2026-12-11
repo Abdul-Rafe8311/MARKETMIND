@@ -46,7 +46,7 @@ export function AgentPanel({ stage, ref, children }: AgentPanelProps) {
             <Icon aria-hidden className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-sm leading-tight font-bold uppercase">{name}</h3>
+            <h3 className="text-[0.8rem] leading-tight font-bold uppercase">{name}</h3>
             <p className={cn("text-sm", state === "failed" ? "text-nogo" : "text-agent")}>{status}</p>
           </div>
           <StateMark state={state} />

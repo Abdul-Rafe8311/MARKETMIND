@@ -44,16 +44,12 @@ Sellers think in shelves and price tickets, so the product looks like a shop she
 **Landing `/`**
 ```
 ( [MarketMind]   How it works  Sample report  FAQ  Pricing  Sign in  [Start free] )   floats
-Know Before                         dithered tumbler, scanned,
-You Stock.                          with four findings pinned
-[ Product name or link ][Analyze Product]
-[Explore Sample Report]
----- demo: four agents work, then GO 82 (example data) ----
-Google Shopping | Amazon | TikTok | Reddit and reviews
-01 / 02 / 03, each sliding over the last
-Four agent cards, each with its own picture
----- a whole sample report in a window, tilts in ----
-Hunch versus MarketMind
+a dotted world map, lit from purple to blue, behind everything
+Know Before You Stock.      [ Product name or link ][Analyze Product]
+                            [Explore Sample Report]
+8 places | listings | reviews | 3 free reports
+---- four full-width bands, a floating device in each ----
+Laptop: a report | Phone: complaints | Sheet: rivals | Phone: verdict
 Free / Pro (recommended) / Max, then FAQ
 #### electric blue: Analyze Your First Product ####
 ```
@@ -64,15 +60,16 @@ Free / Pro (recommended) / Max, then FAQ
 
 - **Overview `/dashboard`:** the product box, total reports, reports left, the split of verdicts, recent research and saved products. With no reports left, the box becomes an upgrade card and keeps the typed product. A new user sees "Research your first product".
 - **New product research `/new`:** just the product box.
-- **Research history `/reports`:** every report as a card, with search, a verdict filter and sorting.
+- **Researching `/researching`:** every report in progress. Four connected agents (Research, Analysis, Writing, Decision), then the verdict. Every state comes from what the server has saved; `lib/workflow.ts` holds the rules.
+- **Research history `/reports`:** every finished report as a card, with search, a verdict filter and sorting.
 - **Saved products `/saved`:** competitors saved from reports. Pro and Max.
 - **Market trends `/trends`:** the user's own reports compared on TikTok views, reviews, listings and price. Never invented market data.
 - **Price watch `/watch`:** watched products. Max.
 - **Subscription `/subscription`, Settings `/settings`, Profile `/profile`:** plan and upgrades; CSV download, billing and privacy; email and sign out. `/account` redirects to Profile.
 
 **Report `/report/[id]`:** top to bottom
-1. Product name and verdict ticket. While running, the ticket area holds the agent timeline.
-2. While running: four agent cards (Google Shopping, Amazon, TikTok, Review Intelligence) feeding one verdict. Every state comes from what the server has saved; `lib/agent-progress.ts` holds the rules. When done: a section bar that stays at the top.
+1. Product name and verdict ticket. While running, it sends you to Researching.
+2. A section bar that stays at the top.
 3. Market: three numbers and the price shelf.
 4. Competitors: a price and reviews chart, then cards.
 5. Customer voice (Pro and Max)

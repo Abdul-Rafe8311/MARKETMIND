@@ -43,14 +43,21 @@
   --animate-scan: scan 1.6s ease-in-out infinite;
 
   --animate-lift: lift 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-drift: drift 18s ease-in-out infinite alternate;
-  --animate-sweep: sweep 5s ease-in-out infinite alternate;
 
+  --animate-float: float 7s ease-in-out infinite alternate;
   --animate-breathe: breathe 2.4s ease-in-out infinite alternate;
   --animate-blink: blink 1s steps(2, jump-none) infinite;
   --animate-travel: travel 2.6s linear infinite;
   --animate-fill-ring: fill-ring 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
+  @keyframes float {
+    from {
+      transform: translateY(12px) rotate(-0.6deg);
+    }
+    to {
+      transform: translateY(-14px) rotate(0.8deg);
+    }
+  }
   @keyframes breathe {
     from {
       opacity: 0.35;
@@ -84,19 +91,6 @@
   @keyframes lift {
     from {
       transform: translateY(110%);
-    }
-  }
-  @keyframes drift {
-    to {
-      transform: translate(-8%, 6%) scale(1.15);
-    }
-  }
-  @keyframes sweep {
-    from {
-      transform: translateY(-38%);
-    }
-    to {
-      transform: translateY(38%);
     }
   }
   @keyframes appear {

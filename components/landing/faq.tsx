@@ -4,7 +4,6 @@ import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
-import { Reveal } from "./reveal";
 
 const QUESTIONS = [
   {
@@ -40,14 +39,14 @@ const QUESTIONS = [
 export function Faq() {
   return (
     <section id="faq" className="mt-20 scroll-mt-24 sm:mt-32">
-      <Reveal className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+      <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <h2 className="display-type text-[clamp(2.5rem,5vw,4.25rem)] text-balance lg:sticky lg:top-28 lg:self-start">Questions, answered</h2>
         <div className="space-y-3">
           {QUESTIONS.map((item) => (
             <FaqItem key={item.question} {...item} />
           ))}
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

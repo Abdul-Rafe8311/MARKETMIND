@@ -111,6 +111,9 @@
   --hero: #0a1a44;
   --panel: #060c1d;
   --glow: #8fb4ff;
+  /* The hero map, from its west edge to its east. Split into numbers for the canvas to blend. */
+  --map-west: 206 92 214;
+  --map-east: 62 120 255;
   --agent-research: #3ee089;
   --agent-analysis: #f2dc4a;
   --agent-writing: #4db5ff;
