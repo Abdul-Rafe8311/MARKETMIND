@@ -13,7 +13,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
     <PageShell className="max-w-[1280px]">
       <BackToUsers />
       <h1 className="type-h1 mt-2 break-all">{user.email ?? "No email"}</h1>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ProfileFacts user={user} />
         <PlanFacts user={user} />
         <Suspense fallback={<Skeleton className="h-40 rounded-lg" />}>

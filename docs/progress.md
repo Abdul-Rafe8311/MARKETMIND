@@ -23,13 +23,12 @@ Updated Thu 10 Dec 2026. **Deadline: Sun 13 Dec 2026, 15:08 PKT.**
 | Mock mode and fixtures | Built. No credits spent while developing |
 | First real report | Done: portable blender, 51 seconds, all 9 sources. Realtime, paywall, access rules, limits and PDF checked on the live database |
 | Database | 0001, 0002 and 0004 applied. Both migrations and the access rules pass on an in-memory Postgres |
-| Admin panel (epic, five stories 12 to 16) | Built and tested, local only. Users list, user detail, plan override, reset usage, extra reports, audit log. Admin checked on the server and in middleware; non-admins get a 404 |
+| Admin panel (epic, five stories 12 to 16) | Built and tested, local only. Users list, user detail, plan override, reset usage, extra reports, audit log. Admin checked on the server and in middleware; non-admins get a 404. Checked in a browser at 1280px and 390px against a stand-in database |
 | Checks | Build and lint clean, 200 tests pass, 2 live Groq tests skipped unless `LIVE_TESTS=true` |
 
 ## Still open
 
 - **Run `supabase/migrations/0006_admin.sql`** in the Supabase SQL editor, after 0005. It makes `abdul.rafe8311@gmail.com` the only admin. If that account doesn't exist yet when it runs, sign up first and run the `update public.profiles set is_admin = true ...` line again.
-- **The admin panel hasn't been looked at in a browser.** The tests cover the database and the server code; a visual check at desktop and phone width is still to do.
 - **Only three sample reports exist**, so three of the six "Trending checks" tiles have no verdict. Three more entries in `lib/samples.ts` fill them.
 - **Run `supabase/migrations/0003_report_costs.sql`** in the Supabase SQL editor. Until then report costs only reach the server log.
 - **The new Amazon scraper hasn't run for real.** Check Amazon listings on the next live report.
