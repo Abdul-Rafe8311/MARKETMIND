@@ -2,7 +2,7 @@ import { CountUp } from "@/components/landing/count-up";
 import { VERDICT_FILL } from "@/components/report/verdict-badge";
 import { Card } from "@/components/ui/card";
 import { StatTile } from "@/components/ui/stat-tile";
-import { nextPlan, PLANS, reportsLeft } from "@/lib/plans";
+import { monthlyLimit, nextPlan, reportsLeft } from "@/lib/plans";
 import type { ReportStats } from "@/lib/report-stats";
 import { VERDICTS } from "@/lib/schemas/report";
 import type { ProfileRow } from "@/lib/supabase/types";
@@ -28,7 +28,7 @@ export function DashboardStats({ profile, stats }: { profile: ProfileRow; stats:
 function ReportsLeft({ profile }: { profile: ProfileRow }) {
   const { plan, quota_resets_at } = profile;
   const left = reportsLeft(profile);
-  const total = PLANS[plan].reports;
+  const total = monthlyLimit(profile);
   const resets = Date.parse(quota_resets_at) > Date.now();
   return (
     <StatTile

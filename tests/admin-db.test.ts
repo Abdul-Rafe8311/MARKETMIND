@@ -79,7 +79,14 @@ describe("the users list", () => {
     const rows = await list();
     expect(rows).toHaveLength(3);
     const buyer = rows.find((row) => row.id === USER);
-    expect(buyer).toMatchObject({ email: "buyer@example.com", name: "Sam Seller", provider: "email", effective_plan: "free", total_reports: 1, reports_used: 1 });
+    expect(buyer).toMatchObject({
+      email: "buyer@example.com",
+      name: "Sam Seller",
+      provider: "email",
+      effective_plan: "free",
+      total_reports: 1,
+      reports_used: 1,
+    });
     expect(rows.find((row) => row.id === ADMIN)).toMatchObject({ name: "Abdul", provider: "google", is_admin: true });
     expect(rows.every((row) => Number(row.total_count) === 3)).toBe(true);
   });
@@ -129,7 +136,120 @@ describe("the overview", () => {
 });
 
 describe("who may read it", () => {
-  it.each(["select public.admin_overview()", "select * from public.admin_list_users('', 'joined', true, 25, 0)"])("browsers can't run %s", async (sql) => {
-    await expect(queryAs(ADMIN, sql)).rejects.toThrow("permission denied");
+  it.each(["select public.admin_overview()", "select * from public.admin_list_users('', 'joined', true, 25, 0)"])(
+    "browsers can't run %s",
+    async (sql) => {
+      await expect(queryAs(ADMIN, sql)).rejects.toThrow("permission denied");
+    },
+  );
+});
+
+const call = async (sql: string, params: unknown[]) => (await db.query<Row>(sql, params)).rows[0];
+const profile = async (id: string) => (await db.query<Row>("select * from public.profiles where id = $1", [id])).rows[0];
+const tomorrow = () => new Date(Date.now() + 86_400_000).toISOString();
+
+describe("changing a plan by hand", () => {
+  it("is refused for anyone who isn't an admin, and leaves no trace", async () => {
+    await expect(db.query("select public.admin_set_plan($1, $1, 'max', null, 'gift')", [USER])).rejects.toThrow("Not an admin");
+    await expect(db.query("select public.admin_reset_usage($1, $1, '')", [USER])).rejects.toThrow("Not an admin");
+    await expect(db.query("select public.admin_add_reports($1, $1, 5, '')", [USER])).rejects.toThrow("Not an admin");
+    expect((await profile(USER)).plan_override).toBeNull();
+    expect((await db.query("select * from public.admin_audit_log")).rows).toEqual([]);
+  });
+
+  it("needs a note, a real plan and a future end date", async () => {
+    await expect(db.query("select public.admin_set_plan($1, $2, 'pro', null, '  ')", [ADMIN, USER])).rejects.toThrow("Add a note");
+    await expect(db.query("select public.admin_set_plan($1, $2, 'gold', null, 'x')", [ADMIN, USER])).rejects.toThrow("Choose Free, Pro or Max");
+    await expect(db.query("select public.admin_set_plan($1, $2, 'pro', now() - interval '1 day', 'x')", [ADMIN, USER])).rejects.toThrow("future");
+    await expect(db.query("select public.admin_set_plan($1, 'dddddddd-0000-4000-8000-000000000004', 'pro', null, 'x')", [ADMIN])).rejects.toThrow(
+      "No such user",
+    );
+  });
+
+  it("sets the override: the person gets that plan, Stripe's plan stays, and the audit row says before and after", async () => {
+    await call("select public.admin_set_plan($1, $2, 'max', $3, ' a gift ')", [ADMIN, USER, tomorrow()]);
+    expect(await profile(USER)).toMatchObject({ plan: "free", plan_override: "max", plan_override_note: "a gift" });
+    expect((await call("select public.effective_plan(p) as plan from public.profiles p where id = $1", [USER])).plan).toBe("max");
+    const audit = await call("select * from public.admin_audit_log where action = 'plan_override_set'", []);
+    expect(audit).toMatchObject({ admin_id: ADMIN, target_user_id: USER, note: "a gift" });
+    expect(audit.before).toMatchObject({ plan_override: null, effective_plan: "free" });
+    expect(audit.after).toMatchObject({ plan_override: "max", effective_plan: "max" });
+  });
+
+  it("an override that has ended no longer counts", async () => {
+    await db.query("update public.profiles set plan_override_until = now() - interval '1 minute' where id = $1", [USER]);
+    expect((await call("select public.effective_plan(p) as plan from public.profiles p where id = $1", [USER])).plan).toBe("free");
+    await db.query("update public.profiles set plan_override_until = null where id = $1", [USER]);
+  });
+
+  it("changes the limit: Max allows 50, Free allows 3, and an ended override goes back", async () => {
+    await db.query("update public.profiles set reports_used = 20 where id = $1", [USER]);
+    expect((await call("select public.start_report($1, 'ice roller') as id", [USER])).id).not.toBeNull();
+    await db.query("update public.profiles set plan_override = null where id = $1", [USER]);
+    expect((await call("select public.start_report($1, 'ice roller') as id", [USER])).id).toBeNull();
+  });
+
+  it("opens the paid sections and Price watch to the person, and closes them again", async () => {
+    await db.query("update public.profiles set plan_override = 'max', reports_used = 0 where id = $1", [USER]);
+    const { id: reportId } = await call("select public.start_report($1, 'ice roller') as id", [USER]);
+    await db.query("select public.complete_report($1, 'GO', 80, '{}', '{}', '{}')", [reportId]);
+    await db.query("insert into public.price_watches (report_id, product) values ($1, 'ice roller')", [reportId]);
+    expect((await queryAs(USER, "select * from public.report_insights")).rows).toHaveLength(1);
+    expect((await queryAs(USER, "select * from public.price_watches")).rows).toHaveLength(1);
+    expect((await db.query("select * from public.due_price_watches(10)")).rows).toHaveLength(1);
+
+    await db.query("update public.profiles set plan_override = null where id = $1", [USER]);
+    expect((await queryAs(USER, "select * from public.report_insights")).rows).toEqual([]);
+    expect((await queryAs(USER, "select * from public.price_watches")).rows).toEqual([]);
+    expect((await db.query("select * from public.due_price_watches(10)")).rows).toEqual([]);
+  });
+
+  it("removing the override is logged too", async () => {
+    await call("select public.admin_set_plan($1, $2, 'pro', null, 'trial')", [ADMIN, USER]);
+    await call("select public.admin_set_plan($1, $2, null, null, '')", [ADMIN, USER]);
+    expect((await profile(USER)).plan_override).toBeNull();
+    const { rows } = await db.query<{ action: string }>("select action from public.admin_audit_log order by created_at, id");
+    expect(rows.map((row) => row.action)).toEqual(expect.arrayContaining(["plan_override_set", "plan_override_cleared"]));
+  });
+});
+
+describe("usage and extra reports", () => {
+  it("reset sets the month's count to zero", async () => {
+    await db.query("update public.profiles set reports_used = 3 where id = $1", [USER]);
+    await call("select public.admin_reset_usage($1, $2, 'reset')", [ADMIN, USER]);
+    expect((await profile(USER)).reports_used).toBe(0);
+    expect((await call("select * from public.admin_audit_log where action = 'usage_reset'", [])).before).toMatchObject({ reports_used: 3 });
+  });
+
+  it("extra reports raise this month's limit, and end with the month", async () => {
+    await db.query("update public.profiles set reports_used = 3, bonus_reports = 0 where id = $1", [USER]);
+    expect((await call("select public.start_report($1, 'ice roller') as id", [USER])).id).toBeNull();
+    await call("select public.admin_add_reports($1, $2, 2, 'sorry')", [ADMIN, USER]);
+    expect((await call("select public.start_report($1, 'ice roller') as id", [USER])).id).not.toBeNull();
+    expect((await call("select public.start_report($1, 'ice roller') as id", [USER])).id).not.toBeNull();
+    expect((await call("select public.start_report($1, 'ice roller') as id", [USER])).id).toBeNull();
+    await db.query("update public.profiles set quota_resets_at = now() - interval '1 day' where id = $1", [USER]);
+    await call("select public.start_report($1, 'ice roller') as id", [USER]);
+    expect(await profile(USER)).toMatchObject({ bonus_reports: 0, reports_used: 1 });
+  });
+
+  it("takes a sensible number of reports", async () => {
+    await expect(db.query("select public.admin_add_reports($1, $2, 0, '')", [ADMIN, USER])).rejects.toThrow("between 1 and 500");
+    await expect(db.query("select public.admin_add_reports($1, $2, 501, '')", [ADMIN, USER])).rejects.toThrow("between 1 and 500");
+  });
+});
+
+describe("who may change things", () => {
+  it.each(["admin_set_plan", "admin_reset_usage", "admin_add_reports"])("browsers can't run %s", async (name) => {
+    const args = {
+      admin_set_plan: `'${ADMIN}', '${USER}', 'max', null, 'x'`,
+      admin_reset_usage: `'${ADMIN}', '${USER}', ''`,
+      admin_add_reports: `'${ADMIN}', '${USER}', 5, ''`,
+    };
+    await expect(queryAs(ADMIN, `select public.${name}(${args[name as keyof typeof args]})`)).rejects.toThrow("permission denied");
+  });
+
+  it("nobody reads the audit table from a browser", async () => {
+    await expect(queryAs(ADMIN, "select * from public.admin_audit_log")).rejects.toThrow("permission denied");
   });
 });

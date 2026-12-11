@@ -73,6 +73,16 @@ export type SavedCompetitorRow = {
 
 type ReportCostRow = { report_id: string; apify_usd: number; runs: Json; created_at: string };
 type CacheRow = { key: string; source: string; data: Json; expires_at: string };
+type AuditRow = {
+  id: string;
+  admin_id: string | null;
+  target_user_id: string | null;
+  action: "plan_override_set" | "plan_override_cleared" | "usage_reset" | "reports_added";
+  before: Json;
+  after: Json;
+  note: string | null;
+  created_at: string;
+};
 type StripeEventRow = { id: string; created_at: string };
 
 type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
@@ -91,6 +101,7 @@ export type Database = {
       report_costs: Table<ReportCostRow>;
       cache: Table<CacheRow>;
       stripe_events: Table<StripeEventRow>;
+      admin_audit_log: Table<AuditRow>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -101,6 +112,12 @@ export type Database = {
       };
       due_price_watches: { Args: { p_limit: number }; Returns: PriceWatchRow[] };
       fail_report: { Args: { p_report_id: string }; Returns: undefined };
+      admin_set_plan: {
+        Args: { p_admin: string; p_user: string; p_plan: Plan | null; p_until: string | null; p_note: string | null };
+        Returns: Json;
+      };
+      admin_reset_usage: { Args: { p_admin: string; p_user: string; p_note: string | null }; Returns: Json };
+      admin_add_reports: { Args: { p_admin: string; p_user: string; p_count: number; p_note: string | null }; Returns: Json };
       admin_overview: { Args: Record<string, never>; Returns: Json };
       admin_list_users: {
         Args: { p_search: string; p_sort: string; p_desc: boolean; p_limit: number; p_offset: number; p_user_id?: string };

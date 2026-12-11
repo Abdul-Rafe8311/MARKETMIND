@@ -1,10 +1,7 @@
-import { PLANS } from "@/lib/plans";
-import type { Plan } from "@/lib/supabase/types";
 import { cn, pluralise } from "@/lib/utils";
 
 /** How much of this month's reports are left. */
-export function ReportsMeter({ plan, left }: { plan: Plan; left: number }) {
-  const total = PLANS[plan].reports;
+export function ReportsMeter({ total, left }: { total: number; left: number }) {
   return (
     <div>
       <p className="mt-3 flex items-end gap-2">

@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { effectivePlan } from "./plans";
 import { createAdminSupabase } from "./supabase/admin";
 import { getUser } from "./supabase/server";
 import type { ProfileRow } from "./supabase/types";
@@ -35,7 +36,11 @@ export function loadProfile(userId: string): Promise<ProfileRow> {
 }
 
 /** Read once per request, however many components ask. */
-export const requireProfile = cache(async (): Promise<ProfileRow> => loadProfile(await requireUserId()));
+export const requireProfile = cache(async (): Promise<ProfileRow> => {
+  const profile = await loadProfile(await requireUserId());
+  // Every page sees the plan the person gets, which an admin's override may change. Checked on each read, so an end date holds.
+  return { ...profile, plan: effectivePlan(profile) };
+});
 
 /** Whether to show the Admin link. A convenience only: the admin pages check the database themselves. */
 export async function showAdminLink(userId: string): Promise<boolean> {

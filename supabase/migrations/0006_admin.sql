@@ -108,3 +108,185 @@ revoke execute on function public.admin_overview() from public, anon, authentica
 revoke execute on function public.admin_list_users(text, text, boolean, integer, integer, uuid) from public, anon, authenticated;
 grant execute on function public.admin_overview() to service_role;
 grant execute on function public.admin_list_users(text, text, boolean, integer, integer, uuid) to service_role;
+
+-- 4. Changing a plan, usage or credits ---------------------------------------
+-- Each function checks the caller is an admin, changes the row and writes the audit row in one go.
+
+create table public.admin_audit_log (
+  id uuid primary key default gen_random_uuid(),
+  admin_id uuid references public.profiles (id) on delete set null,
+  target_user_id uuid references public.profiles (id) on delete set null,
+  action text not null check (action in ('plan_override_set', 'plan_override_cleared', 'usage_reset', 'reports_added')),
+  before jsonb not null,
+  after jsonb not null,
+  note text,
+  created_at timestamptz not null default now()
+);
+create index admin_audit_log_created_idx on public.admin_audit_log (created_at desc);
+
+alter table public.admin_audit_log enable row level security;
+revoke all on public.admin_audit_log from anon, authenticated;
+grant all on public.admin_audit_log to service_role;
+
+-- The numbers an admin change can move, for the audit row.
+create function public.admin_snapshot(p public.profiles) returns jsonb
+language sql stable set search_path = '' as $$
+  select jsonb_build_object(
+    'plan', p.plan, 'plan_override', p.plan_override, 'plan_override_until', p.plan_override_until,
+    'plan_override_note', p.plan_override_note, 'effective_plan', public.effective_plan(p),
+    'reports_used', p.reports_used, 'bonus_reports', p.bonus_reports
+  );
+$$;
+
+-- Sets the plan someone gets, whatever Stripe says. A null plan removes the override.
+create function public.admin_set_plan(p_admin uuid, p_user uuid, p_plan text, p_until timestamptz, p_note text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_row public.profiles;
+  v_before jsonb;
+begin
+  perform public.assert_admin(p_admin);
+  if p_plan is not null and p_plan not in ('free', 'pro', 'max') then
+    raise exception 'Choose Free, Pro or Max.' using errcode = '22023';
+  end if;
+  if p_plan is not null and btrim(coalesce(p_note, '')) = '' then
+    raise exception 'Add a note saying why.' using errcode = '22023';
+  end if;
+  if p_plan is not null and p_until is not null and p_until <= now() then
+    raise exception 'The end date must be in the future.' using errcode = '22023';
+  end if;
+
+  select * into v_row from public.profiles where id = p_user for update;
+  if not found then
+    raise exception 'No such user.' using errcode = 'P0002';
+  end if;
+  v_before := public.admin_snapshot(v_row);
+
+  update public.profiles
+  set plan_override = p_plan,
+    plan_override_until = case when p_plan is null then null else p_until end,
+    plan_override_note = case when p_plan is null then null else btrim(p_note) end
+  where id = p_user
+  returning * into v_row;
+
+  insert into public.admin_audit_log (admin_id, target_user_id, action, before, after, note)
+  values (p_admin, p_user, case when p_plan is null then 'plan_override_cleared' else 'plan_override_set' end,
+    v_before, public.admin_snapshot(v_row), nullif(btrim(coalesce(p_note, '')), ''));
+  return public.admin_snapshot(v_row);
+end;
+$$;
+
+-- Starts this month's count again from zero.
+create function public.admin_reset_usage(p_admin uuid, p_user uuid, p_note text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_row public.profiles;
+  v_before jsonb;
+begin
+  perform public.assert_admin(p_admin);
+  select * into v_row from public.profiles where id = p_user for update;
+  if not found then
+    raise exception 'No such user.' using errcode = 'P0002';
+  end if;
+  v_before := public.admin_snapshot(v_row);
+
+  update public.profiles set reports_used = 0 where id = p_user returning * into v_row;
+
+  insert into public.admin_audit_log (admin_id, target_user_id, action, before, after, note)
+  values (p_admin, p_user, 'usage_reset', v_before, public.admin_snapshot(v_row), nullif(btrim(coalesce(p_note, '')), ''));
+  return public.admin_snapshot(v_row);
+end;
+$$;
+
+-- Adds reports for the rest of this month. They end with the month, like the count.
+create function public.admin_add_reports(p_admin uuid, p_user uuid, p_count integer, p_note text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_row public.profiles;
+  v_before jsonb;
+begin
+  perform public.assert_admin(p_admin);
+  if p_count is null or p_count < 1 or p_count > 500 then
+    raise exception 'Choose between 1 and 500 reports.' using errcode = '22023';
+  end if;
+  select * into v_row from public.profiles where id = p_user for update;
+  if not found then
+    raise exception 'No such user.' using errcode = 'P0002';
+  end if;
+  v_before := public.admin_snapshot(v_row);
+
+  update public.profiles set bonus_reports = bonus_reports + p_count where id = p_user returning * into v_row;
+
+  insert into public.admin_audit_log (admin_id, target_user_id, action, before, after, note)
+  values (p_admin, p_user, 'reports_added', v_before, public.admin_snapshot(v_row), nullif(btrim(coalesce(p_note, '')), ''));
+  return public.admin_snapshot(v_row);
+end;
+$$;
+
+revoke execute on function public.admin_snapshot(public.profiles) from public, anon, authenticated;
+revoke execute on function public.admin_set_plan(uuid, uuid, text, timestamptz, text) from public, anon, authenticated;
+revoke execute on function public.admin_reset_usage(uuid, uuid, text) from public, anon, authenticated;
+revoke execute on function public.admin_add_reports(uuid, uuid, integer, text) from public, anon, authenticated;
+grant execute on function public.admin_snapshot(public.profiles) to service_role;
+grant execute on function public.admin_set_plan(uuid, uuid, text, timestamptz, text) to service_role;
+grant execute on function public.admin_reset_usage(uuid, uuid, text) to service_role;
+grant execute on function public.admin_add_reports(uuid, uuid, integer, text) to service_role;
+
+-- 5. The plan someone gets, everywhere the database decides ------------------
+
+-- The paywall rules. Row-level security calls this as the signed-in user.
+create or replace function public.owns_report_on_plan(p_report_id uuid, p_plans text[]) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (
+    select 1
+    from public.reports r
+    join public.profiles p on p.id = r.user_id
+    where r.id = p_report_id and r.user_id = (select auth.uid()) and public.effective_plan(p) = any (p_plans)
+  );
+$$;
+
+-- Price watch checks run for Max users, however they got Max.
+create or replace function public.due_price_watches(p_limit integer) returns setof public.price_watches
+language sql stable set search_path = '' as $$
+  select w.*
+  from public.price_watches w
+  join public.reports r on r.id = w.report_id
+  join public.profiles p on p.id = r.user_id
+  where public.effective_plan(p) = 'max'
+  order by w.last_checked_at nulls first
+  limit p_limit;
+$$;
+
+-- Spends one report and creates it. The limit is the plan's plus any reports an admin added this month.
+create or replace function public.start_report(p_user_id uuid, p_query text) returns uuid
+language plpgsql set search_path = '' as $$
+declare
+  v_report_id uuid;
+begin
+  -- Moves on by whole months, so the reset day stays the same. Added reports end with the month.
+  update public.profiles
+  set reports_used = 0,
+    bonus_reports = 0,
+    quota_resets_at = quota_resets_at + make_interval(months => (
+      extract(year from age(now(), quota_resets_at)) * 12
+      + extract(month from age(now(), quota_resets_at)) + 1
+    )::integer)
+  where id = p_user_id and quota_resets_at <= now();
+
+  update public.profiles p
+  set reports_used = p.reports_used + 1
+  where p.id = p_user_id
+    and p.reports_used < case public.effective_plan(p) when 'max' then 50 when 'pro' then 20 else 3 end + p.bonus_reports;
+  if not found then
+    return null;
+  end if;
+
+  insert into public.reports (user_id, query) values (p_user_id, p_query)
+  returning id into v_report_id;
+
+  insert into public.report_steps (report_id, agent)
+  select v_report_id, unnest(array['search', 'competitors', 'reviews', 'strategist']);
+
+  return v_report_id;
+end;
+$$;

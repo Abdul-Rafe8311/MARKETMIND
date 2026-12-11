@@ -32,6 +32,15 @@ export function effectivePlan({ plan, plan_override, plan_override_until }: Plan
   return active ? plan_override : plan;
 }
 
+/** Whether the plan was set by hand rather than bought, and until when. */
+export function manualPlan(
+  { plan_override, plan_override_until }: Pick<ProfileRow, "plan_override" | "plan_override_until">,
+  now = Date.now(),
+): { until: string | null } | null {
+  const active = plan_override !== null && (plan_override_until === null || Date.parse(plan_override_until) > now);
+  return active ? { until: plan_override_until } : null;
+}
+
 type Quota = Pick<ProfileRow, "plan" | "reports_used" | "bonus_reports" | "quota_resets_at">;
 
 /** The most reports a month allows: the plan's, plus any the admin added. */

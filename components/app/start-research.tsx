@@ -1,5 +1,5 @@
 import { ResearchForm } from "@/components/research-form";
-import { nextPlan, PLANS, reportsLeft } from "@/lib/plans";
+import { monthlyLimit, nextPlan, PLANS, reportsLeft } from "@/lib/plans";
 import type { ProfileRow } from "@/lib/supabase/types";
 import { formatDate } from "@/lib/utils";
 import { UpgradeButton } from "./upgrade-button";
@@ -16,7 +16,7 @@ function OutOfReports({ profile, query }: { profile: ProfileRow; query: string }
   if (plan === "max") {
     return (
       <p className="rounded-2xl bg-shelf p-5">
-        You&apos;ve used all {PLANS.max.reports} reports this month. You get {PLANS.max.reports} more on {resetDay}.
+        You&apos;ve used all {monthlyLimit(profile)} reports this month. You get {PLANS.max.reports} more on {resetDay}.
       </p>
     );
   }
@@ -25,7 +25,7 @@ function OutOfReports({ profile, query }: { profile: ProfileRow; query: string }
   return (
     <div className="tone-brand rounded-3xl p-5 sm:p-8">
       <p className="type-h3">
-        {query ? `Go ${name} to research ${query}` : `You've used this month's ${PLANS[plan].reports} ${plan === "free" ? "free " : ""}reports`}
+        {query ? `Go ${name} to research ${query}` : `You've used this month's ${monthlyLimit(profile)} ${plan === "free" ? "free " : ""}reports`}
       </p>
       <p className="mt-2 max-w-[60ch]">
         {next === "pro"

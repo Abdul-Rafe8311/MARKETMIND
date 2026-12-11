@@ -7,7 +7,7 @@ import { estimateMargin, verdictFor } from "@/agents/strategist";
 import { safeNextPath } from "@/lib/paths";
 import { competitorSchema, type Competitor } from "@/lib/schemas/report";
 import type { Plan } from "@/lib/supabase/types";
-import { includesPlan, reportsLeft, unlockingPlan } from "@/lib/plans";
+import { effectivePlan, includesPlan, manualPlan, monthlyLimit, reportsLeft, unlockingPlan } from "@/lib/plans";
 import { pdfText } from "@/lib/pdf-text";
 import { describePriceChange } from "@/lib/price-change";
 import { marketplaceOf, parsePrice } from "@/lib/serper";
@@ -214,4 +214,33 @@ describe("where sign-in returns to", () => {
   );
 
   it("keeps a path on this site", () => expect(safeNextPath("/dashboard?q=ice")).toBe("/dashboard?q=ice"));
+});
+
+describe("plans set by hand", () => {
+  const now = Date.parse("2026-12-10");
+  const base = { plan: "free" as Plan, plan_override: null, plan_override_until: null };
+
+  it("an override beats Stripe's plan until it ends", () => {
+    expect(effectivePlan(base, now)).toBe("free");
+    expect(effectivePlan({ ...base, plan_override: "max" }, now)).toBe("max");
+    expect(effectivePlan({ ...base, plan_override: "max", plan_override_until: "2027-01-01T00:00:00Z" }, now)).toBe("max");
+    expect(effectivePlan({ ...base, plan_override: "max", plan_override_until: "2026-12-01T00:00:00Z" }, now)).toBe("free");
+  });
+
+  it("an override can lower a plan too", () => {
+    expect(effectivePlan({ plan: "max", plan_override: "free", plan_override_until: null }, now)).toBe("free");
+  });
+
+  it("extra reports add to this month's limit and end with the month", () => {
+    const quota = { plan: "pro" as Plan, reports_used: 20, bonus_reports: 5, quota_resets_at: "2027-01-01" };
+    expect(monthlyLimit(quota, now)).toBe(25);
+    expect(reportsLeft(quota, now)).toBe(5);
+    expect(reportsLeft({ ...quota, quota_resets_at: "2026-12-01" }, now)).toBe(20);
+  });
+
+  it("knows when a plan was set by hand", () => {
+    expect(manualPlan(base, now)).toBeNull();
+    expect(manualPlan({ ...base, plan_override: "pro" }, now)).toEqual({ until: null });
+    expect(manualPlan({ ...base, plan_override: "pro", plan_override_until: "2026-12-01T00:00:00Z" }, now)).toBeNull();
+  });
 });
