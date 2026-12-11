@@ -52,6 +52,17 @@ export function SiteFooter() {
           ))}
         </div>
         <p className="mt-10 text-sm text-on-panel/75">Estimates from public data. Check the numbers before you buy stock.</p>
+        <p className="text-sm text-on-panel/75">
+          Warehouse photo from{" "}
+          <a
+            href="https://unsplash.com/s/photos/warehouse"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center underline underline-offset-4 focus-visible:outline-ticket"
+          >
+            Unsplash
+          </a>
+        </p>
         <p aria-hidden className="label-type mt-8 -mb-[0.16em] bg-linear-to-b from-ticket to-panel bg-clip-text text-[min(19vw,16.4rem)] whitespace-nowrap text-transparent">
           MarketMind
         </p>

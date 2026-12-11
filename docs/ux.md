@@ -43,11 +43,13 @@ Sellers think in shelves and price tickets, so the product looks like a shop she
 
 **Landing `/`**
 ```
-( [MarketMind]   How it works  Sample report  FAQ  Pricing  Sign in  [Start free] )   floats
-a dotted world map, lit from purple to blue, behind everything
-Know Before You Stock.      [ Product name or link ][Analyze Product]
-                            [Explore Sample Report]
-8 places | listings | reviews | 3 free reports
+[MarketMind]    How it works  Pricing  Samples    (Log in) (Start free)   clear, then glass
+a dithered warehouse behind everything, drifting slower than the page
+            Know if it'll sell
+            before you stock it.
+   (Check a product free) (See a sample report)
+Data from   Amazon  Google Shopping  Walmart  eBay ...   slides, pauses on hover
+---- a real report in a browser window, rising ----
 ---- four full-width bands, a floating device in each ----
 Laptop: a report | Phone: complaints | Sheet: rivals | Phone: verdict
 Free / Pro (recommended) / Max, then FAQ
