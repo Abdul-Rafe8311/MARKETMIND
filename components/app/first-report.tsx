@@ -14,7 +14,7 @@ export function FirstReport() {
           <li key={product}>
             <Link
               href={`/new?q=${encodeURIComponent(product)}`}
-              className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-semibold text-on-brand transition hover:bg-brand/85"
+              className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-semibold text-on-brand transition hover:bg-brand-hover"
             >
               {product}
             </Link>

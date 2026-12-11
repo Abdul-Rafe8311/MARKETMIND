@@ -1,6 +1,8 @@
 /*
  * Every colour on the site. A tone sets them for everything inside it, so a component looks right on any background.
  *   paper, ink        background and its text      brand, on-brand   the accent, and text on it
+ *   brand-hover       a pressed or hovered brand   accent            borders and subtle highlights
+ *   rose              a muted tint, never a main colour   deepest   the darkest background
  *   shelf, line       recessed areas, borders      muted             secondary text
  *   go, risky, nogo   a verdict as text            *-fill, on-*      a verdict as a filled badge
  */
@@ -10,21 +12,25 @@
   .tone-blush {
     color-scheme: light;
     --paper: #ffffff;
-    --ink: #2b0d16;
+    --ink: #2a0610;
     --shelf: #fbf1f2;
     --line: #ecdade;
     --muted: #6f545b;
-    --brand: #7a1029;
+    --brand: #5c0f24;
+    --brand-hover: #4a0a1c;
     --on-brand: #ffffff;
+    --accent: #8a2a45;
+    --rose: #b9707f;
+    --deepest: #1a0409;
     --card: #ffffff;
-    --glow: #7a1029;
+    --glow: #5c0f24;
     --go: #0a7a48;
     --risky: #965000;
     --nogo: #d11f2f;
     --go-fill: #0a7a48;
     --on-go: #ffffff;
     --risky-fill: #f2a51e;
-    --on-risky: #2b0d16;
+    --on-risky: #2a0610;
     --nogo-fill: #d11f2f;
     --on-nogo: #ffffff;
   }
@@ -37,38 +43,40 @@
   .tone-brand,
   .tone-deep {
     color-scheme: dark;
-    --paper: #7a1029;
+    --paper: #5c0f24;
     --ink: #ffffff;
-    --shelf: #8a1f38;
-    --line: #a04a5e;
-    --muted: #f4d3da;
+    --shelf: #6e1a31;
+    --line: #8a2a45;
+    --muted: #e3c9cf;
     --brand: #ffffff;
-    --on-brand: #7a1029;
-    --card: #8a1f38;
-    --glow: #f7bdc9;
+    --brand-hover: #ecdde1;
+    --on-brand: #5c0f24;
+    --accent: #ffffff;
+    --card: #6e1a31;
+    --glow: #b9707f;
     --go: #7be0ab;
     --risky: #ffc868;
     --nogo: #ffa79b;
     --go-fill: #7be0ab;
-    --on-go: #2b0d16;
+    --on-go: #2a0610;
     --risky-fill: #ffc868;
-    --on-risky: #2b0d16;
+    --on-risky: #2a0610;
     --nogo-fill: #ffa79b;
-    --on-nogo: #2b0d16;
+    --on-nogo: #2a0610;
   }
 
   .tone-deep {
-    --paper: #3a0714;
-    --shelf: #4a0d1d;
-    --line: #6b2537;
-    --muted: #e6c1c9;
-    --on-brand: #3a0714;
-    --card: #4a0d1d;
+    --paper: #2a0610;
+    --shelf: #3b0a18;
+    --line: #5a1a2c;
+    --muted: #d9bcc3;
+    --on-brand: #2a0610;
+    --card: #3b0a18;
     --agent-research: #7be0ab;
     --agent-analysis: #ffd97a;
-    --agent-writing: #f9a9bd;
+    --agent-writing: #d98b9b;
     --agent-decision: #ffa36b;
-    --flow-from: #f9a9bd;
+    --flow-from: #d98b9b;
     --flow-to: #ffd97a;
   }
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const SHADOW = "shadow-[0_50px_90px_-30px_rgb(58_7_20/0.55)]";
+const SHADOW = "shadow-[0_50px_90px_-30px_rgb(42_6_16/0.55)]";
 
 export function Phone({ className, children }: { className?: string; children: ReactNode }) {
   return (

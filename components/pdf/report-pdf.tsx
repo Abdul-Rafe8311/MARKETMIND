@@ -4,8 +4,8 @@ import { pdfText } from "@/lib/pdf-text";
 import type { FullReport, Margin, Strategy, Theme } from "@/lib/schemas/report";
 import { formatCount, formatPrice } from "@/lib/utils";
 
-const INK = "#2b0d16";
-const BURGUNDY = "#7a1029";
+const INK = "#2a0610";
+const BURGUNDY = "#5c0f24";
 const MUTED = "#6f545b";
 const LINE = "#ecdade";
 

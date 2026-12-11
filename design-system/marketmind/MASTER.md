@@ -16,8 +16,19 @@ A **tone** sets every colour for what's inside it, so a component never needs to
 | --- | --- | --- |
 | `tone-light` | `#FFFFFF` | Pages, and every card on any background |
 | `tone-blush` | `#FBF1F2` | Alternating bands, and the app behind its cards |
-| `tone-brand` | `#7A1029` | Burgundy bands and page heroes |
-| `tone-deep` | `#3A0714` | Landing hero, footer, the agents at work |
+| `tone-brand` | `#5C0F24` | Burgundy bands and page heroes |
+| `tone-deep` | `#2A0610` | Landing hero, footer, the agents at work |
+
+The burgundy scale, all set in `app/tokens.css`:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `brand` | `#5C0F24` | Buttons, links, checkmarks, focus rings (white on dark tones) |
+| `brand-hover` | `#4A0A1C` | A hovered or pressed `brand` |
+| `ink` | `#2A0610` | Headings and text on light tones |
+| `deepest` | `#1A0409` | The darkest backgrounds, such as the login panel |
+| `accent` | `#8A2A45` | Borders and subtle highlights only |
+| `rose` | `#B9707F` | A soft tint where one is really needed, never a main colour |
 
 `brand` is the accent: burgundy on light tones, white on dark ones. Verdict colours (`go`, `risky`, `nogo`) are accents only, always with the word, and never a whole block. Text contrast is at least 4.5:1.
 
