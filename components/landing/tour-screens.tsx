@@ -15,7 +15,7 @@ import { SourceMark } from "./source-mark";
 /** The five competitors the Competitors and Price screens show, by their place in the report. */
 const RIVAL_PICKS = [0, 1, 2, 3, 5];
 
-const SOURCES = [
+export const SOURCES = [
   { name: "Google Shopping", mark: "google" },
   { name: "Amazon", mark: "amazon" },
   { name: "Reddit", mark: "reviews" },
@@ -34,7 +34,7 @@ function Heading({ children }: { children: ReactNode }) {
 }
 
 /** Text that types itself out. */
-function Typed({ text, still }: { text: string; still: boolean }) {
+export function Typed({ text, still }: { text: string; still: boolean }) {
   const [length, setLength] = useState(still ? text.length : 0);
 
   useEffect(() => {

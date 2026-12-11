@@ -5,8 +5,9 @@ import { Section, type Tone } from "@/components/ui/section";
 import { SAMPLES } from "@/lib/samples";
 import { GO_SCORE, RISKY_SCORE } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
-import { ReportLaptop, VerdictPhone, VerdictSheet, VoicePhone } from "./device-screens";
+import { VerdictPhone, VerdictSheet, VoicePhone } from "./device-screens";
 import { FloatingDevice } from "./floating-device";
+import { HeroScene } from "./hero-scene";
 import { ProductTour } from "./product-tour";
 
 const [FIRST, , THIRD] = SAMPLES;
@@ -22,9 +23,7 @@ export function Showcase() {
         action={{ href: "/dashboard", label: "Research a product" }}
         tone="white"
       >
-        <FloatingDevice turn={-4} calm>
-          <ReportLaptop sample={FIRST} />
-        </FloatingDevice>
+        <HeroScene sample={FIRST} />
       </Band>
       <Band
         flipped

@@ -1,64 +1,20 @@
 "use client";
 
-import { Bookmark, ChartNoAxesColumn, Frown, LayoutDashboard, Smile, Star, type LucideIcon } from "lucide-react";
+import { Frown, Smile } from "lucide-react";
 import { useRef } from "react";
 import { Logo } from "@/components/logo";
 import { ScoreRing } from "@/components/report/score-ring";
 import { VERDICT_TEXT } from "@/components/report/verdict-badge";
 import type { Sample } from "@/lib/samples";
-import type { Competitor, Theme } from "@/lib/schemas/report";
+import type { Theme } from "@/lib/schemas/report";
 import type { Verdict } from "@/lib/supabase/types";
-import { cn, formatCompact, formatCount, formatPrice } from "@/lib/utils";
-import { Laptop, Phone, Sheet } from "./device-frames";
+import { cn } from "@/lib/utils";
+import { Phone, Sheet } from "./device-frames";
 import { useTurns } from "./use-turns";
 
 // What's on these screens comes from real sample reports.
 
 const TURN_MS = 4200;
-
-const MENU: LucideIcon[] = [LayoutDashboard, Bookmark, ChartNoAxesColumn];
-
-export function ReportLaptop({ sample: { name, report } }: { sample: Sample }) {
-  const { verdict, score, result } = report;
-  const { market, competitors, reason } = result;
-  const facts = [
-    ["Listings", formatCount(market.competitorCount)],
-    ["Typical price", formatPrice(market.medianPrice)],
-    ["Reviews", formatCompact(market.reviewVolume)],
-  ];
-  return (
-    <Laptop>
-      <div aria-hidden className="grid grid-cols-[3.75rem_minmax(0,1fr)]">
-        <div className="flex flex-col items-center gap-2 border-r border-line bg-shelf py-4">
-          {MENU.map((Icon, index) => (
-            <span key={index} className={cn("grid size-10 place-items-center rounded-full", index === 0 ? "bg-brand text-on-brand" : "text-muted")}>
-              <Icon className="size-5" />
-            </span>
-          ))}
-        </div>
-        <div className="p-6">
-          <p className="type-display text-3xl">{name}</p>
-          <div className="mt-3 flex items-center justify-between gap-4 rounded-3xl border border-line p-4">
-            <div>
-              <p className={cn("type-display text-5xl", VERDICT_TEXT[verdict])}>{verdict}</p>
-              <p className="mt-2 line-clamp-3 max-w-[40ch] text-sm leading-snug">{reason}</p>
-            </div>
-            <ScoreRing score={score} className={cn("size-20", VERDICT_TEXT[verdict])} />
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-3">
-            {facts.map(([label, value]) => (
-              <div key={label} className="rounded-2xl border border-line p-3">
-                <p className="text-xs text-muted">{label}</p>
-                <p className="type-display mt-1 text-xl">{value}</p>
-              </div>
-            ))}
-          </div>
-          <PriceRows competitors={competitors.slice(0, 3)} className="mt-4" />
-        </div>
-      </div>
-    </Laptop>
-  );
-}
 
 export function VoicePhone({ sample: { name, report } }: { sample: Sample }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -103,34 +59,6 @@ function ThemeRow({ theme: { theme, detail } }: { theme: Theme }) {
       <p className="text-sm font-semibold first-letter:uppercase">{theme}</p>
       <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted">{detail}</p>
     </li>
-  );
-}
-
-function PriceRows({ competitors, className }: { competitors: Competitor[]; className?: string }) {
-  const highest = Math.max(...competitors.map(({ price }) => price));
-  return (
-    <ul className={cn("space-y-3", className)}>
-      {competitors.map(({ name, store, price, rating }) => (
-        <li key={name}>
-          <p className="flex items-baseline justify-between gap-4 text-sm">
-            <span className="truncate font-semibold">{name}</span>
-            <span className="type-display shrink-0 text-lg">{formatPrice(price)}</span>
-          </p>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-brand" style={{ width: `${(price / highest) * 100}%` }} />
-          </div>
-          <p className="mt-1 flex items-center gap-1 text-xs text-muted">
-            {store}
-            {rating !== null && (
-              <>
-                <Star className="ml-2 size-3 fill-current" />
-                {rating.toFixed(1)}
-              </>
-            )}
-          </p>
-        </li>
-      ))}
-    </ul>
   );
 }
 
