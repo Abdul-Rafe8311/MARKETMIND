@@ -239,6 +239,34 @@ describe("usage and extra reports", () => {
   });
 });
 
+describe("the audit log", () => {
+  it("lists every change newest first, with both emails and the note", async () => {
+    await call("select public.admin_set_plan($1, $2, 'pro', null, 'Gift')", [ADMIN, USER]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await call("select public.admin_reset_usage($1, $2, 'Fresh start')", [ADMIN, USER]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await call("select public.admin_add_reports($1, $2, 5, 'Apology')", [ADMIN, USER]);
+    const { rows } = await db.query<Row>("select * from public.admin_audit(50) where note in ('Gift', 'Fresh start', 'Apology')");
+    expect(rows.map((r) => r.action)).toEqual(["reports_added", "usage_reset", "plan_override_set"]);
+    expect(rows[0]).toMatchObject({ admin_email: "Abdul.Rafe8311@gmail.com", target_email: "buyer@example.com", note: "Apology" });
+  });
+
+  it("caps the list at the limit asked for", async () => {
+    expect((await db.query("select * from public.admin_audit(2)")).rows).toHaveLength(2);
+  });
+
+  it("leaves no row when a change is refused", async () => {
+    const before = (await db.query("select * from public.admin_audit(50)")).rows.length;
+    await expect(db.query("select public.admin_reset_usage($1, $2, '')", [USER, OTHER])).rejects.toThrow("Not an admin");
+    await expect(db.query("select public.admin_add_reports($1, $2, 0, 'x')", [ADMIN, USER])).rejects.toThrow();
+    expect((await db.query("select * from public.admin_audit(50)")).rows).toHaveLength(before);
+  });
+
+  it("browsers can't read it through the function either", async () => {
+    await expect(queryAs(ADMIN, "select * from public.admin_audit(50)")).rejects.toThrow("permission denied");
+  });
+});
+
 describe("who may change things", () => {
   it.each(["admin_set_plan", "admin_reset_usage", "admin_add_reports"])("browsers can't run %s", async (name) => {
     const args = {

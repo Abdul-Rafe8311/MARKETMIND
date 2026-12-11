@@ -290,3 +290,20 @@ begin
   return v_report_id;
 end;
 $$;
+
+-- 6. Reading the audit log ---------------------------------------------------
+
+create function public.admin_audit(p_limit integer) returns table (
+  id uuid, admin_email text, target_user_id uuid, target_email text, action text, before jsonb, after jsonb, note text, created_at timestamptz
+)
+language sql stable security definer set search_path = '' as $$
+  select a.id, ap.email, a.target_user_id, tp.email, a.action, a.before, a.after, a.note, a.created_at
+  from public.admin_audit_log a
+  left join public.profiles ap on ap.id = a.admin_id
+  left join public.profiles tp on tp.id = a.target_user_id
+  order by a.created_at desc, a.id
+  limit least(greatest(p_limit, 1), 200);
+$$;
+
+revoke execute on function public.admin_audit(integer) from public, anon, authenticated;
+grant execute on function public.admin_audit(integer) to service_role;
