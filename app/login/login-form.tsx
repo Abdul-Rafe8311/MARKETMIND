@@ -2,7 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { LoginDivider, LoginError } from "@/components/login/login-layout";
+import { LoginDivider, LoginError } from "@/components/login/login-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GOOGLE_CLIENT_ID } from "@/lib/public-env";

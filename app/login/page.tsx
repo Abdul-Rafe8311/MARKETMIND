@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { LoginError, LoginLayout } from "@/components/login/login-layout";
+import { LoginLayout } from "@/components/login/login-layout";
+import { LoginError } from "@/components/login/login-parts";
 import { productFromPath, safeNextPath } from "@/lib/paths";
 import { isGoogleEnabled } from "@/lib/supabase/google";
 import { getUser } from "@/lib/supabase/server";

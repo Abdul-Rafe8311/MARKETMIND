@@ -1,4 +1,5 @@
-import { LoginDivider, LoginLayout } from "@/components/login/login-layout";
+import { LoginLayout } from "@/components/login/login-layout";
+import { LoginDivider } from "@/components/login/login-parts";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
