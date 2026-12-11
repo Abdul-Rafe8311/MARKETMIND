@@ -12,11 +12,16 @@ export function LoginLayout({ subtitle, className, children }: { subtitle: strin
   return (
     <div className="@container">
       <main className={cn("grid min-h-dvh grid-rows-[auto_1fr] @4xl:grid-cols-2 @4xl:grid-rows-1", className)}>
-        <aside className="relative h-36 overflow-hidden bg-[#1a0a10] text-white @4xl:h-auto">
-          {/* A faint dot texture, so any space the picture doesn't reach still has dots. It fades out toward the bottom. */}
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(#7a1f3d_1px,transparent_1.6px)] [background-size:7px_7px] opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+        <aside className="relative isolate h-36 overflow-hidden bg-[#1a0a10] text-white @4xl:h-auto">
           <ProductDither className="absolute inset-0" />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-[45%] bg-linear-to-t from-[#1a0a10]/95 via-[#1a0a10]/70 to-transparent @4xl:block" />
+          {/* Dots over the whole panel, in the cup's own dot size. "lighten" keeps the cup as it is and fills the dark gaps. */}
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(#5c0f24_1.3px,transparent_1.8px)] [background-size:6px_6px] mix-blend-lighten" />
+          {/* Denser and brighter near the cup, thinning out toward the edges and the bottom. */}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-[radial-gradient(#7a1f3d_1.3px,transparent_1.8px)] [background-position:3px_3px] [background-size:6px_6px] mix-blend-lighten [mask-image:radial-gradient(ellipse_65%_58%_at_50%_42%,black,transparent)]"
+          />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 hidden h-[45%] bg-linear-to-t from-[#1a0a10]/85 via-[#1a0a10]/50 to-transparent @4xl:block" />
           <Link
             href="/"
             className="absolute top-4 left-4 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1a0a10]/70 pr-4 pl-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-[#1a0a10] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
