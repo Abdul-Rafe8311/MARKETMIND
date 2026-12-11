@@ -5,8 +5,9 @@ import { Section, type Tone } from "@/components/ui/section";
 import { SAMPLES } from "@/lib/samples";
 import { GO_SCORE, RISKY_SCORE } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
-import { PriceTag, ReportLaptop, RivalSheet, VerdictPhone, VerdictSheet, VoicePhone } from "./device-screens";
+import { ReportLaptop, VerdictPhone, VerdictSheet, VoicePhone } from "./device-screens";
 import { FloatingDevice } from "./floating-device";
+import { ProductTour } from "./product-tour";
 
 const [FIRST, , THIRD] = SAMPLES;
 
@@ -41,15 +42,9 @@ export function Showcase() {
         text="See who already sells it, what they charge and how buyers rate them. Then launch at a price that gives people a reason to pick you."
         action={{ href: `/sample/${FIRST.slug}#rivals`, label: "Compare the rivals" }}
         tone="blush"
+        visualFirst
       >
-        <div className="relative pb-14">
-          <FloatingDevice turn={-10}>
-            <RivalSheet sample={FIRST} />
-          </FloatingDevice>
-          <FloatingDevice turn={-16} travel={130} className="absolute right-0 bottom-0 sm:-right-6">
-            <PriceTag price={report.insights.strategy.suggestedPrice} typical={report.result.market.medianPrice} />
-          </FloatingDevice>
-        </div>
+        <ProductTour sample={FIRST} />
       </Band>
       <Band
         flipped
@@ -83,10 +78,12 @@ type BandProps = {
   /** Puts the device on the left. */
   flipped?: boolean;
   tone: Tone;
+  /** On a narrow screen, the visual comes above the text. */
+  visualFirst?: boolean;
   children: ReactNode;
 };
 
-function Band({ id, title, text, action, flipped = false, tone, children }: BandProps) {
+function Band({ id, title, text, action, flipped = false, tone, visualFirst = false, children }: BandProps) {
   return (
     <Section id={id} tone={tone} className="overflow-hidden">
       <div className="grid grid-cols-1 items-center gap-x-20 gap-y-14 lg:min-h-[36rem] lg:grid-cols-2">
@@ -97,7 +94,7 @@ function Band({ id, title, text, action, flipped = false, tone, children }: Band
             <Link href={action.href}>{action.label}</Link>
           </Button>
         </div>
-        <div className="min-w-0">{children}</div>
+        <div className={cn("min-w-0", visualFirst && "order-first lg:order-none")}>{children}</div>
       </div>
     </Section>
   );

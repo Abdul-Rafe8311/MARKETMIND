@@ -106,32 +106,6 @@ function ThemeRow({ theme: { theme, detail } }: { theme: Theme }) {
   );
 }
 
-export function RivalSheet({ sample: { name, report } }: { sample: Sample }) {
-  const { market, competitors } = report.result;
-  return (
-    <Sheet>
-      <div aria-hidden>
-        <div className="flex items-end justify-between gap-4">
-          <p className="type-display text-2xl sm:text-3xl">{name}</p>
-          <p className="text-sm text-muted">{formatCount(market.competitorCount)} listings</p>
-        </div>
-        <PriceRows competitors={competitors.slice(0, 6)} className="mt-5" />
-      </div>
-    </Sheet>
-  );
-}
-
-/** The price to launch at, for floating in front of the rivals'. */
-export function PriceTag({ price, typical }: { price: number; typical: number }) {
-  return (
-    <div aria-hidden className="tone-brand rounded-3xl p-5 pr-9 shadow-lift">
-      <p className="text-sm">Sell yours at</p>
-      <p className="type-display mt-1 text-5xl">{formatPrice(price)}</p>
-      <p className="mt-2 text-sm">Typical price {formatPrice(typical)}</p>
-    </div>
-  );
-}
-
 function PriceRows({ competitors, className }: { competitors: Competitor[]; className?: string }) {
   const highest = Math.max(...competitors.map(({ price }) => price));
   return (
