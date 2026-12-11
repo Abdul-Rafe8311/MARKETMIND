@@ -24,6 +24,11 @@ const GROUPS = [
   },
 ];
 
+const WORDMARK_WIDTH = 1000;
+const WORDMARK_FONT_SIZE = 175;
+const WORDMARK_BASELINE = 124;
+const WORDMARK_HEIGHT = 128;
+
 export function SiteFooter() {
   return (
     <footer className="tone-deep relative -mt-10 overflow-hidden rounded-t-[2.5rem] sm:-mt-14 sm:rounded-t-[4rem]">
@@ -65,10 +70,33 @@ export function SiteFooter() {
             Unsplash
           </a>
         </p>
-        <p aria-hidden className="type-display mt-8 -mb-[0.16em] bg-linear-to-b from-brand to-panel bg-clip-text text-[min(15.2vw,14rem)] whitespace-nowrap text-transparent">
-          MarketMind
-        </p>
+        <Wordmark />
       </div>
     </footer>
+  );
+}
+
+/** The brand name across the full width of the footer, fading out toward the bottom. Scales with the width, so the last letter is never cut. */
+function Wordmark() {
+  return (
+    <svg viewBox={`0 0 ${WORDMARK_WIDTH} ${WORDMARK_HEIGHT}`} aria-hidden className="mt-8 block h-auto w-full">
+      <defs>
+        <linearGradient id="footer-wordmark-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--brand)" />
+          <stop offset="1" stopColor="var(--brand)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <text
+        x="0"
+        y={WORDMARK_BASELINE}
+        textLength={WORDMARK_WIDTH}
+        lengthAdjust="spacingAndGlyphs"
+        fill="url(#footer-wordmark-fade)"
+        fontSize={WORDMARK_FONT_SIZE}
+        className="type-display"
+      >
+        MARKETMIND
+      </text>
+    </svg>
   );
 }
