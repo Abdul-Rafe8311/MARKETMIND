@@ -22,7 +22,7 @@ export const profileTag = (userId: string): string => `profile-${userId}`;
  * Each user's profile is kept apart: the id is in the cache key, and it comes from the signed-in user.
  * Anything that changes a profile should call revalidateTag(profileTag(id)).
  */
-function loadProfile(userId: string): Promise<ProfileRow> {
+export function loadProfile(userId: string): Promise<ProfileRow> {
   return unstable_cache(
     async () => {
       const { data, error } = await createAdminSupabase().from("profiles").select("*").eq("id", userId).single();
@@ -36,3 +36,12 @@ function loadProfile(userId: string): Promise<ProfileRow> {
 
 /** Read once per request, however many components ask. */
 export const requireProfile = cache(async (): Promise<ProfileRow> => loadProfile(await requireUserId()));
+
+/** Whether to show the Admin link. A convenience only: the admin pages check the database themselves. */
+export async function showAdminLink(userId: string): Promise<boolean> {
+  try {
+    return (await loadProfile(userId)).is_admin;
+  } catch {
+    return false;
+  }
+}

@@ -14,6 +14,7 @@ export type ProfileRow = {
   quota_resets_at: string;
   stripe_customer_id: string | null;
   created_at: string;
+  is_admin: boolean;
 };
 
 export type ReportRow = {

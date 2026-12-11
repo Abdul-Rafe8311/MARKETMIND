@@ -1,11 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/public-env";
+import type { Database } from "@/lib/supabase/types";
 
 const PROTECTED = ["/dashboard", "/new", "/researching", "/report", "/reports", "/saved", "/trends", "/watch", "/subscription", "/settings", "/profile", "/account"];
 
 /**
- * Refreshes the session and sends signed-out visitors from private pages to the login.
+ * Refreshes the session and sends signed-out visitors from private pages to the login. Anyone but an admin gets a 404 on /admin.
  * It reads the session cookie rather than asking Supabase, which saves a round trip on every navigation.
  * That is only a shortcut for the redirect: every private page and API route confirms the user with Supabase itself,
  * and the database checks the token on every query.
@@ -13,7 +14,7 @@ const PROTECTED = ["/dashboard", "/new", "/researching", "/report", "/reports", 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient(
+  const supabase = createServerClient<Database>(
     publicEnv("NEXT_PUBLIC_SUPABASE_URL"),
     publicEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
     {
@@ -36,6 +37,14 @@ export async function middleware(request: NextRequest) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname + search);
     return NextResponse.redirect(login, { headers: { "cache-control": "no-store" } });
+  }
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    // The database applies the visitor's own token here, so a made-up cookie finds no profile. The pages check again.
+    const userId = data.session?.user.id;
+    const { data: profile } = userId
+      ? await supabase.from("profiles").select("is_admin").eq("id", userId).maybeSingle()
+      : { data: null };
+    if (!profile?.is_admin) return NextResponse.rewrite(new URL("/404", request.url), { status: 404, headers: { "cache-control": "no-store" } });
   }
   return response;
 }

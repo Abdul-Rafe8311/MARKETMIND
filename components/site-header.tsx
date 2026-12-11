@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { displayName } from "@/lib/display-name";
+import { showAdminLink } from "@/lib/profile";
 import { SAMPLES } from "@/lib/samples";
 import { getUser } from "@/lib/supabase/server";
 import { SignOutButton } from "./app/sign-out-button";
@@ -16,6 +17,7 @@ const LINKS = [
 /** The floating pill at the top of every page. */
 export async function SiteHeader() {
   const user = await getUser();
+  const admin = user ? await showAdminLink(user.id) : false;
   return (
     <header className="sticky top-3 z-30 mx-auto mt-3 h-15 w-full max-w-[1272px] px-3">
       <div className="tone-light grid h-full grid-cols-[1fr_auto] items-center gap-2 rounded-full border border-line px-1.5 shadow-lift sm:px-3 md:grid-cols-[1fr_auto_1fr]">
@@ -30,12 +32,17 @@ export async function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center justify-end gap-1 sm:gap-2">
-          {user ? <SignedIn initial={(displayName(user) || user.email || "?").charAt(0)} /> : <SignedOut />}
-          <SiteMenu links={user ? LINKS : [...LINKS, { href: "/login", label: "Log in" }]} signOut={Boolean(user)} />
+          {user ? <SignedIn initial={(displayName(user) || user.email || "?").charAt(0)} admin={admin} /> : <SignedOut />}
+          <SiteMenu links={menuLinks(Boolean(user), admin)} signOut={Boolean(user)} />
         </div>
       </div>
     </header>
   );
+}
+
+function menuLinks(signedIn: boolean, admin: boolean) {
+  if (!signedIn) return [...LINKS, { href: "/login", label: "Log in" }];
+  return admin ? [...LINKS, { href: "/admin", label: "Admin" }] : LINKS;
 }
 
 function SignedOut() {
@@ -51,12 +58,17 @@ function SignedOut() {
   );
 }
 
-function SignedIn({ initial }: { initial: string }) {
+function SignedIn({ initial, admin }: { initial: string; admin: boolean }) {
   return (
     <>
       <Button asChild className="px-3.5 text-sm sm:px-5 sm:text-base">
         <Link href="/dashboard">Dashboard</Link>
       </Button>
+      {admin && (
+        <Button asChild variant="outline" size="sm" className="hidden md:inline-flex">
+          <Link href="/admin">Admin</Link>
+        </Button>
+      )}
       <SignOutButton compact className="hidden md:block" />
       <Link
         href="/profile"

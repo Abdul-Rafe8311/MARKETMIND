@@ -17,6 +17,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 }
 
 async function NavWithPlan() {
-  const { plan } = await requireProfile();
-  return <AppNav plan={plan} />;
+  const { plan, is_admin } = await requireProfile();
+  return <AppNav plan={plan} admin={is_admin} />;
 }
