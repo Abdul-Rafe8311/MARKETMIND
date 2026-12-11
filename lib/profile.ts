@@ -1,7 +1,9 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { createServerSupabase, getUser } from "./supabase/server";
+import { createAdminSupabase } from "./supabase/admin";
+import { getUser } from "./supabase/server";
 import type { ProfileRow } from "./supabase/types";
 
 /** The signed-in user's id, or to the login. Read once per request, however many components ask. */
@@ -11,11 +13,26 @@ export const requireUserId = cache(async (): Promise<string> => {
   return user.id;
 });
 
+/** How long a profile is reused. Quota is enforced in the database, so this only delays what the pages show. */
+const PROFILE_SECONDS = 30;
+
+export const profileTag = (userId: string): string => `profile-${userId}`;
+
+/**
+ * Each user's profile is kept apart: the id is in the cache key, and it comes from the signed-in user.
+ * Anything that changes a profile should call revalidateTag(profileTag(id)).
+ */
+function loadProfile(userId: string): Promise<ProfileRow> {
+  return unstable_cache(
+    async () => {
+      const { data, error } = await createAdminSupabase().from("profiles").select("*").eq("id", userId).single();
+      if (error) throw new Error(`Loading the profile failed: ${error.message}`);
+      return data;
+    },
+    ["profile", userId],
+    { revalidate: PROFILE_SECONDS, tags: [profileTag(userId)] },
+  )();
+}
+
 /** Read once per request, however many components ask. */
-export const requireProfile = cache(async (): Promise<ProfileRow> => {
-  const id = await requireUserId();
-  const supabase = await createServerSupabase();
-  const { data, error } = await supabase.from("profiles").select("*").eq("id", id).single();
-  if (error) throw new Error(`Loading the profile failed: ${error.message}`);
-  return data;
-});
+export const requireProfile = cache(async (): Promise<ProfileRow> => loadProfile(await requireUserId()));

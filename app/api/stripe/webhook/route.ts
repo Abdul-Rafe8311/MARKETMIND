@@ -1,6 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { serverEnv } from "@/lib/env";
+import { profileTag } from "@/lib/profile";
 import { currentPlan, getStripe } from "@/lib/stripe";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { ProfileRow } from "@/lib/supabase/types";
@@ -78,8 +80,9 @@ async function updateProfile(
   value: string,
   changes: Partial<ProfileRow>,
 ): Promise<void> {
-  const { error } = await createAdminSupabase().from("profiles").update(changes).eq(column, value);
+  const { data, error } = await createAdminSupabase().from("profiles").update(changes).eq(column, value).select("id");
   if (error) throw new Error(error.message);
+  data.forEach(({ id }) => revalidateTag(profileTag(id)));
 }
 
 function customerId(customer: string | { id: string } | null): string | null {

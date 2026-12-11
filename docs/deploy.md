@@ -13,7 +13,6 @@ Do these in order. Steps 1 to 3 need the account owner.
    ```
 4. **Add the keys.** In Vercel, Settings, Environment Variables, Production, add every key from `.env` except:
    - `MOCK_MODE`: leave it out
-   - `NEXT_PUBLIC_APP_URL`: the live address, no trailing slash
    - `STRIPE_WEBHOOK_SECRET`: from step 6
 
    `NEXT_PUBLIC_` keys are fixed at build time, so redeploy after changing one.

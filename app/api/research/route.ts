@@ -1,6 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { runPipeline } from "@/agents/pipeline";
+import { profileTag } from "@/lib/profile";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/supabase/server";
 
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "You've used all your reports this month." }, { status: 402 });
   }
 
+  revalidateTag(profileTag(user.id));
   after(() => runPipeline({ reportId, query, plan: profile?.plan ?? "free" }));
   return NextResponse.json({ reportId }, { status: 201 });
 }

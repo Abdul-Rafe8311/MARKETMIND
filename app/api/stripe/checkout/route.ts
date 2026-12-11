@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { PaidPlan } from "@/lib/plans";
-import { publicEnv } from "@/lib/public-env";
+import { billingErrorMessage, describeBillingError } from "@/lib/billing-error";
+import { requestOrigin } from "@/lib/request-origin";
 import { createPortalUrl, createUpgradeUrl, getStripe, priceFor } from "@/lib/stripe";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/supabase/server";
@@ -20,11 +21,11 @@ export async function POST(request: Request) {
   try {
     const { data: profile, error } = await createAdminSupabase().from("profiles").select("*").eq("id", user.id).single();
     if (error) throw new Error(error.message);
-    const returnUrl = `${publicEnv("NEXT_PUBLIC_APP_URL")}${reportId ? `/report/${reportId}` : "/dashboard"}`;
+    const returnUrl = `${requestOrigin(request)}${reportId ? `/report/${reportId}` : "/dashboard"}`;
     return NextResponse.json({ url: await billingUrl(profile, plan, returnUrl) });
   } catch (error) {
-    console.error("Checkout failed:", error);
-    return NextResponse.json({ error: "Checkout didn't open. Try again." }, { status: 502 });
+    console.error(`Checkout failed for the ${plan} plan:`, describeBillingError(error));
+    return NextResponse.json({ error: billingErrorMessage(error) }, { status: 502 });
   }
 }
 
