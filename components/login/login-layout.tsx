@@ -17,10 +17,11 @@ export function LoginLayout({ subtitle, className, children }: { subtitle: strin
         <SiteHeader />
       </div>
       <main className={cn("grid min-h-dvh grid-rows-[auto_1fr] @4xl:grid-cols-2 @4xl:grid-rows-1", className)}>
-        <aside className="relative h-36 overflow-hidden bg-[#1a0a10] text-white @4xl:h-auto">
-          <ProductDither className="absolute inset-x-0 top-0 h-full @4xl:h-[76%]" />
-          <div aria-hidden className="absolute inset-x-0 top-[46%] hidden h-[30%] bg-linear-to-t from-[#1a0a10] to-transparent @4xl:block" />
-          <div className="absolute inset-x-0 bottom-0 hidden px-10 pb-12 @4xl:block">
+        <aside className="relative flex h-60 flex-col overflow-hidden bg-[#1a0a10] text-white @4xl:h-auto">
+          {/* The picture sits between the navbar and the headline, so the whole bottle shows. */}
+          <ProductDither className="mt-[84px] min-h-0 flex-1 @4xl:mt-[110px]" />
+          <div className="relative hidden px-10 pb-12 @4xl:block">
+            <div aria-hidden className="absolute inset-x-0 -top-16 h-16 bg-linear-to-t from-[#1a0a10] to-transparent" />
             <p className="type-display max-w-[14ch] text-5xl leading-[0.95] text-balance normal-case @5xl:text-[4rem]">
               Know if it&apos;ll sell before you stock it
             </p>
@@ -35,7 +36,10 @@ export function LoginLayout({ subtitle, className, children }: { subtitle: strin
           </div>
         </aside>
         <div className="mx-auto flex w-full max-w-[30rem] flex-col px-4 pt-8 pb-8 @4xl:justify-center @4xl:pt-[120px]">
-          <h1 className="type-h1">Welcome to MarketMind</h1>
+          <h1 className="type-display text-5xl normal-case @4xl:text-[3.5rem]">
+            <span className="block">Welcome to</span>
+            <span className="block">MarketMind</span>
+          </h1>
           <p className="type-lead mt-3 text-muted">{subtitle}</p>
           {children}
           <p className="mt-8 text-sm text-muted">
