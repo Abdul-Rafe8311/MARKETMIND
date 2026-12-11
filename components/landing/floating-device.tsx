@@ -12,12 +12,14 @@ type FloatingDeviceProps = {
   turn: number;
   /** How many pixels it travels against the scroll. Nearer things travel further. */
   travel?: number;
+  /** Skips the hover, for a device that moves on its own. */
+  calm?: boolean;
   className?: string;
   children: ReactNode;
 };
 
 /** Swings in as it's scrolled to, then hovers. */
-export function FloatingDevice({ turn, travel = 70, className, children }: FloatingDeviceProps) {
+export function FloatingDevice({ turn, travel = 70, calm = false, className, children }: FloatingDeviceProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const progress = useSpring(scrollYProgress, SPRING);
@@ -30,7 +32,7 @@ export function FloatingDevice({ turn, travel = 70, className, children }: Float
   return (
     <div ref={ref} className={cn("[perspective:1400px]", className)}>
       <m.div data-motion style={{ y, rotateY, rotateX, scale, opacity }} className="will-change-transform motion-reduce:transform-none! motion-reduce:opacity-100!">
-        <div className="animate-float">{children}</div>
+        <div className={calm ? undefined : "animate-float"}>{children}</div>
       </m.div>
     </div>
   );

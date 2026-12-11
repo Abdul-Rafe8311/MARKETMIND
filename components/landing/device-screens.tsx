@@ -28,32 +28,32 @@ export function ReportLaptop({ sample: { name, report } }: { sample: Sample }) {
   ];
   return (
     <Laptop>
-      <div aria-hidden className="grid grid-cols-[minmax(0,1fr)] sm:grid-cols-[3.75rem_minmax(0,1fr)]">
-        <div className="hidden flex-col items-center gap-2 border-r border-line bg-shelf py-4 sm:flex">
+      <div aria-hidden className="grid grid-cols-[3.75rem_minmax(0,1fr)]">
+        <div className="flex flex-col items-center gap-2 border-r border-line bg-shelf py-4">
           {MENU.map((Icon, index) => (
             <span key={index} className={cn("grid size-10 place-items-center rounded-full", index === 0 ? "bg-brand text-on-brand" : "text-muted")}>
               <Icon className="size-5" />
             </span>
           ))}
         </div>
-        <div className="p-4 sm:p-6">
-          <p className="type-display text-2xl sm:text-3xl">{name}</p>
-          <div className="mt-3 flex items-center justify-between gap-4 rounded-3xl border border-line p-4 sm:p-5">
+        <div className="p-6">
+          <p className="type-display text-3xl">{name}</p>
+          <div className="mt-3 flex items-center justify-between gap-4 rounded-3xl border border-line p-4">
             <div>
-              <p className={cn("type-display text-5xl sm:text-6xl", VERDICT_TEXT[verdict])}>{verdict}</p>
-              <p className="mt-2 line-clamp-3 max-w-[40ch] text-xs leading-snug sm:text-sm">{reason}</p>
+              <p className={cn("type-display text-5xl", VERDICT_TEXT[verdict])}>{verdict}</p>
+              <p className="mt-2 line-clamp-3 max-w-[40ch] text-sm leading-snug">{reason}</p>
             </div>
-            <ScoreRing score={score} className={cn("size-20 sm:size-24", VERDICT_TEXT[verdict])} />
+            <ScoreRing score={score} className={cn("size-20", VERDICT_TEXT[verdict])} />
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="mt-3 grid grid-cols-3 gap-3">
             {facts.map(([label, value]) => (
-              <div key={label} className="rounded-2xl border border-line p-2.5 sm:p-3">
+              <div key={label} className="rounded-2xl border border-line p-3">
                 <p className="text-xs text-muted">{label}</p>
-                <p className="type-display mt-1 text-xl sm:text-2xl">{value}</p>
+                <p className="type-display mt-1 text-xl">{value}</p>
               </div>
             ))}
           </div>
-          <PriceRows competitors={competitors.slice(0, 4)} className="mt-4" />
+          <PriceRows competitors={competitors.slice(0, 3)} className="mt-4" />
         </div>
       </div>
     </Laptop>

@@ -20,6 +20,9 @@
   --color-frame: #2a0610;
   --color-frame-mid: #5a1a2c;
   --color-frame-light: #8a2a45;
+  --color-deck: #cdb9bf;
+  --color-deck-dark: #a78a93;
+  --color-key: #e0d2d6;
   --color-go: var(--go);
   --color-risky: var(--risky);
   --color-nogo: var(--nogo);
@@ -52,6 +55,9 @@
   --animate-enter: enter 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 7s ease-in-out infinite alternate;
+  --animate-lid-open: lid-open 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-screen-on: screen-on 500ms ease-out 700ms both;
+  --animate-laptop-float: laptop-float 6s ease-in-out infinite alternate;
   --animate-breathe: breathe 2.4s ease-in-out infinite alternate;
   --animate-blink: blink 1s steps(2, jump-none) infinite;
   --animate-travel: travel 2.6s linear infinite;
@@ -74,6 +80,30 @@
     }
     to {
       transform: translateY(-14px) rotate(0.8deg);
+    }
+  }
+  @keyframes lid-open {
+    from {
+      transform: perspective(1400px) rotateX(-80deg);
+    }
+    to {
+      transform: perspective(1400px) rotateX(0deg);
+    }
+  }
+  @keyframes screen-on {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes laptop-float {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-6px);
     }
   }
   @keyframes breathe {

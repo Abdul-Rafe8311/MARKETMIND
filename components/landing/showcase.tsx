@@ -22,7 +22,7 @@ export function Showcase() {
         action={{ href: "/dashboard", label: "Research a product" }}
         tone="white"
       >
-        <FloatingDevice turn={-12}>
+        <FloatingDevice turn={-4} calm>
           <ReportLaptop sample={FIRST} />
         </FloatingDevice>
       </Band>
