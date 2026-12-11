@@ -91,7 +91,7 @@ describe("marketplaces", () => {
 describe("plans", () => {
   const now = Date.parse("2026-12-10");
   const left = (plan: Plan, reports_used: number, quota_resets_at = "2027-01-01") =>
-    reportsLeft({ plan, reports_used, quota_resets_at }, now);
+    reportsLeft({ plan, reports_used, bonus_reports: 0, quota_resets_at }, now);
 
   it.each<[Plan, number, number]>([
     ["free", 0, 3],

@@ -69,3 +69,67 @@ describe("who is an admin", () => {
     await expect(queryAs(ADMIN, `select public.assert_admin('${ADMIN}')`)).rejects.toThrow("permission denied");
   });
 });
+
+const list = async (search = "", sort = "joined", desc = true, limit = 25, offset = 0) =>
+  (await db.query<Row>("select * from public.admin_list_users($1, $2, $3, $4, $5)", [search, sort, desc, limit, offset])).rows;
+
+describe("the users list", () => {
+  it("shows name, sign-in method, plan and counts for everyone", async () => {
+    await db.query("select public.start_report($1, 'ice roller')", [USER]);
+    const rows = await list();
+    expect(rows).toHaveLength(3);
+    const buyer = rows.find((row) => row.id === USER);
+    expect(buyer).toMatchObject({ email: "buyer@example.com", name: "Sam Seller", provider: "email", effective_plan: "free", total_reports: 1, reports_used: 1 });
+    expect(rows.find((row) => row.id === ADMIN)).toMatchObject({ name: "Abdul", provider: "google", is_admin: true });
+    expect(rows.every((row) => Number(row.total_count) === 3)).toBe(true);
+  });
+
+  it("searches by email or by name, ignoring capitals", async () => {
+    expect((await list("SAM")).map((row) => row.id)).toEqual([USER]);
+    expect((await list("other@")).map((row) => row.id)).toEqual([OTHER]);
+    expect(await list("nobody")).toEqual([]);
+  });
+
+  it("treats a search as plain text", async () => {
+    expect(await list("%")).toEqual([]);
+    expect(await list("' or true --")).toEqual([]);
+  });
+
+  it("sorts either way, with people who never signed in last", async () => {
+    expect((await list("", "email", false)).map((row) => row.email)).toEqual(["Abdul.Rafe8311@gmail.com", "buyer@example.com", "other@example.com"]);
+    expect((await list("", "email", true)).map((row) => row.id)).toEqual([OTHER, USER, ADMIN]);
+    const active = await list("", "active", true);
+    expect(active.at(-1)?.id).toBe(OTHER);
+  });
+
+  it("ignores a sort it doesn't know, rather than running it", async () => {
+    await expect(list("", "created_at; drop table public.profiles")).resolves.toHaveLength(3);
+    await expect(db.query("select count(*) from public.profiles")).resolves.toBeDefined();
+  });
+
+  it("pages, and reports the full count on every page", async () => {
+    const page = await list("", "email", false, 2, 2);
+    expect(page.map((row) => row.id)).toEqual([OTHER]);
+    expect(Number(page[0].total_count)).toBe(3);
+  });
+
+  it("finds one user by id", async () => {
+    const { rows } = await db.query<Row>("select * from public.admin_list_users('', 'joined', true, 1, 0, $1)", [USER]);
+    expect(rows.map((row) => row.id)).toEqual([USER]);
+  });
+});
+
+describe("the overview", () => {
+  it("counts users by plan, this month's reports and their cost", async () => {
+    const { rows } = await db.query<{ id: string }>("select id from public.reports limit 1");
+    await db.query("insert into public.report_costs (report_id, apify_usd, runs) values ($1, 0.07, '[]')", [rows[0].id]);
+    const { rows: overview } = await db.query<{ admin_overview: Record<string, number> }>("select public.admin_overview()");
+    expect(overview[0].admin_overview).toMatchObject({ total_users: 3, free: 3, pro: 0, max: 0, reports_this_month: 1, apify_usd_this_month: 0.07 });
+  });
+});
+
+describe("who may read it", () => {
+  it.each(["select public.admin_overview()", "select * from public.admin_list_users('', 'joined', true, 25, 0)"])("browsers can't run %s", async (sql) => {
+    await expect(queryAs(ADMIN, sql)).rejects.toThrow("permission denied");
+  });
+});

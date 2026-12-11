@@ -15,6 +15,10 @@ export type ProfileRow = {
   stripe_customer_id: string | null;
   created_at: string;
   is_admin: boolean;
+  plan_override: Plan | null;
+  plan_override_until: string | null;
+  plan_override_note: string | null;
+  bonus_reports: number;
 };
 
 export type ReportRow = {
@@ -97,6 +101,11 @@ export type Database = {
       };
       due_price_watches: { Args: { p_limit: number }; Returns: PriceWatchRow[] };
       fail_report: { Args: { p_report_id: string }; Returns: undefined };
+      admin_overview: { Args: Record<string, never>; Returns: Json };
+      admin_list_users: {
+        Args: { p_search: string; p_sort: string; p_desc: boolean; p_limit: number; p_offset: number; p_user_id?: string };
+        Returns: Json;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

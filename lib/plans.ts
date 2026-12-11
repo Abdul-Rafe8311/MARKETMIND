@@ -21,12 +21,35 @@ export function includesPlan(plan: Plan, needed: Plan): boolean {
   return RANK[plan] >= RANK[needed];
 }
 
-type Quota = Pick<ProfileRow, "plan" | "reports_used" | "quota_resets_at">;
+type PlanFields = Pick<ProfileRow, "plan" | "plan_override" | "plan_override_until">;
 
-/** Reports left this month. The database resets the count when the next report starts. */
-export function reportsLeft({ plan, reports_used, quota_resets_at }: Quota, now = Date.now()): number {
-  const used = Date.parse(quota_resets_at) <= now ? 0 : reports_used;
-  return Math.max(0, PLANS[plan].reports - used);
+/**
+ * The plan someone gets right now: a manual override while it lasts, otherwise what Stripe says.
+ * The database applies the same rule in effective_plan().
+ */
+export function effectivePlan({ plan, plan_override, plan_override_until }: PlanFields, now = Date.now()): Plan {
+  const active = plan_override !== null && (plan_override_until === null || Date.parse(plan_override_until) > now);
+  return active ? plan_override : plan;
+}
+
+type Quota = Pick<ProfileRow, "plan" | "reports_used" | "bonus_reports" | "quota_resets_at">;
+
+/** The most reports a month allows: the plan's, plus any the admin added. */
+export const reportLimit = (plan: Plan, bonus = 0): number => PLANS[plan].reports + bonus;
+
+/** What's been used this month. A finished month counts as nothing; the database resets it when the next report starts. */
+export function reportsUsedNow({ reports_used, quota_resets_at }: Pick<ProfileRow, "reports_used" | "quota_resets_at">, now = Date.now()): number {
+  return Date.parse(quota_resets_at) <= now ? 0 : reports_used;
+}
+
+/** This month's limit for a profile. Added reports end with the month, like the count. */
+export function monthlyLimit({ plan, bonus_reports, quota_resets_at }: Quota, now = Date.now()): number {
+  return reportLimit(plan, Date.parse(quota_resets_at) <= now ? 0 : bonus_reports);
+}
+
+/** Reports left this month. */
+export function reportsLeft(quota: Quota, now = Date.now()): number {
+  return Math.max(0, monthlyLimit(quota, now) - reportsUsedNow(quota, now));
 }
 
 /** The plan someone just paid for, while Stripe's webhook hasn't applied it yet. */
