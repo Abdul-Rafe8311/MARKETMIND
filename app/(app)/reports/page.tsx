@@ -3,13 +3,13 @@ import { FirstReport } from "@/components/app/first-report";
 import { ReportHistory } from "@/components/app/report-history";
 import { PageShell } from "@/components/page-shell";
 import { Card } from "@/components/ui/card";
-import { requireProfile } from "@/lib/profile";
+import { requireUserId } from "@/lib/profile";
 import { loadReportSummaries } from "@/lib/report-summary";
 
 export const metadata: Metadata = { title: "Research history" };
 
 export default async function ReportsPage() {
-  const reports = await loadReportSummaries((await requireProfile()).id);
+  const reports = await loadReportSummaries(await requireUserId());
   if (reports.length === 0) {
     return (
       <PageShell>

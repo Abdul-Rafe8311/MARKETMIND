@@ -7,7 +7,7 @@ import { PageShell } from "@/components/page-shell";
 import { FailedTask } from "@/components/researching/failed-task";
 import { ResearchTask } from "@/components/researching/research-task";
 import { Button } from "@/components/ui/button";
-import { requireProfile } from "@/lib/profile";
+import { requireProfile, requireUserId } from "@/lib/profile";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { loadTasks, loadUsualSeconds } from "@/lib/tasks";
 
@@ -19,10 +19,15 @@ export const dynamic = "force-dynamic";
 type ResearchingProps = { searchParams: Promise<{ task?: string }> };
 
 export default async function ResearchingPage({ searchParams }: ResearchingProps) {
-  const [{ task: wanted }, profile] = await Promise.all([searchParams, requireProfile()]);
-  const [{ active, failed }, usualSeconds] = await Promise.all([loadTasks(profile.id), loadUsualSeconds(profile.id)]);
+  const userId = await requireUserId();
+  const [{ task: wanted }, profile, { active, failed }, usualSeconds] = await Promise.all([
+    searchParams,
+    requireProfile(),
+    loadTasks(userId),
+    loadUsualSeconds(userId),
+  ]);
   const isActive = active.some(({ id }) => id === wanted);
-  if (wanted && !isActive && (await isFinished(wanted, profile.id))) redirect(`/report/${wanted}`);
+  if (wanted && !isActive && (await isFinished(wanted, userId))) redirect(`/report/${wanted}`);
 
   const openId = isActive ? wanted : active[0]?.id;
   const tasks = active.toSorted((a, b) => Number(b.id === openId) - Number(a.id === openId));

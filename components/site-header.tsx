@@ -2,6 +2,7 @@ import Link from "next/link";
 import { displayName } from "@/lib/display-name";
 import { SAMPLES } from "@/lib/samples";
 import { getUser } from "@/lib/supabase/server";
+import { SignOutButton } from "./app/sign-out-button";
 import { Logo } from "./logo";
 import { SiteMenu } from "./site-menu";
 import { Button } from "./ui/button";
@@ -30,7 +31,7 @@ export async function SiteHeader() {
         </nav>
         <div className="flex items-center justify-end gap-1 sm:gap-2">
           {user ? <SignedIn initial={(displayName(user) || user.email || "?").charAt(0)} /> : <SignedOut />}
-          <SiteMenu links={user ? LINKS : [...LINKS, { href: "/login", label: "Log in" }]} />
+          <SiteMenu links={user ? LINKS : [...LINKS, { href: "/login", label: "Log in" }]} signOut={Boolean(user)} />
         </div>
       </div>
     </header>
@@ -56,6 +57,7 @@ function SignedIn({ initial }: { initial: string }) {
       <Button asChild className="px-3.5 text-sm sm:px-5 sm:text-base">
         <Link href="/dashboard">Dashboard</Link>
       </Button>
+      <SignOutButton compact className="hidden md:block" />
       <Link
         href="/profile"
         aria-label="Your profile"

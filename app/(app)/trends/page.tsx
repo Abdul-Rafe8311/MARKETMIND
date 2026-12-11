@@ -4,9 +4,9 @@ import { FirstReport } from "@/components/app/first-report";
 import { CompareBars, type Metric } from "@/components/compare-bars";
 import { PageShell } from "@/components/page-shell";
 import { VerdictBadge } from "@/components/report/verdict-badge";
-import { loadFinishedReports, type FinishedReport } from "@/lib/finished-reports";
+import { loadLatestPerProduct, type TrendReport } from "@/lib/finished-reports";
 import { describeBuzz, describeCompetition } from "@/lib/plain-language";
-import { requireProfile } from "@/lib/profile";
+import { requireUserId } from "@/lib/profile";
 import { CARD_LINK } from "@/components/ui/card";
 import { cn, formatCompact, formatCount, formatPrice } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ const METRICS: Metric[] = [
 ];
 
 export default async function TrendsPage() {
-  const reports = await loadFinishedReports((await requireProfile()).id, SHOWN);
+  const reports = await loadLatestPerProduct(await requireUserId(), SHOWN);
   if (reports.length === 0) {
     return (
       <PageShell>
@@ -34,11 +34,11 @@ export default async function TrendsPage() {
     <PageShell>
       <h1 className="type-h1">Market trends</h1>
       <p className="mt-3 mb-6 max-w-[60ch] text-muted">
-        Your latest products side by side. Figures are from the day you ran each report.
+        Your latest report on each product, side by side. Figures are from the day you ran each report.
       </p>
       <CompareBars
         metrics={METRICS}
-        items={reports.map(({ title, result: { market, trend } }) => ({
+        items={reports.map(({ title, market, trend }) => ({
           name: title,
           values: {
             views: trend?.views ?? null,
@@ -59,8 +59,7 @@ export default async function TrendsPage() {
   );
 }
 
-function TrendCard({ report: { id, title, verdict, score, result } }: { report: FinishedReport }) {
-  const { market, trend } = result;
+function TrendCard({ report: { id, title, verdict, score, market, trend } }: { report: TrendReport }) {
   return (
     <Link
       href={`/report/${id}`}

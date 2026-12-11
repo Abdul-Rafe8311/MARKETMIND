@@ -54,7 +54,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
 ];
 
 /** A card beside the page on a computer, and a row of pills above it on anything smaller. */
-export function AppNav({ plan }: { plan: Plan }) {
+export function AppNav({ plan }: { plan?: Plan }) {
   const path = usePathname();
   const pills = useRef<HTMLUListElement>(null);
 
@@ -91,7 +91,7 @@ export function AppNav({ plan }: { plan: Plan }) {
             </div>
           ))}
         </nav>
-        <p className="mt-5 px-4 text-sm text-muted">You&apos;re on {PLANS[plan].name}</p>
+        {plan && <p className="mt-5 px-4 text-sm text-muted">You&apos;re on {PLANS[plan].name}</p>}
       </aside>
     </>
   );

@@ -13,6 +13,7 @@ const buttonVariants = cva(
         ghost: "text-ink hover:bg-ink/5",
       },
       size: {
+        sm: "min-h-9 px-3.5 text-sm",
         default: "min-h-11 px-5 text-base",
         lg: "min-h-14 px-8 text-lg",
       },

@@ -1,14 +1,14 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { CARD } from "./ui/card";
 
-/** The navbar's links, on a phone. */
-export function SiteMenu({ links }: { links: { href: string; label: string }[] }) {
+/** The navbar's links, on a phone. Signed in, it ends with a way to sign out. */
+export function SiteMenu({ links, signOut = false }: { links: { href: string; label: string }[]; signOut?: boolean }) {
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
   return (
@@ -29,6 +29,14 @@ export function SiteMenu({ links }: { links: { href: string; label: string }[] }
             </Link>
           ))}
         </nav>
+        {signOut && (
+          <form action="/auth/signout" method="post" className="mt-1 border-t border-line pt-1">
+            <button className="flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-left text-lg font-semibold hover:bg-ink/5">
+              <LogOut aria-hidden className="size-5" />
+              Sign out
+            </button>
+          </form>
+        )}
       </div>
     </>
   );

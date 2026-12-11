@@ -2,7 +2,7 @@ import { ArrowLeft, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
@@ -36,7 +36,7 @@ type ReportPageProps = { params: Promise<{ id: string }>; searchParams: Promise<
 
 export default async function ReportPage({ params, searchParams }: ReportPageProps) {
   const [{ id }, { upgraded }, profile] = await Promise.all([params, searchParams, requireProfile()]);
-  if (!z.uuid().safeParse(id).success) notFound();
+  if (!z.uuid().safeParse(id).success) redirect("/reports");
   const report = await loadReport(id, profile.id);
   if (report.status === "running") redirect(`/researching?task=${id}`);
 
@@ -155,6 +155,7 @@ function FailedReport({ query }: { query: string }) {
 async function loadReport(id: string, userId: string): Promise<ReportRow> {
   const supabase = await createServerSupabase();
   const { data: report } = await supabase.from("reports").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
-  if (!report) notFound();
+  // An old or wrong link, or someone else's report: nothing to show, so back to the history.
+  if (!report) redirect("/reports");
   return failIfStale(report);
 }

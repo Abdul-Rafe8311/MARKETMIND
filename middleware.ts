@@ -4,7 +4,12 @@ import { publicEnv } from "@/lib/public-env";
 
 const PROTECTED = ["/dashboard", "/new", "/researching", "/report", "/reports", "/saved", "/trends", "/watch", "/subscription", "/settings", "/profile", "/account"];
 
-/** Refreshes the session and keeps signed-out visitors off private pages. */
+/**
+ * Refreshes the session and sends signed-out visitors from private pages to the login.
+ * It reads the session cookie rather than asking Supabase, which saves a round trip on every navigation.
+ * That is only a shortcut for the redirect: every private page and API route confirms the user with Supabase itself,
+ * and the database checks the token on every query.
+ */
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -23,11 +28,11 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getSession();
   const { pathname, search } = request.nextUrl;
   const isProtected = PROTECTED.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
-  if (isProtected && !data.user) {
+  if (isProtected && !data.session) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname + search);
     return NextResponse.redirect(login, { headers: { "cache-control": "no-store" } });
