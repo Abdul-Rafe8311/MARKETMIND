@@ -9,15 +9,12 @@ import { formatCount, formatPrice } from "@/lib/utils";
 import { AppDemo, LAST_PHASE, PHASE_MS } from "./app-demo";
 import { Phone } from "./device-frames";
 
-/**
- * The man. This is a drawn stand-in. To use a photo, save a cut-out as public/hero-shopper.webp
- * (transparent background, facing right, pointing right) and point `src` at it.
- */
+/** The man, cut out and recoloured. Wider than tall, at this size; the card is sized to match. */
 const SHOPPER = {
-  src: "/hero-shopper.svg",
-  width: 430,
-  height: 760,
-  alt: "A smiling man holding a MarketMind shopping bag and pointing at a phone",
+  src: "/hero/man.webp",
+  width: 572,
+  height: 1059,
+  alt: "A smiling man in a burgundy shirt holds a MarketMind shopping bag and points at a phone",
 };
 
 const PARALLAX_PX = 14;
@@ -65,52 +62,49 @@ export function HeroScene({ sample }: { sample: Sample }) {
   }
 
   return (
-    <div
-      ref={ref}
-      onPointerMove={follow}
-      onPointerLeave={rest}
-      className="tone-brand relative isolate mx-auto h-[31rem] w-full max-w-[34rem] overflow-hidden rounded-[2rem] bg-paper sm:h-[37rem]"
-    >
-      <Dots />
-      <Layer x={x} y={y} depth={0.5} className="absolute bottom-0 left-0 h-[84%] w-[58%] sm:h-[92%]">
-        <Image
-          src={SHOPPER.src}
-          width={SHOPPER.width}
-          height={SHOPPER.height}
-          alt={SHOPPER.alt}
-          priority
-          unoptimized
-          className="h-full w-full object-contain object-bottom"
-        />
-      </Layer>
-      <Layer x={x} y={y} depth={1} className="absolute right-5 bottom-6 z-10 sm:right-6 sm:bottom-10">
-        <div className="rotate-6">
-          <div aria-hidden className="animate-float">
-            <Phone className="w-[13.25rem] sm:w-[15rem]" screenClassName="px-3 pt-9 pb-3">
-              <AnimatePresence mode="wait">
-                <AppDemo sample={sample} phase={phase} />
-              </AnimatePresence>
-            </Phone>
+    <div ref={ref} onPointerMove={follow} onPointerLeave={rest} className="relative mx-auto mt-12 w-full max-w-[34rem] sm:mt-16 lg:-translate-x-8">
+      <div className="tone-brand relative isolate h-[31rem] rounded-[2rem] bg-paper sm:h-[37rem]">
+        <Dots />
+        <Layer x={x} y={y} depth={0.5} className="absolute bottom-0 left-[3%] h-[74%] sm:left-[9%] sm:h-[85%]">
+          <Image
+            src={SHOPPER.src}
+            width={SHOPPER.width}
+            height={SHOPPER.height}
+            alt={SHOPPER.alt}
+            priority
+            unoptimized
+            className="h-full w-auto max-w-none"
+          />
+        </Layer>
+        <Layer x={x} y={y} depth={1} className="absolute -top-10 right-3 z-10 sm:-top-[60px] sm:-right-4 lg:-right-10 min-[1400px]:-right-[60px]">
+          <div className="rotate-6">
+            <div aria-hidden className="animate-float">
+              <Phone className="w-[12.5rem] sm:w-[16rem]" screenClassName="px-3 pt-9 pb-3">
+                <AnimatePresence mode="wait">
+                  <AppDemo sample={sample} phase={phase} />
+                </AnimatePresence>
+              </Phone>
+            </div>
           </div>
-        </div>
-      </Layer>
-      <AnimatePresence>
-        {phase >= 1 && (
-          <Chip key="verdict" x={x} y={y} className="top-[8%] right-[6%]">
-            <span className="text-go">GO</span> {score}
-          </Chip>
-        )}
-        {phase >= 2 && (
-          <Chip key="listings" x={x} y={y} className="top-[22%] left-[4%]">
-            {formatCount(market.competitorCount)} listings
-          </Chip>
-        )}
-        {phase >= 3 && (
-          <Chip key="price" x={x} y={y} className="bottom-[5%] left-[5%]">
-            {formatPrice(market.medianPrice)} typical price
-          </Chip>
-        )}
-      </AnimatePresence>
+        </Layer>
+        <AnimatePresence>
+          {phase >= 1 && (
+            <Chip key="verdict" x={x} y={y} className="top-[3%] left-[6%] sm:top-[24%] sm:left-[40%]">
+              <span className="text-go">GO</span> {score}
+            </Chip>
+          )}
+          {phase >= 2 && (
+            <Chip key="listings" x={x} y={y} className="top-[14%] -left-2 sm:top-[10%] sm:-left-6">
+              {formatCount(market.competitorCount)} listings
+            </Chip>
+          )}
+          {phase >= 3 && (
+            <Chip key="price" x={x} y={y} className="-bottom-4 left-[30%] sm:-bottom-5">
+              {formatPrice(market.medianPrice)} typical price
+            </Chip>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -118,7 +112,7 @@ export function HeroScene({ sample }: { sample: Sample }) {
 /** Dots that thin out away from the man, like a dithered picture. */
 function Dots() {
   return (
-    <div aria-hidden className="absolute inset-0 -z-10">
+    <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[2rem]">
       <div className="absolute inset-0 opacity-70" style={{ backgroundImage: DOTS, backgroundSize: "14px 14px" }} />
       <div
         className="absolute inset-0 mask-[radial-gradient(circle_at_30%_70%,black,transparent_65%)]"
