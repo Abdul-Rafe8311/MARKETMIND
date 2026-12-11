@@ -148,6 +148,16 @@ A processing error releases the event id and returns 500, so Stripe retries.
 
 See `.env.example`. Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `SERPER_API_KEY`, `TAVILY_API_KEY`, `APIFY_TOKEN`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`. Public: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_STRIPE_PRICE_PRO`, `NEXT_PUBLIC_STRIPE_PRICE_MAX`.
 
+## Admin panel
+
+- **Who:** `profiles.is_admin`, set for one email in `0006_admin.sql`. Browsers can only read their own profile, so nobody can grant it to themselves.
+- **Checks, all on the server:** `requireAdmin()` reads `is_admin` from the database with the service role for every admin page and server action, and answers `notFound()` otherwise. Middleware does the same for `/admin` with the user's own session, as a first gate. No client component imports the service role.
+- **Database does the sensitive work.** Every admin write is a Postgres function (`admin_set_plan`, `admin_reset_usage`, `admin_add_reports`) that re-checks the caller is an admin, changes the row and writes the audit row in one transaction. They run for `service_role` only. Reads use `admin_list_users`, `admin_overview` and `admin_audit`.
+- **Plan override:** `plan_override`, `plan_override_until`, `plan_override_note` sit beside `plan`. `plan` stays what Stripe says, so the webhook never touches the override. `effective_plan(profile)` returns the override while it is active, else `plan`. The database uses it for `start_report`, the paywall rules and Price watch; `requireProfile()` uses the same rule in TypeScript, so every page sees one plan.
+- **Extra reports:** `bonus_reports` adds to the monthly limit and resets with the month.
+- **Audit:** `admin_audit_log` (admin, target, action, before, after, note, time), written inside the same functions. Only the service role can read it.
+- **Cost card:** the sum of `report_costs.apify_usd` for reports this month. Only Apify is priced, so the card says "Apify cost".
+
 ## Deferred
 
 Job queue (when reports exceed 300s or need retries). Rate limiting beyond credits (when abuse appears; three free reports a month per account is the current limit).

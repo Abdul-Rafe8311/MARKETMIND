@@ -51,11 +51,36 @@ A seller deciding what to stock spends an evening across Amazon, Google Shopping
 
 - **INV-1 Own data:** The system shall let a user read only their own rows.
 - **INV-2 Server-side wall:** The system shall never send locked report content to the browser of a user whose plan doesn't include it. CSS blur is presentation, not protection.
-- **INV-3 Plan integrity:** Only a signature-verified Stripe webhook shall change a plan, and only the database shall reset the monthly count.
+- **INV-3 Plan integrity:** Only a signature-verified Stripe webhook or an audit-logged admin action shall change a plan, and only the database shall reset the monthly count (an admin may also reset it, and is logged).
 - **INV-4 No invented sales:** The system shall never state competitor sales figures. Review counts are labelled as a demand signal.
 - **INV-5 Grounded quotes:** The system shall show a customer quote only if that text exists in a fetched source.
 - **INV-6 Fair credits:** IF a report fails, THEN the system shall return the credit.
 - **INV-7 Degrade:** IF one source fails, THEN the report shall finish with the rest and say what is missing.
+
+- **INV-8 Admin on the server:** The system shall decide who is an admin only from the database, on the server, for every admin page and action. Everyone else gets a 404.
+- **INV-9 Override wins:** A manual plan override shall take priority over the Stripe plan until it is removed or expires, and a Stripe event shall never change it.
+
+## Epic: Admin panel
+
+The owner needs to see who uses MarketMind and to fix a plan by hand (a refund, a gift, a demo) without touching the database.
+
+| ID | Capability | Moves |
+| --- | --- | --- |
+| ADM-1 | Admin access: one admin, checked on the server | INV-8 |
+| ADM-2 | Users list with overview cards | OKR-4 |
+| ADM-3 | User detail: profile, usage, reports, Stripe status | OKR-4 |
+| ADM-4 | Plan override, usage reset, extra reports | INV-3, INV-9 |
+| ADM-5 | Audit log of every admin change | INV-3 |
+
+Acceptance criteria:
+
+- **AC-1** WHEN someone who isn't an admin opens any `/admin` page or calls any admin action, THEN the system shall answer 404, with no hint the panel exists.
+- **AC-2** The admin shall see total users, users by plan, reports this month and the estimated API cost this month.
+- **AC-3** The admin shall search users by email or name, sort the columns, and page through 25 at a time.
+- **AC-4** The admin shall open a user and see their plan, usage, reports and Stripe status.
+- **AC-5** WHEN the admin sets a plan with a note (and optional end date), THEN that user's limits, locked sections and Price watch change at once, and a Stripe event leaves it alone.
+- **AC-6** Every plan change, usage reset and credit change shall write one audit row, shown newest first on `/admin/audit`.
+- **AC-7** Admin pages shall be `noindex`, and no secret, token or card detail shall be shown or logged.
 
 ## Paywall placement
 
