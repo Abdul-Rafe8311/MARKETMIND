@@ -16,6 +16,7 @@ const row = {
   id: ID,
   email: "buyer@example.com",
   name: "Sam Seller",
+  phone: "+923001234567",
   provider: "email",
   plan: "free",
   plan_override: null,

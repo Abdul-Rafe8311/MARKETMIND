@@ -15,14 +15,9 @@ const report = (id: string, title: string, verdict: Verdict, score: number, day:
   suggestedPrice: null,
 });
 
-const REPORTS = [
-  report("ice", "Ice roller", "GO", 75, 1),
-  report("seat", "Dog car seat", "RISKY", 65, 3),
-  report("bed", "Dog bed", "NO-GO", 20, 2),
-];
+const REPORTS = [report("ice", "Ice roller", "GO", 75, 1), report("seat", "Dog car seat", "RISKY", 65, 3), report("bed", "Dog bed", "NO-GO", 20, 2)];
 
-const ids = (filter: Partial<ReportFilter>) =>
-  filterReports(REPORTS, { search: "", verdict: "all", sort: "newest", ...filter }).map(({ id }) => id);
+const ids = (filter: Partial<ReportFilter>) => filterReports(REPORTS, { search: "", verdict: "all", sort: "newest", ...filter }).map(({ id }) => id);
 
 describe("report history", () => {
   it("finds every word, in any case and order", () => {

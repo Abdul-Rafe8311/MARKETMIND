@@ -4,7 +4,14 @@ const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminSupabase: () => ({ rpc: mocks.rpc }) }));
 
 const snapshot = { effective_plan: "free", plan_override: null, plan_override_until: null, reports_used: 3, bonus_reports: 0 };
-const base = { id: "1", admin_email: "owner@example.com", target_user_id: "u1", target_email: "buyer@example.com", note: "Gift", created_at: "2026-01-02T00:00:00Z" };
+const base = {
+  id: "1",
+  admin_email: "owner@example.com",
+  target_user_id: "u1",
+  target_email: "buyer@example.com",
+  note: "Gift",
+  created_at: "2026-01-02T00:00:00Z",
+};
 
 beforeEach(() => mocks.rpc.mockReset());
 

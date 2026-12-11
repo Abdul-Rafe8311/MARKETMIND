@@ -63,8 +63,7 @@ beforeEach(() => {
 });
 
 const noCost = () => {};
-const scan = (withSuppliers: boolean) =>
-  scanMarketplaces("ice roller", null, { withSuppliers, onScan: () => {}, onCost: noCost });
+const scan = (withSuppliers: boolean) => scanMarketplaces("ice roller", null, { withSuppliers, onScan: () => {}, onCost: noCost });
 
 describe("Apify spending", () => {
   it("asks Amazon for five products and no product pages", async () => {

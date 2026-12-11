@@ -6,15 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const MIGRATIONS = new URL("../supabase/migrations/", import.meta.url);
 const USER_A = "aaaaaaaa-0000-4000-8000-000000000001";
 const USER_B = "bbbbbbbb-0000-4000-8000-000000000002";
-const PRIVATE_TABLES = [
-  "reports",
-  "report_steps",
-  "report_insights",
-  "report_margins",
-  "price_watches",
-  "price_snapshots",
-  "saved_competitors",
-];
+const PRIVATE_TABLES = ["reports", "report_steps", "report_insights", "report_margins", "price_watches", "price_snapshots", "saved_competitors"];
 
 const SUPABASE_STANDIN = `
   create role anon; create role authenticated; create role service_role bypassrls;
@@ -61,14 +53,13 @@ beforeAll(async () => {
   reportA = await startReport(USER_A);
   await db.query("select public.complete_report($1, 'GO', 80, '{}', '{}', '{}')", [reportA]);
   await db.query("insert into public.price_watches (report_id, product) values ($1, 'ice roller')", [reportA]);
-  await db.query(
-    "insert into public.price_snapshots (report_id, min_price, median_price, max_price, listing_count) values ($1, 1, 2, 3, 4)",
-    [reportA],
-  );
-  await db.query(
-    "insert into public.saved_competitors (user_id, report_id, link, competitor) values ($1, $2, 'https://example.com', '{}')",
-    [USER_A, reportA],
-  );
+  await db.query("insert into public.price_snapshots (report_id, min_price, median_price, max_price, listing_count) values ($1, 1, 2, 3, 4)", [
+    reportA,
+  ]);
+  await db.query("insert into public.saved_competitors (user_id, report_id, link, competitor) values ($1, $2, 'https://example.com', '{}')", [
+    USER_A,
+    reportA,
+  ]);
 }, 60_000);
 
 afterAll(() => db.close());
@@ -94,9 +85,9 @@ describe("a user's data stays theirs", () => {
   });
 
   it("nobody can give themselves a report or a plan", async () => {
-    await expect(
-      queryAs(USER_B, `insert into public.reports (user_id, query) values ('${USER_A}', 'ice roller')`),
-    ).rejects.toThrow("permission denied");
+    await expect(queryAs(USER_B, `insert into public.reports (user_id, query) values ('${USER_A}', 'ice roller')`)).rejects.toThrow(
+      "permission denied",
+    );
     await expect(queryAs(USER_B, "update public.profiles set plan = 'pro'")).rejects.toThrow("permission denied");
   });
 

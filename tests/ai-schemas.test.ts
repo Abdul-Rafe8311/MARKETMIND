@@ -2,12 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ask } from "@/lib/ai";
-import {
-  productAnswerSchema,
-  relevantAnswerSchema,
-  strategyAnswerSchema,
-  voiceAnswerSchema,
-} from "@/lib/schemas/agents";
+import { productAnswerSchema, relevantAnswerSchema, strategyAnswerSchema, voiceAnswerSchema } from "@/lib/schemas/agents";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 

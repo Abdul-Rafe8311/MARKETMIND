@@ -195,9 +195,8 @@ describe("product links", () => {
 });
 
 describe("store lookups", () => {
-  it.each(["127.0.0.1", "localhost", "169.254.169.254", "db.internal", "printer.local", "[::1]"])(
-    "refuses to contact %s",
-    (host) => expect(isPublicHost(host)).toBe(false),
+  it.each(["127.0.0.1", "localhost", "169.254.169.254", "db.internal", "printer.local", "[::1]"])("refuses to contact %s", (host) =>
+    expect(isPublicHost(host)).toBe(false),
   );
 
   it("allows a public store", () => expect(isPublicHost("www.gymshark.com")).toBe(true));

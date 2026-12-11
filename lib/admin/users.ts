@@ -14,6 +14,7 @@ const rowSchema = z.object({
   id: z.uuid(),
   email: z.string().nullable(),
   name: z.string().nullable(),
+  phone: z.string().nullable(),
   provider: z.string().nullable(),
   plan: planSchema,
   plan_override: planSchema.nullable(),
@@ -35,6 +36,7 @@ export type AdminUser = {
   id: string;
   email: string | null;
   name: string | null;
+  phone: string | null;
   signIn: "Google" | "Email link";
   plan: z.infer<typeof planSchema>;
   /** What Stripe says, which an override may sit on top of. */
@@ -57,6 +59,7 @@ function toUser(row: z.infer<typeof rowSchema>): AdminUser {
     id: row.id,
     email: row.email,
     name: row.name,
+    phone: row.phone,
     signIn: row.provider === "google" ? "Google" : "Email link",
     plan: row.effective_plan,
     stripePlan: row.plan,

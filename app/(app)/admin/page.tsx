@@ -30,13 +30,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         </Suspense>
         <form action="/admin" className="flex flex-wrap gap-2" role="search">
           <label htmlFor="user-search" className="sr-only">
-            Search by email or name
+            Search by email, name or phone
           </label>
           <input
             id="user-search"
             name="q"
             defaultValue={query.search}
-            placeholder="Search by email or name"
+            placeholder="Search by email, name or phone"
             className={`${ADMIN_FIELD} max-w-md flex-1`}
           />
           <Button type="submit" className="rounded-lg">

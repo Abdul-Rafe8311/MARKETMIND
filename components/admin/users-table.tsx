@@ -10,6 +10,7 @@ import { ADMIN_CARD } from "./admin-ui";
 const COLUMNS: { label: string; sort?: Sort }[] = [
   { label: "Email", sort: "email" },
   { label: "Name" },
+  { label: "Phone" },
   { label: "Signs in with" },
   { label: "Plan", sort: "plan" },
   { label: "This month", sort: "used" },
@@ -40,7 +41,7 @@ export function UsersTable({ users, total, query }: { users: AdminUser[]; total:
   return (
     <section className={cn(ADMIN_CARD, "p-0")}>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[56rem] text-left text-sm">
+        <table className="w-full min-w-[66rem] text-left text-sm">
           <caption className="sr-only">Users</caption>
           <thead>
             <tr className="border-b border-line">
@@ -88,7 +89,7 @@ function SortLink({ label, sort, query }: { label: string; sort: Sort; query: Us
 }
 
 function UserRow({ user }: { user: AdminUser }) {
-  const { id, email, name, signIn, plan, override, usedThisMonth, limitThisMonth, totalReports, joined, lastActive } = user;
+  const { id, email, name, phone, signIn, plan, override, usedThisMonth, limitThisMonth, totalReports, joined, lastActive } = user;
   return (
     <tr className="hover:bg-shelf">
       <td className="px-4 py-3 font-semibold">
@@ -97,6 +98,7 @@ function UserRow({ user }: { user: AdminUser }) {
         </Link>
       </td>
       <td className="px-4 py-3">{name ?? <span className="text-muted">None</span>}</td>
+      <td className="px-4 py-3 whitespace-nowrap tabular-nums">{phone ?? <span className="text-muted">None</span>}</td>
       <td className="px-4 py-3 whitespace-nowrap">{signIn}</td>
       <td className="px-4 py-3 whitespace-nowrap">
         <Badge tone={PLAN_TONE[plan]} className="rounded-lg px-2.5 py-0.5">

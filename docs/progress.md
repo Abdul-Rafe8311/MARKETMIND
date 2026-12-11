@@ -24,10 +24,12 @@ Updated Thu 10 Dec 2026. **Deadline: Sun 13 Dec 2026, 15:08 PKT.**
 | First real report | Done: portable blender, 51 seconds, all 9 sources. Realtime, paywall, access rules, limits and PDF checked on the live database |
 | Database | 0001, 0002 and 0004 applied. Both migrations and the access rules pass on an in-memory Postgres |
 | Admin panel (epic, five stories 12 to 16) | Built and tested, local only. Users list, user detail, plan override, reset usage, extra reports, audit log. Admin checked on the server and in middleware; non-admins get a 404. Checked in a browser at 1280px and 390px against a stand-in database |
+| Sign-up details | Login asks for full name, email and phone (country picker, Pakistan +92 by default). Saved from the sign-up details by the new-user trigger. Google users give no phone: asked once after sign-in, skippable. Shown in the admin list and user page. Contact info only, no SMS |
 | Checks | Build and lint clean, 200 tests pass, 2 live Groq tests skipped unless `LIVE_TESTS=true` |
 
 ## Still open
 
+- **Run `supabase/migrations/0007_profile_contact.sql`** in the Supabase SQL editor, after 0006. It adds name and phone to profiles and fills them for existing accounts. Until then the login form still works, but nothing is saved and the admin list errors.
 - **Run `supabase/migrations/0006_admin.sql`** in the Supabase SQL editor, after 0005. It makes `abdul.rafe8311@gmail.com` the only admin. If that account doesn't exist yet when it runs, sign up first and run the `update public.profiles set is_admin = true ...` line again.
 - **Only three sample reports exist**, so three of the six "Trending checks" tiles have no verdict. Three more entries in `lib/samples.ts` fill them.
 - **Run `supabase/migrations/0003_report_costs.sql`** in the Supabase SQL editor. Until then report costs only reach the server log.

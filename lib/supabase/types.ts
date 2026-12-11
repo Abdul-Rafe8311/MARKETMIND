@@ -19,6 +19,9 @@ export type ProfileRow = {
   plan_override_until: string | null;
   plan_override_note: string | null;
   bonus_reports: number;
+  full_name: string | null;
+  phone: string | null;
+  phone_prompt_skipped: boolean;
 };
 
 export type ReportRow = {

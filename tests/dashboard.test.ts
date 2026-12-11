@@ -11,7 +11,13 @@ describe("countReports", () => {
 
 describe("toCsv", () => {
   it("quotes text and leaves gaps empty", () => {
-    expect(toCsv([["a", "score"], ['6" roller, blue', 75], ["b", null]])).toBe('"a","score"\r\n"6"" roller, blue",75\r\n"b",');
+    expect(
+      toCsv([
+        ["a", "score"],
+        ['6" roller, blue', 75],
+        ["b", null],
+      ]),
+    ).toBe('"a","score"\r\n"6"" roller, blue",75\r\n"b",');
   });
 
   it("stops a spreadsheet running a product name as a formula", () => {

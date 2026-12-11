@@ -22,14 +22,19 @@ describe("request origin", () => {
 
 describe("billing error text", () => {
   it("says what Stripe said, without the key", () => {
-    const error = new Stripe.errors.StripeInvalidRequestError({ type: "invalid_request_error", message: "No such price: 'price_1'. Key sk_test_abc123" });
+    const error = new Stripe.errors.StripeInvalidRequestError({
+      type: "invalid_request_error",
+      message: "No such price: 'price_1'. Key sk_test_abc123",
+    });
     const message = billingErrorMessage(error);
     expect(message).toContain("No such price");
     expect(message).not.toContain("sk_test_abc123");
   });
 
   it("names a missing setting, and nothing else", () => {
-    expect(billingErrorMessage(new Error("Missing STRIPE_SECRET_KEY. Add it to .env (see .env.example)."))).toBe("STRIPE_SECRET_KEY isn't set on the server.");
+    expect(billingErrorMessage(new Error("Missing STRIPE_SECRET_KEY. Add it to .env (see .env.example)."))).toBe(
+      "STRIPE_SECRET_KEY isn't set on the server.",
+    );
   });
 
   it("keeps anything else to itself", () => {

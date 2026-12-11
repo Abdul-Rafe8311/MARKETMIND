@@ -30,6 +30,7 @@ export function ProfileFacts({ user }: { user: AdminUser }) {
       facts={[
         ["Email", user.email ?? "No email"],
         ["Name", user.name ?? "None"],
+        ["Phone", user.phone ?? "None"],
         ["Signs in with", user.signIn],
         ["Joined", formatDate(user.joined)],
         ["Last active", user.lastActive ? formatDate(user.lastActive) : "Never"],

@@ -281,3 +281,41 @@ describe("who may change things", () => {
     await expect(queryAs(ADMIN, "select * from public.admin_audit_log")).rejects.toThrow("permission denied");
   });
 });
+
+describe("name and phone", () => {
+  const signUp = async (id: string, meta: string) => {
+    await db.query("insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)", [id, `${id}@example.com`, meta]);
+    return (await db.query<Row>("select full_name, phone from public.profiles where id = $1", [id])).rows[0];
+  };
+
+  it("sign-up details land on the profile", async () => {
+    expect(await signUp("dddddddd-0000-4000-8000-000000000004", '{"full_name":"Ayesha Khan","phone":"+923001234567"}')).toEqual({
+      full_name: "Ayesha Khan",
+      phone: "+923001234567",
+    });
+  });
+
+  it("Google's name is used, and no phone is fine", async () => {
+    expect(await signUp("eeeeeeee-0000-4000-8000-000000000005", '{"name":"Omar Google"}')).toEqual({ full_name: "Omar Google", phone: null });
+  });
+
+  it("drops a phone that isn't international, and keeps names to 80 characters", async () => {
+    const row = await signUp("ffffffff-0000-4000-8000-000000000006", `{"full_name":"${"x".repeat(100)}","phone":"0300 1234567"}`);
+    expect(row.phone).toBeNull();
+    expect(String(row.full_name)).toHaveLength(80);
+  });
+
+  it("two people can share a phone", async () => {
+    await signUp("11111111-0000-4000-8000-000000000007", '{"phone":"+923009999999"}');
+    await expect(signUp("22222222-0000-4000-8000-000000000008", '{"phone":"+923009999999"}')).resolves.toMatchObject({ phone: "+923009999999" });
+  });
+
+  it("browsers can't write either column", async () => {
+    await expect(queryAs(USER, "update public.profiles set phone = '+923000000000'")).rejects.toThrow("permission denied");
+  });
+
+  it("the admin list shows name and phone, and can search by phone", async () => {
+    const rows = (await db.query<Row>("select * from public.admin_list_users('923001234567', 'joined', true, 25, 0)")).rows;
+    expect(rows).toMatchObject([{ name: "Ayesha Khan", phone: "+923001234567" }]);
+  });
+});

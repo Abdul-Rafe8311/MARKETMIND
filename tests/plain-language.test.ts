@@ -20,17 +20,13 @@ describe("plain-language findings", () => {
     [5, 5, "All 5 top videos are from"],
     [1, 1, "The top video is from"],
     [1, 0, "have passed"],
-  ])("%i TikTok videos, %i recent", (videoCount, recentCount, words) =>
-    expect(describeBuzz({ videoCount, recentCount, views: 1 })).toContain(words),
-  );
+  ])("%i TikTok videos, %i recent", (videoCount, recentCount, words) => expect(describeBuzz({ videoCount, recentCount, views: 1 })).toContain(words));
 
   it.each([
     [10, "room for you"],
     [30, "Plenty"],
     [31, "Crowded"],
-  ])("%i competitors", (competitorCount, words) =>
-    expect(describeCompetition(market({ competitorCount }))).toContain(words),
-  );
+  ])("%i competitors", (competitorCount, words) => expect(describeCompetition(market({ competitorCount }))).toContain(words));
 
   it.each([
     [999, "Few people"],

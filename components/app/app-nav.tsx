@@ -80,14 +80,19 @@ export function AppNav({ plan, admin = false }: { plan?: Plan; admin?: boolean }
   return (
     <>
       <nav aria-label="Your account" className="px-3 pt-4 lg:hidden">
-        <ul ref={pills} className="tone-light relative flex gap-1 overflow-x-auto rounded-full border border-line p-1.5 shadow-card [scrollbar-width:none]">
-          {groups.flatMap(({ items }) => items).map(({ href, label }) => (
-            <li key={href}>
-              <Link href={href} aria-current={isActive(path, href) ? "page" : undefined} className={tabClass(isActive(path, href))}>
-                {label}
-              </Link>
-            </li>
-          ))}
+        <ul
+          ref={pills}
+          className="tone-light relative flex gap-1 overflow-x-auto rounded-full border border-line p-1.5 shadow-card [scrollbar-width:none]"
+        >
+          {groups
+            .flatMap(({ items }) => items)
+            .map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} aria-current={isActive(path, href) ? "page" : undefined} className={tabClass(isActive(path, href))}>
+                  {label}
+                </Link>
+              </li>
+            ))}
         </ul>
       </nav>
       <aside className={cn(CARD, "sticky top-22 mt-12 mb-28 hidden max-h-[calc(100dvh-7rem)] self-start overflow-y-auto p-4 sm:p-4 lg:block")}>

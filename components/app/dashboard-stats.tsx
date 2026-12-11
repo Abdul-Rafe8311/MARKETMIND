@@ -48,10 +48,7 @@ function ReportsLeft({ profile }: { profile: ProfileRow }) {
         aria-valuenow={left}
         className="h-2 overflow-hidden rounded-full bg-line"
       >
-        <div
-          className={cn("h-full rounded-full", left / total > 0.25 ? "bg-brand" : "bg-nogo")}
-          style={{ width: `${(left / total) * 100}%` }}
-        />
+        <div className={cn("h-full rounded-full", left / total > 0.25 ? "bg-brand" : "bg-nogo")} style={{ width: `${(left / total) * 100}%` }} />
       </div>
       {plan !== "max" && (
         <div className="mt-4">
