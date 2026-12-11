@@ -1,11 +1,5 @@
 import { ask } from "@/lib/ai";
-import {
-  strategyAnswerSchema,
-  type CompetitorsOutput,
-  type ReviewsOutput,
-  type SearchOutput,
-  type StrategistOutput,
-} from "@/lib/schemas/agents";
+import { strategyAnswerSchema, type CompetitorsOutput, type ReviewsOutput, type SearchOutput, type StrategistOutput } from "@/lib/schemas/agents";
 import type { Margin, Theme } from "@/lib/schemas/report";
 import { GO_SCORE, RISKY_SCORE } from "@/lib/verdict";
 

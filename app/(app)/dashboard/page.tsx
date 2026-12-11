@@ -54,7 +54,7 @@ export default async function DashboardPage({ searchParams }: DashboardProps) {
       {active.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 tone-brand rounded-3xl p-5">
           <p className="font-semibold">Researching {active.length === 1 ? active[0].title : pluralise(active.length, "product")}</p>
-          <Button asChild >
+          <Button asChild>
             <Link href="/researching">Watch live</Link>
           </Button>
         </div>

@@ -61,10 +61,7 @@ export default async function TrendsPage() {
 
 function TrendCard({ report: { id, title, verdict, score, market, trend } }: { report: TrendReport }) {
   return (
-    <Link
-      href={`/report/${id}`}
-      className={cn(CARD_LINK, "block h-full")}
-    >
+    <Link href={`/report/${id}`} className={cn(CARD_LINK, "block h-full")}>
       <span className="flex items-start justify-between gap-4">
         <span className="text-lg leading-tight font-semibold break-words">{title}</span>
         <VerdictBadge verdict={verdict} score={score} />

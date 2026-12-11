@@ -40,9 +40,5 @@ async function SavedList({ userId }: { userId: string }) {
     );
   }
   const savedLinks = saved.map(({ competitor }) => competitor.link);
-  return (
-    <CompetitorList
-      items={saved.map(({ competitor, reportId }) => ({ competitor, saving: { reportId, savedLinks, locked: false } }))}
-    />
-  );
+  return <CompetitorList items={saved.map(({ competitor, reportId }) => ({ competitor, saving: { reportId, savedLinks, locked: false } }))} />;
 }

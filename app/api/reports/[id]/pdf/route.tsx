@@ -20,7 +20,11 @@ export async function GET(_request: Request, { params }: PdfRouteProps) {
 
   const { product } = report.result;
   const pdf = await renderToBuffer(<ReportPdf title={productTitle(product)} report={report} />);
-  const name = product.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "report";
+  const name =
+    product
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "report";
   return new Response(new Uint8Array(pdf), {
     headers: {
       "content-type": "application/pdf",

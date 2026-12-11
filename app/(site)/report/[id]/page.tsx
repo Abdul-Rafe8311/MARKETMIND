@@ -7,6 +7,7 @@ import { z } from "zod";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { LockedInsights } from "@/components/report/locked-insights";
+import { EmailButton } from "@/components/report/email-button";
 import { MarketSection } from "@/components/report/market-section";
 import { MaxOffer } from "@/components/report/max-offer";
 import { PriceWatch } from "@/components/report/price-watch";
@@ -77,9 +78,7 @@ async function ReportBody({ report, profile, before }: ReportBodyProps) {
   const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount } = result.data;
   const isPaid = includesPlan(plan, "pro");
   const isMax = includesPlan(plan, "max");
-  const [insights, savedLinks] = isPaid
-    ? await Promise.all([loadInsights(report.id), loadSavedLinks(profile.id)])
-    : [null, []];
+  const [insights, savedLinks] = isPaid ? await Promise.all([loadInsights(report.id), loadSavedLinks(profile.id)]) : [null, []];
   const suggestedPrice = insights?.content.strategy.suggestedPrice;
   return (
     <>
@@ -91,15 +90,16 @@ async function ReportBody({ report, profile, before }: ReportBodyProps) {
         score={report.score}
         reason={reason}
         before={before}
-        actions={isMax && <PdfButton reportId={report.id} />}
+        actions={
+          <div className="flex flex-wrap items-start gap-3">
+            {isMax && <PdfButton reportId={report.id} />}
+            <EmailButton reportId={report.id} />
+          </div>
+        }
       />
       <SectionNav sections={insights ? PAID_SECTIONS : LOCKED_SECTIONS} />
       <MarketSection market={market} competitors={competitors} trend={trend} suggestedPrice={suggestedPrice} />
-      <CompetitorSection
-        competitors={competitors}
-        saving={{ reportId: report.id, savedLinks, locked: !isPaid }}
-        suggestedPrice={suggestedPrice}
-      />
+      <CompetitorSection competitors={competitors} saving={{ reportId: report.id, savedLinks, locked: !isPaid }} suggestedPrice={suggestedPrice} />
       {!isPaid && <LockedInsights reportId={report.id} complaintCount={complaintCount} praiseCount={praiseCount} />}
       {insights && <InsightsSections insights={insights.content} margin={insights.margin} />}
       {isPaid && !insights && (
@@ -142,9 +142,7 @@ function FailedReport({ query }: { query: string }) {
   return (
     <Section>
       <p className="type-lead font-semibold">This research didn&apos;t finish, so it won&apos;t count towards your limit.</p>
-      <p className="mt-2 mb-5 max-w-[60ch]">
-        We may not have found anyone selling this. A shorter, more general product name usually works.
-      </p>
+      <p className="mt-2 mb-5 max-w-[60ch]">We may not have found anyone selling this. A shorter, more general product name usually works.</p>
       <Button asChild>
         <Link href={`/new?q=${encodeURIComponent(query)}`}>Try again</Link>
       </Button>

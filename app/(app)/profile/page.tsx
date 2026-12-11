@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmailReportsToggle } from "@/components/app/email-reports-toggle";
 import { NameForm } from "@/components/app/name-form";
 import { Card } from "@/components/ui/card";
 import { SignOutButton } from "@/components/app/sign-out-button";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const [profile, user] = await Promise.all([requireProfile(), getUser()]);
-  const { email, plan, created_at, reports_used } = profile;
+  const { email, plan, created_at, reports_used, email_reports } = profile;
   const name = user ? displayName(user) : "";
   const facts = [
     ["Email", email ?? "Not set"],
@@ -38,6 +39,10 @@ export default async function ProfilePage() {
         </Card>
         <Card>
           <NameForm key={name} name={name} />
+        </Card>
+        <Card title="Email">
+          <p className="mt-3 mb-4 text-muted">Reports are sent to {email ?? "your email"}. You can also email one from its report page.</p>
+          <EmailReportsToggle initial={email_reports === true} />
         </Card>
         <Card title="Account">
           <dl className="mt-1 divide-y divide-line">

@@ -36,6 +36,6 @@ export async function POST(request: Request) {
   }
 
   revalidateTag(profileTag(user.id));
-  after(() => runPipeline({ reportId, query, plan: profile ? effectivePlan(profile) : "free" }));
+  after(() => runPipeline({ reportId, userId: user.id, query, plan: profile ? effectivePlan(profile) : "free" }));
   return NextResponse.json({ reportId }, { status: 201 });
 }

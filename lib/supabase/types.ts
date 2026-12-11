@@ -22,6 +22,15 @@ export type ProfileRow = {
   full_name: string | null;
   phone: string | null;
   phone_prompt_skipped: boolean;
+  email_reports: boolean;
+};
+
+export type EmailLogRow = {
+  id: string;
+  user_id: string;
+  type: "manual" | "auto" | "price_alert";
+  report_id: string | null;
+  created_at: string;
 };
 
 export type ReportRow = {
@@ -105,6 +114,7 @@ export type Database = {
       cache: Table<CacheRow>;
       stripe_events: Table<StripeEventRow>;
       admin_audit_log: Table<AuditRow>;
+      email_log: Table<EmailLogRow>;
     };
     Views: Record<string, never>;
     Functions: {
@@ -122,6 +132,7 @@ export type Database = {
       admin_reset_usage: { Args: { p_admin: string; p_user: string; p_note: string | null }; Returns: Json };
       admin_add_reports: { Args: { p_admin: string; p_user: string; p_count: number; p_note: string | null }; Returns: Json };
       admin_audit: { Args: { p_limit: number }; Returns: Json };
+      claim_email_slot: { Args: { p_user: string; p_type: string; p_report: string; p_limit: number }; Returns: string | null };
       admin_overview: { Args: Record<string, never>; Returns: Json };
       admin_list_users: {
         Args: { p_search: string; p_sort: string; p_desc: boolean; p_limit: number; p_offset: number; p_user_id?: string };

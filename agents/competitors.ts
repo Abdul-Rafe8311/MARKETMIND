@@ -9,10 +9,7 @@ const MIN_SHARED_REVIEWS = 500;
 const MAX_SHOWN_PER_MARKETPLACE = 4;
 
 /** Keeps the true rivals from the listings and measures the market. */
-export async function runCompetitors(
-  search: SearchOutput,
-  onCandidates: (count: number) => void = () => {},
-): Promise<CompetitorsOutput> {
+export async function runCompetitors(search: SearchOutput, onCandidates: (count: number) => void = () => {}): Promise<CompetitorsOutput> {
   const candidates = dedupe(search.listings).slice(0, MAX_CANDIDATES);
   onCandidates(candidates.length);
   const [relevant, suppliers] = await Promise.all([

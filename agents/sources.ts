@@ -61,12 +61,7 @@ export async function scanMarketplaces(
   }
 
   const [google, amazon, stores, suppliers, videos] = await Promise.allSettled([
-    scan(
-      ["Walmart", "eBay", "Target", "Etsy", "Other"],
-      searchGoogleShopping(product),
-      GOOGLE_LIMIT_MS,
-      (item, name) => item.marketplace === name,
-    ),
+    scan(["Walmart", "eBay", "Target", "Etsy", "Other"], searchGoogleShopping(product), GOOGLE_LIMIT_MS, (item, name) => item.marketplace === name),
     scan(["Amazon"], searchAmazon(product, onCost), APIFY_LIMIT_MS),
     scan(["Shopify"], searchShopifyStores(product, link), STORES_LIMIT_MS),
     withSuppliers ? scan(["AliExpress"], searchAliExpress(product, onCost), APIFY_LIMIT_MS) : [],
@@ -104,9 +99,7 @@ async function searchShopifyStores(product: string, link: URL | null): Promise<C
 
 function storeHosts(urls: string[]): string[] {
   const isStore = (host: string) =>
-    isPublicHost(host) &&
-    DOLLAR_DOMAIN.test(host) &&
-    !NOT_STORES.some((site) => host === site || host.endsWith(`.${site}`));
+    isPublicHost(host) && DOLLAR_DOMAIN.test(host) && !NOT_STORES.some((site) => host === site || host.endsWith(`.${site}`));
   const hosts = urls.map((url) => new URL(url).hostname.toLowerCase());
   return [...new Set(hosts)].filter(isStore).slice(0, MAX_STORES);
 }

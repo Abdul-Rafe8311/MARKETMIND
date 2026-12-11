@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackToUsers, PlanFacts, ProfileFacts, StripeFacts, UserReports } from "@/components/admin/user-panels";
+import { BackToUsers, EmailFacts, PlanFacts, ProfileFacts, StripeFacts, UserReports } from "@/components/admin/user-panels";
 import { PlanControl, UsageControls } from "@/components/admin/user-controls";
 import { PageShell } from "@/components/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
-import { loadAdminUser, loadStripeStatus, loadUserReports } from "@/lib/admin/user-detail";
+import { loadAdminUser, loadEmailStats, loadStripeStatus, loadUserReports } from "@/lib/admin/user-detail";
 
 export default async function AdminUserPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await loadAdminUser((await params).id);
@@ -19,6 +19,9 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
         <Suspense fallback={<Skeleton className="h-40 rounded-lg" />}>
           <Stripe customerId={user.stripeCustomerId} />
         </Suspense>
+        <Suspense fallback={<Skeleton className="h-32 rounded-lg" />}>
+          <Emails userId={user.id} />
+        </Suspense>
         <PlanControl userId={user.id} email={user.email ?? "this user"} plan={user.plan} />
         <div className="lg:col-span-2">
           <UsageControls userId={user.id} email={user.email ?? "this user"} />
@@ -31,6 +34,10 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
       </div>
     </PageShell>
   );
+}
+
+async function Emails({ userId }: { userId: string }) {
+  return <EmailFacts stats={await loadEmailStats(userId)} />;
 }
 
 async function Stripe({ customerId }: { customerId: string | null }) {

@@ -81,3 +81,17 @@ export async function loadStripeStatus(customerId: string | null): Promise<Strip
     return { kind: "error" };
   }
 }
+
+export type EmailStats = { last24Hours: number; total: number };
+
+/** How many emails this person has been sent, from the log. */
+export async function loadEmailStats(userId: string): Promise<EmailStats> {
+  const admin = createAdminSupabase();
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const [recent, all] = await Promise.all([
+    admin.from("email_log").select("id", { count: "exact", head: true }).eq("user_id", userId).gte("created_at", since),
+    admin.from("email_log").select("id", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  if (recent.error || all.error) throw new Error(`Loading the email count failed: ${(recent.error ?? all.error)?.message}`);
+  return { last24Hours: recent.count ?? 0, total: all.count ?? 0 };
+}

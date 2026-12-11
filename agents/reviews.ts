@@ -53,5 +53,8 @@ function valueOrEmpty<T>(result: PromiseSettledResult<T[]>): T[] {
 }
 
 function normalise(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }

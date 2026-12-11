@@ -25,10 +25,12 @@ Updated Thu 10 Dec 2026. **Deadline: Sun 13 Dec 2026, 15:08 PKT.**
 | Database | 0001, 0002 and 0004 applied. Both migrations and the access rules pass on an in-memory Postgres |
 | Admin panel (epic, five stories 12 to 16) | Built and tested, local only. Users list, user detail, plan override, reset usage, extra reports, audit log. Admin checked on the server and in middleware; non-admins get a 404. Checked in a browser at 1280px and 390px against a stand-in database |
 | Sign-up details | Login asks for full name, email and phone (country picker, Pakistan +92 by default). Saved from the sign-up details by the new-user trigger. Google users give no phone: asked once after sign-in, skippable. Shown in the admin list and user page. Contact info only, no SMS |
+| Email reports | Report page button, a Profile switch for every new report, and price-alert emails (median moves 5% or more). Resend, server-side only. Plan rules apply: free emails have no complaints, suggested price or margin. 20 a day per person, logged in `email_log`, count on the admin user page |
 | Checks | Build and lint clean, 200 tests pass, 2 live Groq tests skipped unless `LIVE_TESTS=true` |
 
 ## Still open
 
+- **Run `supabase/migrations/0008_email.sql`** after 0007, and add `RESEND_API_KEY`, `EMAIL_FROM` and `NEXT_PUBLIC_APP_URL` in Vercel. Without the keys the Email button says email isn't set up. Nothing crashes.
 - **Run `supabase/migrations/0007_profile_contact.sql`** in the Supabase SQL editor, after 0006. It adds name and phone to profiles and fills them for existing accounts. Until then the login form still works, but nothing is saved and the admin list errors.
 - **Run `supabase/migrations/0006_admin.sql`** in the Supabase SQL editor, after 0005. It makes `abdul.rafe8311@gmail.com` the only admin. If that account doesn't exist yet when it runs, sign up first and run the `update public.profiles set is_admin = true ...` line again.
 - **Only three sample reports exist**, so three of the six "Trending checks" tiles have no verdict. Three more entries in `lib/samples.ts` fill them.

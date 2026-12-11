@@ -319,3 +319,42 @@ describe("name and phone", () => {
     expect(rows).toMatchObject([{ name: "Ayesha Khan", phone: "+923001234567" }]);
   });
 });
+
+describe("the daily email limit", () => {
+  const claim = (user: string, type: string, report: string | null, limit = 20) =>
+    db.query<{ id: string | null }>("select public.claim_email_slot($1, $2, $3, $4) as id", [user, type, report, limit]);
+  const reportFor = async (user: string) =>
+    (await db.query<{ id: string }>("insert into public.reports (user_id, query) values ($1, 'ice roller') returning id", [user])).rows[0].id;
+
+  it("lets someone send up to the limit in a day, then refuses", async () => {
+    for (let sent = 0; sent < 3; sent++) await claim(USER, "manual", null, 3);
+    await expect(claim(USER, "manual", null, 3)).rejects.toThrow("Email limit reached");
+    expect((await db.query("select * from public.email_log where user_id = $1", [USER])).rows).toHaveLength(3);
+  });
+
+  it("counts each person separately", async () => {
+    await expect(claim(OTHER, "manual", null, 3)).resolves.toBeDefined();
+  });
+
+  it("forgets emails older than 24 hours", async () => {
+    await db.query("update public.email_log set created_at = now() - interval '25 hours' where user_id = $1", [USER]);
+    await expect(claim(USER, "manual", null, 3)).resolves.toBeDefined();
+  });
+
+  it("emails a finished report automatically only once", async () => {
+    const report = await reportFor(OTHER);
+    expect((await claim(OTHER, "auto", report)).rows[0].id).toBeTruthy();
+    expect((await claim(OTHER, "auto", report)).rows[0].id).toBeNull();
+    expect((await claim(OTHER, "manual", report)).rows[0].id).toBeTruthy();
+  });
+
+  it("is closed to browsers, and so is the log", async () => {
+    await expect(queryAs(USER, `select public.claim_email_slot('${USER}', 'manual', null, 20)`)).rejects.toThrow("permission denied");
+    await expect(queryAs(USER, "select * from public.email_log")).rejects.toThrow("permission denied");
+    await expect(queryAs(USER, "update public.profiles set email_reports = true")).rejects.toThrow("permission denied");
+  });
+
+  it("keeps the setting off by default", async () => {
+    expect((await db.query("select email_reports from public.profiles where email_reports")).rows).toEqual([]);
+  });
+});

@@ -2,6 +2,7 @@ import "server-only";
 import type { ReviewsOutput } from "@/lib/schemas/agents";
 import type { Insights, MarketFindings, ReportResult } from "@/lib/schemas/report";
 import type { OnCost, RunCost } from "@/lib/apify";
+import { emailFinishedReport } from "@/lib/email/report-email";
 import { includesPlan } from "@/lib/plans";
 import { saveReportCost } from "@/lib/report-cost";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -12,7 +13,7 @@ import { runReviews } from "./reviews";
 import { runSearch } from "./search";
 import { runStrategist } from "./strategist";
 
-type Job = { reportId: string; query: string; plan: Plan };
+type Job = { reportId: string; userId: string; query: string; plan: Plan };
 type Finding = { summary: string; output?: Note };
 /** A piece of progress worth showing. Later ones add to earlier ones. */
 type Note = { [key: string]: Json };
@@ -23,6 +24,8 @@ export async function runPipeline(job: Job): Promise<void> {
   const costs: RunCost[] = [];
   try {
     await research(job, (cost) => costs.push(cost));
+    // The report is saved by now: a problem with email must never undo it.
+    await emailFinishedReport(job.userId, reportId).catch((error) => console.error(`Emailing report ${reportId} failed:`, error));
   } catch (error) {
     console.error(`Report ${reportId} failed:`, error);
     const { error: saveError } = await createAdminSupabase().rpc("fail_report", { p_report_id: reportId });

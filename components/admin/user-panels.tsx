@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { VerdictBadge } from "@/components/report/verdict-badge";
 import { Badge } from "@/components/ui/badge";
-import type { UserReport, StripeStatus } from "@/lib/admin/user-detail";
+import type { EmailStats, UserReport, StripeStatus } from "@/lib/admin/user-detail";
+import { DAILY_EMAIL_LIMIT } from "@/lib/email/report-email";
 import type { AdminUser } from "@/lib/admin/users";
 import { PLANS } from "@/lib/plans";
 import { formatCount, formatDate } from "@/lib/utils";
@@ -144,5 +145,17 @@ export function BackToUsers() {
     <Link href="/admin" className="inline-flex min-h-11 items-center underline underline-offset-4">
       All users
     </Link>
+  );
+}
+
+export function EmailFacts({ stats }: { stats: EmailStats }) {
+  return (
+    <Facts
+      title="Email"
+      facts={[
+        ["Sent in the last 24 hours", `${formatCount(stats.last24Hours)} of ${formatCount(DAILY_EMAIL_LIMIT)}`],
+        ["Sent in total", formatCount(stats.total)],
+      ]}
+    />
   );
 }
