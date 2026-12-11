@@ -1,17 +1,13 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Sample } from "@/lib/samples";
-import { MarketStats } from "@/components/report/market-stats";
-import { VerdictCard } from "@/components/report/verdict-card";
 import { HeroBackdrop } from "./hero-backdrop";
-import { HeroReport } from "./hero-report";
 import { SourceMarquee } from "./source-marquee";
 
 /** Starts behind the floating bar, so the picture reaches the top of the screen. */
 export function Hero({ sample }: { sample: Sample }) {
-  const { verdict, score, result } = sample.report;
   return (
-    <section className="tone-deep relative -mt-18 overflow-hidden px-4 pb-28 sm:px-8 sm:pb-36">
+    <section className="tone-deep relative -mt-18 overflow-hidden px-4 pb-24 sm:px-8 sm:pb-28">
       <HeroBackdrop />
       <div className="relative mx-auto max-w-[1100px]">
         <div className="flex min-h-[min(44rem,86svh)] flex-col pt-28">
@@ -36,13 +32,6 @@ export function Hero({ sample }: { sample: Sample }) {
           <div className="mt-10 animate-enter [animation-delay:460ms]">
             <SourceMarquee />
           </div>
-        </div>
-        <div className="mt-10 sm:mt-12">
-          <HeroReport>
-            <p className="type-h3 px-2 pt-1">{sample.name}: should you sell it?</p>
-            <VerdictCard verdict={verdict} score={score} reason={result.reason} />
-            <MarketStats market={result.market} trend={result.trend} />
-          </HeroReport>
         </div>
       </div>
     </section>
