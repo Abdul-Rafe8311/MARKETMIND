@@ -91,6 +91,11 @@ export async function listUsers({ search, sort, desc, page }: UserQuery): Promis
   return { users: rows.map(toUser), total: rows[0]?.total_count ?? 0 };
 }
 
+/** Rows from admin_list_users, checked and made friendly. */
+export function parseUsers(data: unknown): AdminUser[] {
+  return z.array(rowSchema).parse(data).map(toUser);
+}
+
 const overviewSchema = z.object({
   total_users: z.number(),
   free: z.number(),
