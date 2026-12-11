@@ -10,8 +10,7 @@ const BENEFITS = ["A clear GO, RISKY or NO-GO", "Rivals' prices in about a minut
 /** Pitch on the left, form on the right. In a narrow space, the form with the picture as a strip above it. */
 export function LoginLayout({ subtitle, className, children }: { subtitle: string; className?: string; children: ReactNode }) {
   return (
-    // Fixed over the page, so the footer stays out of this full-screen split. 
-    <div className="tone-light @container fixed inset-0 z-50 overflow-y-auto">
+    <div className="@container">
       <main className={cn("grid min-h-dvh grid-rows-[auto_1fr] @4xl:grid-cols-2 @4xl:grid-rows-1", className)}>
         <aside className="relative h-36 overflow-hidden bg-[#1a0a10] text-white @4xl:h-auto">
           <ProductDither className="absolute inset-x-0 top-0 h-full @4xl:h-[76%]" />
