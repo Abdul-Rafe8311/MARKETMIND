@@ -1,6 +1,5 @@
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import { CARD_SHAPE } from "@/components/ui/card";
 import { PLANS } from "@/lib/plans";
 import type { Plan } from "@/lib/supabase/types";
@@ -59,10 +58,7 @@ function PlanCard({ plan, recommended = false, children }: PlanCardProps) {
         recommended ? "tone-brand lg:min-h-[37rem]" : "tone-light",
       )}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="type-h3">{name}</h3>
-        {recommended && <Badge tone="brand">Recommended</Badge>}
-      </div>
+      <h3 className="type-h3">{name}</h3>
       <p className="mt-5 flex items-end gap-2">
         <span className="type-display text-7xl">${priceUsd}</span>
         <span className="pb-1 text-muted">a month</span>
