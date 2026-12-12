@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Faq } from "@/components/landing/faq";
+import { DemoSection } from "@/components/landing/demo-section";
 import { FinalCta } from "@/components/landing/final-cta";
 import { Hero } from "@/components/landing/hero";
 import { PlanCards } from "@/components/landing/plan-cards";
@@ -12,6 +13,7 @@ export default function HomePage() {
   return (
     <main>
       <Hero sample={SAMPLES[0]} />
+      <DemoSection />
       <Showcase />
       <Pricing />
       <FinalCta />

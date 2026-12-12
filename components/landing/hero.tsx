@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import type { Sample } from "@/lib/samples";
+import { ExplainerButton } from "./explainer-button";
 import { HeroBackdrop } from "./hero-backdrop";
 import { SourceMarquee } from "./source-marquee";
 
@@ -27,6 +28,7 @@ export function Hero({ sample }: { sample: Sample }) {
               <Button asChild size="lg" variant="outline">
                 <Link href={`/sample/${sample.slug}`}>See a sample report</Link>
               </Button>
+              <ExplainerButton />
             </div>
           </div>
           <div className="mt-10 animate-enter [animation-delay:460ms]">
