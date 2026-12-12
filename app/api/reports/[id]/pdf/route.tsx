@@ -1,12 +1,10 @@
 import { renderToBuffer } from "@react-pdf/renderer";
 import { NextResponse } from "next/server";
 import { ReportPdf } from "@/components/pdf/report-pdf";
+import { requirePlan } from "@/lib/api";
 import { loadFullReport } from "@/lib/full-report";
-import { includesPlan } from "@/lib/plans";
-import { requireProfile } from "@/lib/profile";
 import { productTitle } from "@/lib/report-title";
 import type { FullReport } from "@/lib/schemas/report";
-import { getUser } from "@/lib/supabase/server";
 
 // Drawing a long report takes a few seconds, and needs Node: the PDF library doesn't run on the edge.
 export const runtime = "nodejs";
@@ -15,10 +13,8 @@ export const maxDuration = 60;
 type PdfRouteProps = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: PdfRouteProps) {
-  if (!(await getUser())) return NextResponse.json({ error: "Sign in to download this report." }, { status: 401 });
-  if (!includesPlan((await requireProfile()).plan, "max")) {
-    return NextResponse.json({ error: "PDF export is part of Max." }, { status: 403 });
-  }
+  const access = await requirePlan("max", { signedOut: "Sign in to download this report.", upgrade: "PDF export is part of Max." });
+  if ("refusal" in access) return access.refusal;
 
   const report = await loadFullReport((await params).id);
   if (!report) return NextResponse.json({ error: "That report doesn't exist." }, { status: 404 });

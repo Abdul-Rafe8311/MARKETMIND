@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { includesPlan } from "@/lib/plans";
-import { requireProfile } from "@/lib/profile";
+import { refuse, requirePlan } from "@/lib/api";
 import { findCompetitor } from "@/lib/saved";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import { getUser } from "@/lib/supabase/server";
 
 const bodySchema = z.discriminatedUnion("save", [
   z.object({ save: z.literal(true), link: z.string(), reportId: z.uuid() }),
@@ -13,9 +11,9 @@ const bodySchema = z.discriminatedUnion("save", [
 
 /** Saves or removes a competitor. */
 export async function POST(request: Request) {
-  if (!(await getUser())) return refuse("Sign in to save competitors.", 401);
-  const { id: userId, plan } = await requireProfile();
-  if (!includesPlan(plan, "pro")) return refuse("Saving competitors is part of Pro.", 403);
+  const access = await requirePlan("pro", { signedOut: "Sign in to save competitors.", upgrade: "Saving competitors is part of Pro." });
+  if ("refusal" in access) return access.refusal;
+  const userId = access.profile.id;
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return refuse("That didn't work. Try again.", 400);
@@ -42,8 +40,4 @@ function answer(error: { message: string } | null, saved: boolean) {
   if (!error) return NextResponse.json({ saved });
   console.error("Changing a saved competitor failed:", error.message);
   return refuse("That didn't save. Try again.", 500);
-}
-
-function refuse(error: string, status: number) {
-  return NextResponse.json({ error }, { status });
 }

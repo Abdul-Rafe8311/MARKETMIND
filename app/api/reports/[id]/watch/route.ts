@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { recordPrices } from "@/agents/price-watch";
 import { loadFullReport } from "@/lib/full-report";
-import { includesPlan, MAX_WATCHES } from "@/lib/plans";
-import { requireProfile } from "@/lib/profile";
+import { refuse, requirePlan } from "@/lib/api";
+import { MAX_WATCHES } from "@/lib/plans";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import { createServerSupabase, getUser } from "@/lib/supabase/server";
+import { createServerSupabase } from "@/lib/supabase/server";
 
 const bodySchema = z.object({ watching: z.boolean() });
 
@@ -13,8 +13,8 @@ type WatchRouteProps = { params: Promise<{ id: string }> };
 
 /** Starts or stops watching a report's prices. */
 export async function POST(request: Request, { params }: WatchRouteProps) {
-  if (!(await getUser())) return refuse("Sign in to watch prices.", 401);
-  if (!includesPlan((await requireProfile()).plan, "max")) return refuse("Price watch is part of Max.", 403);
+  const access = await requirePlan("max", { signedOut: "Sign in to watch prices.", upgrade: "Price watch is part of Max." });
+  if ("refusal" in access) return access.refusal;
 
   const body = bodySchema.safeParse(await request.json().catch(() => null));
   if (!body.success) return refuse("That didn't work. Try again.", 400);
@@ -28,10 +28,6 @@ export async function POST(request: Request, { params }: WatchRouteProps) {
   }
   const saved = body.data.watching ? await startWatching(id, report.result.product) : await stopWatching(id);
   return saved ? NextResponse.json(body.data) : refuse("That didn't save. Try again.", 500);
-}
-
-function refuse(error: string, status: number) {
-  return NextResponse.json({ error }, { status });
 }
 
 async function countWatches(): Promise<number> {
