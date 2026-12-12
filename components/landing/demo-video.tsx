@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 // The recording already shows its own browser window, so it is not framed again.
-const SOURCE = "/video/app-demo-v2.mp4";
+const SOURCE = "/video/app-demo.mp4";
 const POSTER = "/video/app-demo-poster.jpg";
 const ALT = "The MarketMind app researching a product and showing its verdict";
 
