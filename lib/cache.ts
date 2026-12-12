@@ -61,3 +61,10 @@ async function writeCache(key: string, source: string, data: Json): Promise<void
   const { error } = await createAdminSupabase().from("cache").upsert({ key, source, data, expires_at });
   if (error) console.error(`Cache write failed for ${source}:`, error.message);
 }
+
+/** Deletes cache rows past their expiry, and nothing else. Returns how many went. */
+export async function purgeExpiredCache(): Promise<number> {
+  const { data, error } = await createAdminSupabase().from("cache").delete().lt("expires_at", new Date().toISOString()).select("key");
+  if (error) throw new Error(`Purging the cache failed: ${error.message}`);
+  return data.length;
+}
