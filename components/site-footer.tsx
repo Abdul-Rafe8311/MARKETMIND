@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { SAMPLES } from "@/lib/samples";
 import { Logo } from "./logo";
+import { StoreBadge } from "./store-badge";
 
 const GROUPS = [
   {
@@ -39,6 +40,13 @@ export function SiteFooter() {
               <Logo />
             </div>
             <p className="mt-4 max-w-[30ch] text-muted">Product research for people about to spend real money on stock.</p>
+            <div className="mt-8">
+              <h2 className="type-h3">Mobile apps</h2>
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                <StoreBadge src="/brand/store-app.png" alt="App Store, coming soon" />
+                <StoreBadge src="/brand/store-play.png" alt="Google Play, coming soon" />
+              </div>
+            </div>
           </div>
           {GROUPS.map(({ title, links }) => (
             <nav key={title} aria-label={title}>
