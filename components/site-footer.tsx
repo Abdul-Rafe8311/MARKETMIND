@@ -59,17 +59,6 @@ export function SiteFooter() {
           ))}
         </div>
         <p className="mt-10 text-sm text-muted">Estimates from public data. Check the numbers before you buy stock.</p>
-        <p className="text-sm text-muted">
-          Warehouse photo from{" "}
-          <a
-            href="https://unsplash.com/s/photos/warehouse"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center underline underline-offset-4"
-          >
-            Unsplash
-          </a>
-        </p>
         <Wordmark />
       </div>
     </footer>
