@@ -1,4 +1,5 @@
 import { ask } from "@/lib/ai";
+import { NoCompetitorsError } from "./errors";
 import { relevantAnswerSchema, type CompetitorsOutput, type SearchOutput } from "@/lib/schemas/agents";
 import type { Competitor, Market } from "@/lib/schemas/report";
 
@@ -16,7 +17,7 @@ export async function runCompetitors(search: SearchOutput, onCandidates: (count:
     keepRelevant("rivals", search.product, candidates),
     keepRelevant("suppliers", search.product, search.suppliers),
   ]);
-  if (relevant.length === 0) throw new Error(`No competitors found for "${search.product}"`);
+  if (relevant.length === 0) throw new NoCompetitorsError(`No competitors found for "${search.product}"`);
 
   const rivals = byDemand(relevant);
   return {

@@ -9,6 +9,7 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { AgentName, Json, Plan, StepRow } from "@/lib/supabase/types";
 import { formatPrice, pluralise } from "@/lib/utils";
 import { runCompetitors } from "./competitors";
+import { NoCompetitorsError } from "./errors";
 import { runReviews } from "./reviews";
 import { runSearch } from "./search";
 import { runStrategist } from "./strategist";
@@ -28,11 +29,25 @@ export async function runPipeline(job: Job): Promise<void> {
     await emailFinishedReport(job.userId, reportId).catch((error) => console.error(`Emailing report ${reportId} failed:`, error));
   } catch (error) {
     console.error(`Report ${reportId} failed:`, error);
-    const { error: saveError } = await createAdminSupabase().rpc("fail_report", { p_report_id: reportId });
+    const saveError = await markFailed(reportId, error instanceof NoCompetitorsError);
     if (saveError) console.error(`Report ${reportId} could not be marked failed:`, saveError.message);
   } finally {
     await saveReportCost(reportId, costs);
   }
+}
+
+/** PostgREST's code for a function the database doesn't have yet, so the site keeps working until migration 0009 is run. */
+const MISSING_FUNCTION = "PGRST202";
+
+/**
+ * Fails the report and returns its credit. A search that found nothing was still paid for, so it only earns
+ * a few refunds a day. Returns the database's error, if any.
+ */
+async function markFailed(reportId: string, foundNothing: boolean): Promise<{ message: string } | null> {
+  const admin = createAdminSupabase();
+  const { error } = await admin.rpc("fail_report", { p_report_id: reportId, p_capped: foundNothing });
+  if (error?.code !== MISSING_FUNCTION) return error;
+  return (await admin.rpc("fail_report", { p_report_id: reportId })).error;
 }
 
 async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise<void> {

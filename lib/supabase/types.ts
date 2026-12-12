@@ -119,12 +119,13 @@ export type Database = {
     Views: Record<string, never>;
     Functions: {
       start_report: { Args: { p_user_id: string; p_query: string }; Returns: string | null };
+      begin_report: { Args: { p_user_id: string; p_query: string }; Returns: Json };
       complete_report: {
         Args: { p_report_id: string; p_verdict: Verdict; p_score: number; p_result: Json; p_insights: Json; p_margin: Json };
         Returns: undefined;
       };
       due_price_watches: { Args: { p_limit: number }; Returns: PriceWatchRow[] };
-      fail_report: { Args: { p_report_id: string }; Returns: undefined };
+      fail_report: { Args: { p_report_id: string; p_capped?: boolean }; Returns: undefined };
       admin_set_plan: {
         Args: { p_admin: string; p_user: string; p_plan: Plan | null; p_until: string | null; p_note: string | null };
         Returns: Json;
