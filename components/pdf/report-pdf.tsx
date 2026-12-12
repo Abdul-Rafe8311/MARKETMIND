@@ -1,8 +1,21 @@
-import { Document, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import path from "node:path";
+import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
 import { pdfText } from "@/lib/pdf-text";
 import type { FullReport, Margin, Strategy, Theme } from "@/lib/schemas/report";
 import { formatCount, formatPrice } from "@/lib/utils";
+
+// The PDF's own font, read from the repo by its real path. The built-in fonts are loaded in a way Vercel's
+// file tracing can't see, so they went missing there. next.config.ts includes this folder in the route.
+const FONT_FOLDER = path.join(process.cwd(), "fonts");
+const FAMILY = "NotoSans";
+Font.register({
+  family: FAMILY,
+  fonts: [
+    { src: path.join(FONT_FOLDER, "NotoSans-Regular.ttf"), fontWeight: 400 },
+    { src: path.join(FONT_FOLDER, "NotoSans-Bold.ttf"), fontWeight: 700 },
+  ],
+});
 
 const INK = "#2a0610";
 const BURGUNDY = "#5c0f24";
@@ -10,14 +23,14 @@ const MUTED = "#6f545b";
 const LINE = "#ecdade";
 
 const styles = StyleSheet.create({
-  page: { padding: 40, fontSize: 10, lineHeight: 1.4, color: INK, fontFamily: "Helvetica" },
-  brand: { alignSelf: "flex-start", backgroundColor: BURGUNDY, padding: 5, color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 11 },
-  title: { marginTop: 14, marginBottom: 4, fontSize: 20, lineHeight: 1.3, fontFamily: "Helvetica-Bold" },
+  page: { padding: 40, fontSize: 10, lineHeight: 1.4, color: INK, fontFamily: FAMILY },
+  brand: { alignSelf: "flex-start", backgroundColor: BURGUNDY, padding: 5, color: "#ffffff", fontFamily: FAMILY, fontWeight: 700, fontSize: 11 },
+  title: { marginTop: 14, marginBottom: 4, fontSize: 20, lineHeight: 1.3, fontFamily: FAMILY, fontWeight: 700 },
   verdict: { marginTop: 10, backgroundColor: BURGUNDY, color: "#ffffff", padding: 14 },
-  verdictText: { fontSize: 26, lineHeight: 1.2, fontFamily: "Helvetica-Bold" },
+  verdictText: { fontSize: 26, lineHeight: 1.2, fontFamily: FAMILY, fontWeight: 700 },
   section: { marginTop: 18 },
-  heading: { fontSize: 14, fontFamily: "Helvetica-Bold", marginBottom: 6 },
-  bold: { fontFamily: "Helvetica-Bold" },
+  heading: { fontSize: 14, fontFamily: FAMILY, fontWeight: 700, marginBottom: 6 },
+  bold: { fontFamily: FAMILY, fontWeight: 700 },
   muted: { color: MUTED },
   row: { flexDirection: "row", borderBottom: `1 solid ${LINE}`, paddingVertical: 4 },
   columns: { flexDirection: "row", gap: 20 },
@@ -46,8 +59,8 @@ export function ReportPdf({ title, report: { verdict, score, result, insights, m
 
         <PdfSection title="The market">
           <Text>
-            {formatCount(market.competitorCount)} competing listings, from {formatPrice(market.minPrice)} to{" "}
-            {formatPrice(market.maxPrice)}. Median {formatPrice(market.medianPrice)}.
+            {formatCount(market.competitorCount)} competing listings, from {formatPrice(market.minPrice)} to {formatPrice(market.maxPrice)}. Median{" "}
+            {formatPrice(market.medianPrice)}.
           </Text>
           <Text>{formatCount(market.reviewVolume)} customer reviews, a sign of demand. Stores don&apos;t publish sales.</Text>
         </PdfSection>
