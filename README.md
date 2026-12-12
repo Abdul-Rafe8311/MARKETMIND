@@ -48,6 +48,19 @@ It is for people who are about to spend real money on stock: Shopify and other o
 
 Every plan's reports reset monthly. Payments run through Stripe in test mode.
 
+## Try Pro and Max (test mode, no real money)
+
+1. Sign in at https://marketmind.abdulrafe.tech
+2. Open Pricing and choose Pro or Max.
+3. At Stripe checkout use this test card:
+   - Card: `4242 4242 4242 4242`
+   - Expiry: any future date (for example 12/30)
+   - CVC: any 3 digits (for example 123)
+   - Name and ZIP: anything
+4. After payment you are on the plan and can run the full reports.
+
+Payments are in Stripe test mode, so nothing is charged.
+
 ## How it works
 
 `POST /api/research` takes one report credit, returns a report ID and runs the agents in the background. Each agent saves its progress, and the page follows along live through Supabase Realtime.
