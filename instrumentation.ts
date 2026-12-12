@@ -5,3 +5,4 @@ export async function register(): Promise<void> {
   // Warns only: a setting that is missing today must not stop the site from starting.
   for (const warning of envWarnings(process.env)) console.warn(warning);
 }
+
