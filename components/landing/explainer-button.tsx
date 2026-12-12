@@ -63,7 +63,8 @@ export function ExplainerButton() {
                 className="size-full"
                 onError={() => setMissing(true)}
               >
-                <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default />
+                {/* Captions are optional: a missing file must not count as a missing video. */}
+                <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default onError={(event) => event.stopPropagation()} />
               </video>
             )}
           </div>
