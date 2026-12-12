@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { TextGenerate } from "@/components/ui/text-generate";
 import type { Sample } from "@/lib/samples";
 import { ExplainerButton } from "./explainer-button";
 import { HeroBackdrop } from "./hero-backdrop";
@@ -13,10 +14,11 @@ export function Hero({ sample }: { sample: Sample }) {
       <div className="relative mx-auto max-w-[1100px]">
         <div className="flex min-h-[min(44rem,86svh)] flex-col pt-28">
           <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <h1 className="type-h1">
-              <span className="block animate-enter sm:whitespace-nowrap">Know if it&apos;ll sell</span>
-              <span className="block animate-enter sm:whitespace-nowrap [animation-delay:100ms]">before you stock it.</span>
-            </h1>
+            <TextGenerate
+              className="type-h1"
+              lineClassName="block sm:whitespace-nowrap"
+              lines={["Know if it'll sell", "before you stock it."]}
+            />
             <p className="type-lead mt-6 max-w-[56ch] animate-enter text-balance [animation-delay:220ms]">
               MarketMind&apos;s AI agents check Amazon, Google Shopping, TikTok and real reviews, then give you a clear GO, RISKY or
               NO-GO in about 60 seconds.

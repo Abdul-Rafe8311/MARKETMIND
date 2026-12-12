@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={archivo.variable}>
       <body className="flex min-h-dvh flex-col">
         <noscript>
-          <style>{"[data-motion]{opacity:1!important;transform:none!important}"}</style>
+          <style>{"[data-motion]{opacity:1!important;transform:none!important;filter:none!important}"}</style>
         </noscript>
         <MotionProvider>
           <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
