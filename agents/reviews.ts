@@ -1,6 +1,7 @@
 import { ask } from "@/lib/ai";
 import { voiceAnswerSchema, type ReviewsOutput, type ThemeAnswer } from "@/lib/schemas/agents";
 import type { Theme } from "@/lib/schemas/report";
+import { valueOr } from "@/lib/settled";
 import { searchWeb } from "@/lib/tavily";
 
 const MAX_THEMES = 5;
@@ -18,7 +19,7 @@ export async function runReviews(product: string, onPages: (count: number) => vo
   ]);
 
   const sources = [reddit, reviewSites]
-    .flatMap(valueOrEmpty)
+    .flatMap(valueOr)
     .map((page): Source => ({ text: page.content.slice(0, MAX_SOURCE_CHARS), url: page.url }));
   onPages(sources.length);
   if (sources.length === 0) {
@@ -46,10 +47,6 @@ export function groundTheme({ theme, detail, quote, sourceId }: ThemeAnswer, sou
   const isReal = quote.trim().length > 0 && source !== undefined && normalise(source.text).includes(normalise(quote));
   const url = source?.url && /^https?:\/\//.test(source.url) ? source.url : null;
   return { theme, detail, quote: isReal ? quote.trim() : null, sourceUrl: isReal ? url : null };
-}
-
-function valueOrEmpty<T>(result: PromiseSettledResult<T[]>): T[] {
-  return result.status === "fulfilled" ? result.value : [];
 }
 
 function normalise(text: string): string {

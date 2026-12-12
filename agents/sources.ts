@@ -3,6 +3,7 @@ import { searchAmazon } from "@/lib/amazon";
 import { ApifyCapError, type OnCost } from "@/lib/apify";
 import type { SearchOutput } from "@/lib/schemas/agents";
 import { SCANNED, type Competitor, type Scan, type ScanName } from "@/lib/schemas/report";
+import { valueOr } from "@/lib/settled";
 import { searchGoogleShopping } from "@/lib/serper";
 import { isPublicHost, searchShopifyStore } from "@/lib/shopify";
 import { searchWeb } from "@/lib/tavily";
@@ -75,10 +76,6 @@ export async function scanMarketplaces(
     scans: snapshot(),
     notes: describeFailures(snapshot()),
   };
-}
-
-function valueOr<T>(result: PromiseSettledResult<T[]>): T[] {
-  return result.status === "fulfilled" ? result.value : [];
 }
 
 export function describeFailures(scans: Scan[]): string[] {
