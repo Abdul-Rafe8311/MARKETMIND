@@ -1,3 +1,4 @@
+// Sends signed-out visitors from private pages to the login page.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/public-env";
