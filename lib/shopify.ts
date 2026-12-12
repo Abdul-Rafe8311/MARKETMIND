@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { cachedList } from "./cache";
 import { fetchJson } from "./http";
+import { assertPublicAddress } from "./net-guard";
 import { competitorSchema, type Competitor } from "./schemas/report";
 
 const productsSchema = z.object({
@@ -25,6 +26,14 @@ export function isPublicHost(host: string): boolean {
   return PUBLIC_HOST.test(host) && !INTERNAL_SUFFIX.test(host);
 }
 
+/** Refuses anything but a plain https address on a public host, before it is fetched and after each redirect. */
+export async function assertPublicUrl(url: URL): Promise<void> {
+  if (url.protocol !== "https:" || url.port !== "" || url.username !== "" || !isPublicHost(url.hostname)) {
+    throw new Error(`${url.hostname} is not a public https address`);
+  }
+  await assertPublicAddress(url.hostname);
+}
+
 /** Finds a store's products that match the query. Throws if the host is not a Shopify store. */
 export async function searchShopifyStore(host: string, query: string): Promise<Competitor[]> {
   if (!isPublicHost(host)) return [];
@@ -35,13 +44,13 @@ export async function searchShopifyStore(host: string, query: string): Promise<C
     schema: competitorSchema,
     fetcher: async () => {
       const [store, { products }] = await Promise.all([
-        fetchJson({ url: `https://${host}/meta.json`, schema: storeSchema, timeoutMs: 6_000, redirect: "error" }),
+        fetchJson({ url: `https://${host}/meta.json`, schema: storeSchema, timeoutMs: 6_000, guard: assertPublicUrl }),
         fetchJson({
           // Without a country, stores price in the currency of wherever this server is.
           url: `https://${host}/products.json?limit=250&country=US`,
           schema: productsSchema,
           timeoutMs: 6_000,
-          redirect: "error",
+          guard: assertPublicUrl,
         }),
       ]);
       // Prices come without a currency, so a store in India would look 80 times too expensive.
