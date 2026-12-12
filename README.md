@@ -8,7 +8,7 @@
 ![Stripe](https://img.shields.io/badge/Stripe-test%20mode-635BFF?logo=stripe&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-deployed-000000?logo=vercel&logoColor=white)
 
-**Live:** https://marketmind.abdulrafe.tech
+**Live demo:** https://marketmind.abdulrafe.tech
 
 | | |
 | --- | --- |
