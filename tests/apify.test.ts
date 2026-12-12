@@ -5,7 +5,11 @@ import { saveReportCost } from "@/lib/report-cost";
 import { scanMarketplaces } from "@/agents/sources";
 import { searchTikTok } from "@/lib/tiktok";
 
-const db = vi.hoisted(() => ({ cache: new Map<string, unknown>(), costs: [] as unknown[] }));
+const db = vi.hoisted(() => {
+  // The fixtures module reads this once, when it loads, so a MOCK_MODE left in the shell must be cleared first.
+  process.env.MOCK_MODE = "";
+  return { cache: new Map<string, unknown>(), costs: [] as unknown[] };
+});
 
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminSupabase: () => ({
