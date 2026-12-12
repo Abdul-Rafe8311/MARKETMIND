@@ -103,7 +103,7 @@ async function ReportBody({ report, profile, before }: ReportBodyProps) {
           <div className="flex flex-wrap items-start gap-3">
             <CurrencySwitch />
             {isMax && <PdfButton reportId={report.id} />}
-            <EmailButton reportId={report.id} />
+            {isPaid && <EmailButton reportId={report.id} />}
           </div>
         }
       />

@@ -102,26 +102,26 @@ describe("Amazon by country", () => {
     ["WW", "amazon.com", "USD"],
   ] as const)("searches the %s store (%s)", async (code, domain, currency) => {
     fakeServices({ amazon: [amazonProduct(currency)] });
-    const found = await searchAmazon("ice roller", () => {}, countryOf(code));
+    const found = await searchAmazon("ice roller", () => {}, countryOf(code), 5);
     expect(actorInputs()[0]).toMatchObject({ domain });
     expect(found).toHaveLength(1);
   });
 
   it("drops a product the store priced in a different currency", async () => {
     fakeServices({ amazon: [amazonProduct("USD")] });
-    expect(await searchAmazon("ice roller", () => {}, countryOf("FR"))).toEqual([]);
+    expect(await searchAmazon("ice roller", () => {}, countryOf("FR"), 5)).toEqual([]);
   });
 
   it("keeps each country's results apart in the cache", async () => {
     fakeServices({ amazon: [amazonProduct("EUR")] });
-    await searchAmazon("ice roller", () => {}, countryOf("FR"));
-    await searchAmazon("ice roller", () => {}, countryOf("FR"));
+    await searchAmazon("ice roller", () => {}, countryOf("FR"), 5);
+    await searchAmazon("ice roller", () => {}, countryOf("FR"), 5);
     expect(actorInputs()).toHaveLength(1);
-    await searchAmazon("ice roller", () => {}, countryOf("DE"));
+    await searchAmazon("ice roller", () => {}, countryOf("DE"), 5);
     expect(actorInputs()).toHaveLength(2);
   });
 
   it("has no store to search for a country without one", async () => {
-    await expect(searchAmazon("ice roller", () => {}, countryOf("PK"))).rejects.toThrow("No Amazon store");
+    await expect(searchAmazon("ice roller", () => {}, countryOf("PK"), 5)).rejects.toThrow("No Amazon store");
   });
 });

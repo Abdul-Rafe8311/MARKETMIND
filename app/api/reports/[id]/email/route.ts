@@ -9,6 +9,7 @@ type EmailRouteProps = { params: Promise<{ id: string }> };
 const FAILURES: Record<Exclude<SendOutcome, "sent">, { error: string; status: number }> = {
   skipped: { error: "Email isn't set up on this site yet.", status: 503 },
   limit: { error: `You've reached today's limit of ${DAILY_EMAIL_LIMIT} emails. Try again tomorrow.`, status: 429 },
+  upgrade: { error: "Email report is part of Pro.", status: 403 },
   not_found: { error: "That report doesn't exist or isn't finished.", status: 404 },
   duplicate: { error: "That report was already emailed.", status: 409 },
   failed: { error: "The email couldn't be sent. Try again.", status: 502 },

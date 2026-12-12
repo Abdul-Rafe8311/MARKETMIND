@@ -12,15 +12,15 @@ const itemSchema = z.object({
 });
 
 /** What suppliers charge, before shipping. */
-export function searchAliExpress(query: string, onCost: OnCost): Promise<SupplierOffer[]> {
+export function searchAliExpress(query: string, onCost: OnCost, count: number): Promise<SupplierOffer[]> {
   return cachedList({
     source: "aliexpress",
-    input: { query: normaliseQuery(query) },
+    input: { query: normaliseQuery(query), items: count },
     schema: supplierOfferSchema,
     fetcher: async () => {
       const items = await runActor({
         actor: "thirdwatch~aliexpress-product-scraper",
-        input: { queries: [query], maxResults: 10, country: "US" },
+        input: { queries: [query], maxResults: count, country: "US" },
         itemSchema,
         seconds: 30,
         memoryMb: 256,

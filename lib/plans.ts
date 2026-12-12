@@ -14,6 +14,24 @@ export const PLANS: Record<Plan, PlanDetails> = {
   max: { name: "Max", priceUsd: 30, reports: 50 },
 };
 
+/** What one report may ask of the paid services. The only place these numbers live. */
+export type DataLimits = {
+  /** Tavily searches: stores, Reddit and review sites, in turn. */
+  tavilySearches: number;
+  /** Google Shopping queries through Serper. */
+  serperQueries: number;
+  amazonItems: number;
+  tiktokVideos: number;
+  /** Zero means AliExpress is not searched at all. */
+  aliexpressItems: number;
+};
+
+export const DATA_LIMITS: Record<Plan, DataLimits> = {
+  free: { tavilySearches: 3, serperQueries: 1, amazonItems: 5, tiktokVideos: 5, aliexpressItems: 0 },
+  pro: { tavilySearches: 7, serperQueries: 2, amazonItems: 10, tiktokVideos: 10, aliexpressItems: 20 },
+  max: { tavilySearches: 10, serperQueries: 4, amazonItems: 12, tiktokVideos: 12, aliexpressItems: 25 },
+};
+
 const RANK: Record<Plan, number> = { free: 0, pro: 1, max: 2 };
 
 /** True when a plan includes everything in the one needed. */

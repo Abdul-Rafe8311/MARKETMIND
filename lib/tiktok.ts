@@ -4,7 +4,6 @@ import { runActor, type OnCost } from "./apify";
 import { cachedList, normaliseQuery } from "./cache";
 import type { Trend } from "./schemas/report";
 
-const MAX_VIDEOS = 5;
 const RECENT_MS = 90 * 24 * 60 * 60 * 1000;
 
 const itemSchema = z.object({ playCount: z.number(), createTimeISO: z.string() });
@@ -13,15 +12,15 @@ const videoSchema = z.object({ views: z.number(), postedAt: z.string() });
 export type TikTokVideo = z.infer<typeof videoSchema>;
 
 /** TikTok's top videos for a product. */
-export function searchTikTok(query: string, onCost: OnCost): Promise<TikTokVideo[]> {
+export function searchTikTok(query: string, onCost: OnCost, videos: number): Promise<TikTokVideo[]> {
   return cachedList({
     source: "tiktok",
-    input: { query: normaliseQuery(query) },
+    input: { query: normaliseQuery(query), videos },
     schema: videoSchema,
     fetcher: async () => {
       const items = await runActor({
         actor: "clockworks~tiktok-scraper",
-        input: { searchQueries: [query], searchSection: "/video", resultsPerPage: MAX_VIDEOS },
+        input: { searchQueries: [query], searchSection: "/video", resultsPerPage: videos },
         itemSchema,
         seconds: 35,
         memoryMb: 2048,

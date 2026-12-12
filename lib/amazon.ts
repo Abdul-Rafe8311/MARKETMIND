@@ -5,8 +5,6 @@ import { cachedList, normaliseQuery } from "./cache";
 import type { Country, CurrencyCode } from "./countries";
 import { competitorSchema, type Competitor } from "./schemas/report";
 
-const MAX_PRODUCTS = 5;
-
 const productSchema = z.object({
   title: z.string(),
   url: z.string(),
@@ -20,16 +18,16 @@ const productSchema = z.object({
  * Amazon's top search results in one country's store, without opening product pages. The actor prices
  * them as a shopper there sees them, in that store's currency. The country must have a store.
  */
-export async function searchAmazon(query: string, onCost: OnCost, { code, amazonDomain, currency }: Country): Promise<Competitor[]> {
+export async function searchAmazon(query: string, onCost: OnCost, { code, amazonDomain, currency }: Country, items: number): Promise<Competitor[]> {
   if (!amazonDomain) throw new Error(`No Amazon store for ${code}`);
   return cachedList({
     source: "amazon-products",
-    input: { query: normaliseQuery(query), country: code },
+    input: { query: normaliseQuery(query), country: code, items },
     schema: competitorSchema,
     fetcher: async () => {
       const products = await runActor({
         actor: "alfalfa~amazon-product-scraper",
-        input: { keywords: [query], domain: amazonDomain, maxItems: MAX_PRODUCTS, scrapeDetails: false },
+        input: { keywords: [query], domain: amazonDomain, maxItems: items, scrapeDetails: false },
         itemSchema: productSchema,
         seconds: 35,
         memoryMb: 512,

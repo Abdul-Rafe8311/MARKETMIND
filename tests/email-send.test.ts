@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({
   tables: {} as Record<string, Row[]>,
   claimed: 0,
   limitAt: Infinity,
+  planRequired: false,
   userId: "u1" as string | null,
   send: vi.fn(),
 }));
@@ -32,6 +33,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   createAdminSupabase: () => ({
     from: table,
     rpc: async (_name: string, args: { p_user: string; p_type: string; p_report: string }) => {
+      if (state.planRequired) return { data: null, error: { code: "42501", message: "Email reports are part of Pro" } };
       if (state.claimed >= state.limitAt) return { data: null, error: { code: "54000", message: "Email limit reached" } };
       state.claimed += 1;
       const log = state.tables.email_log ?? (state.tables.email_log = []);
@@ -197,15 +199,40 @@ describe("without an email key", () => {
   });
 });
 
-describe("what the plan allows in the email", () => {
-  it("free: no complaints, suggested price or margin", async () => {
+describe("who may email a report", () => {
+  it("free: turned away with a 403, sends nothing and uses no allowance", async () => {
     seed("free");
-    await post(REPORT);
-    const { html } = state.send.mock.calls[0][0];
-    expect(html).not.toContain("Handle breaks");
-    expect(html).not.toContain("Suggested price");
-    expect(html).not.toContain("Profit margin");
-    expect(html).toContain("is part of Pro");
+    const response = await post(REPORT);
+    expect(response.status).toBe(403);
+    expect((await response.json()).error).toBe("Email report is part of Pro.");
+    expect(state.send).not.toHaveBeenCalled();
+    expect(state.tables.email_log).toHaveLength(0);
+  });
+
+  it("free: not emailed automatically either, even with the setting on", async () => {
+    seed("free", true);
+    const { emailFinishedReport } = await import("@/lib/email/report-email");
+    await expect(emailFinishedReport("u1", REPORT)).resolves.toBe("upgrade");
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it("an admin override to pro lets a free account email", async () => {
+    seed("free");
+    Object.assign(state.tables.profiles[0], { plan_override: "pro", plan_override_until: null });
+    expect((await post(REPORT)).status).toBe(200);
+  });
+
+  it("the database refusing the slot is the same as being turned away", async () => {
+    state.planRequired = true;
+    expect((await post(REPORT)).status).toBe(403);
+    expect(state.send).not.toHaveBeenCalled();
+    state.planRequired = false;
+  });
+});
+
+describe("what the plan allows in the email", () => {
+  it("pro: sends, with complaints and the suggested price", async () => {
+    expect((await post(REPORT)).status).toBe(200);
   });
 
   it("pro: complaints and suggested price, no margin", async () => {

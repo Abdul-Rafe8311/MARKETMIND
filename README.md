@@ -35,7 +35,7 @@ It is for people who are about to spend real money on stock: Shopify and other o
 - **Profit margin:** an estimate from typical supplier cost (Max)
 - **Price watch:** a daily check on a product's prices, with an email when they move (Max)
 - **PDF export:** the full report as a PDF (Max)
-- **Email reports:** send a report to your inbox, or get every new one automatically
+- **Email reports:** send a report to your inbox, or get every new one automatically (Pro and Max)
 - **Admin panel:** users, plan overrides, usage resets, extra reports and an audit log, for the owner only
 
 ## Plans
@@ -86,7 +86,7 @@ A source that fails is skipped, so one bad source never fails the whole report. 
 1. `git clone https://github.com/Abdul-Rafe8311/MARKETMIND.git && cd MARKETMIND`
 2. `npm install`
 3. `cp .env.example .env` and fill it in. Each key has a comment saying where to get it.
-4. In the Supabase SQL editor, run every file in `supabase/migrations/` once, in order (`0001` to `0014`).
+4. In the Supabase SQL editor, run every file in `supabase/migrations/` once, in order (`0001` to `0015`).
 5. In Supabase, add `http://localhost:3000/**` to the redirect URLs. Email sign-in works without more setup, and Google needs an OAuth client.
 6. `npm run dev` and open http://localhost:3000
 

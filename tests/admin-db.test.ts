@@ -323,6 +323,9 @@ describe("name and phone", () => {
 });
 
 describe("the daily email limit", () => {
+  beforeAll(async () => {
+    await db.query("update public.profiles set plan = 'pro' where id in ($1, $2)", [USER, OTHER]);
+  });
   const claim = (user: string, type: string, report: string | null, limit = 20) =>
     db.query<{ id: string | null }>("select public.claim_email_slot($1, $2, $3, $4) as id", [user, type, report, limit]);
   const reportFor = async (user: string) =>

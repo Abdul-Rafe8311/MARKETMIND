@@ -3,23 +3,29 @@ import { voiceAnswerSchema, type ReviewsOutput, type ThemeAnswer } from "@/lib/s
 import type { Theme } from "@/lib/schemas/report";
 import { valueOr } from "@/lib/settled";
 import { searchWeb } from "@/lib/tavily";
+import { webQueries } from "./queries";
 
 const MAX_THEMES = 5;
 const MAX_PAGES = 6;
+// However many searches a plan runs, the model reads no more than this, to stay inside Groq's per-minute limit.
+const MAX_SOURCES = 20;
 // About 3,000 tokens across both searches, to stay inside Groq's per-minute limit.
 const MAX_SOURCE_CHARS = 1000;
 
 type Source = { text: string; url: string | null };
 
 /** Reads what customers say and groups it into complaints and praises. */
-export async function runReviews(product: string, onPages: (count: number) => void = () => {}): Promise<ReviewsOutput> {
-  const [reddit, reviewSites] = await Promise.allSettled([
-    searchWeb({ purpose: "reddit", query: `${product} worth it problems`, maxResults: MAX_PAGES, includeDomains: ["reddit.com"] }),
-    searchWeb({ purpose: "reviews", query: `${product} customer reviews complaints`, maxResults: MAX_PAGES, excludeDomains: ["reddit.com"] }),
+export async function runReviews(product: string, searches: number, onPages: (count: number) => void = () => {}): Promise<ReviewsOutput> {
+  const { reddit, reviews } = webQueries(product, searches);
+  const found = await Promise.allSettled([
+    ...reddit.map((query) => searchWeb({ purpose: "reddit", query, maxResults: MAX_PAGES, includeDomains: ["reddit.com"] })),
+    ...reviews.map((query) => searchWeb({ purpose: "reviews", query, maxResults: MAX_PAGES, excludeDomains: ["reddit.com"] })),
   ]);
 
-  const sources = [reddit, reviewSites]
-    .flatMap(valueOr)
+  const pages = found.flatMap(valueOr);
+  const sources = pages
+    .filter((page, index) => pages.findIndex(({ url }) => url === page.url) === index)
+    .slice(0, MAX_SOURCES)
     .map((page): Source => ({ text: page.content.slice(0, MAX_SOURCE_CHARS), url: page.url }));
   onPages(sources.length);
   if (sources.length === 0) {

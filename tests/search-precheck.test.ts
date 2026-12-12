@@ -13,10 +13,11 @@ vi.mock("@/lib/tavily", () => ({ readPage: mocks.readPage }));
 vi.mock("@/agents/sources", () => ({ scanMarketplaces: mocks.scanMarketplaces }));
 
 import { NoCompetitorsError } from "@/agents/errors";
+import { DATA_LIMITS } from "@/lib/plans";
 import { countryOf } from "@/lib/countries";
 import { runSearch } from "@/agents/search";
 
-const options = { withSuppliers: false, country: countryOf("WW"), onScan: vi.fn(), onCost: vi.fn(), onProduct: vi.fn() };
+const options = { limits: DATA_LIMITS.free, country: countryOf("WW"), onScan: vi.fn(), onCost: vi.fn(), onProduct: vi.fn() };
 const listing = { name: "Ice Roller", price: 10 };
 
 beforeEach(() => {

@@ -1,20 +1,34 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ update: vi.fn(), eq: vi.fn(), revalidateTag: vi.fn() }));
+const mocks = vi.hoisted(() => ({ update: vi.fn(), eq: vi.fn(), revalidateTag: vi.fn(), plan: "pro" as "free" | "pro" | "max" }));
 
 vi.mock("next/cache", () => ({ revalidateTag: mocks.revalidateTag, unstable_cache: (fn: unknown) => fn }));
-vi.mock("@/lib/supabase/server", () => ({ getUser: async () => ({ id: "u1" }) }));
+vi.mock("@/lib/profile", () => ({ requireProfile: async () => ({ id: "u1", plan: mocks.plan }), profileTag: (id: string) => `profile-${id}` }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminSupabase: () => ({ from: () => ({ update: (values: unknown) => (mocks.update(values), { eq: mocks.eq }) }) }),
 }));
 
 beforeEach(() => {
+  mocks.plan = "pro";
   mocks.update.mockReset();
   mocks.eq.mockReset().mockResolvedValue({ error: null });
   mocks.revalidateTag.mockReset();
 });
 
 describe("setEmailReportsAction", () => {
+  it("is refused on the free plan, and saves nothing", async () => {
+    mocks.plan = "free";
+    const { setEmailReportsAction } = await import("@/app/(app)/email-actions");
+    await expect(setEmailReportsAction(true)).resolves.toEqual({ ok: false });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("is allowed on Max too", async () => {
+    mocks.plan = "max";
+    const { setEmailReportsAction } = await import("@/app/(app)/email-actions");
+    await expect(setEmailReportsAction(true)).resolves.toEqual({ ok: true });
+  });
+
   it("saves the choice on the signed-in person's own row and refreshes their profile", async () => {
     const { setEmailReportsAction } = await import("@/app/(app)/email-actions");
     await expect(setEmailReportsAction(true)).resolves.toEqual({ ok: true });

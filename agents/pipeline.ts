@@ -5,7 +5,7 @@ import type { OnCost, RunCost } from "@/lib/apify";
 import { searchMarketOf, type CountryCode } from "@/lib/countries";
 import { emailFinishedReport } from "@/lib/email/report-email";
 import { isMockMode } from "@/lib/fixtures";
-import { includesPlan } from "@/lib/plans";
+import { DATA_LIMITS } from "@/lib/plans";
 import { saveReportCost } from "@/lib/report-cost";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { AgentName, Json, Plan, StepRow } from "@/lib/supabase/types";
@@ -61,7 +61,7 @@ async function research({ reportId, query, plan, country }: Job, onCost: OnCost)
     "search",
     (note) =>
       runSearch(query, {
-        withSuppliers: includesPlan(plan, "max"),
+        limits: DATA_LIMITS[plan],
         country: searched,
         onProduct: (product) => note({ product }),
         onScan: (scans) => note({ scans }),
@@ -92,7 +92,7 @@ async function research({ reportId, query, plan, country }: Job, onCost: OnCost)
   const voice = await runStep(
     reportId,
     "reviews",
-    (note) => runReviews(search.product, (pages) => note({ pages })),
+    (note) => runReviews(search.product, DATA_LIMITS[plan].tavilySearches, (pages) => note({ pages })),
     (found) => ({
       summary: `Found ${pluralise(found.complaints.length, "complaint")} and ${pluralise(found.praises.length, "praise")}`,
       output: { complaints: found.complaints.length, praises: found.praises.length },

@@ -1,3 +1,4 @@
+import { DATA_LIMITS } from "@/lib/plans";
 import { countryOf } from "@/lib/countries";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Scan } from "@/lib/schemas/report";
@@ -15,14 +16,14 @@ describe("a whole report in mock mode", () => {
 
     const updates: Scan[][] = [];
     const search = await runSearch("posture corrector", {
-      withSuppliers: true,
+      limits: DATA_LIMITS.max,
       country: countryOf("WW"),
       onProduct: () => {},
       onScan: (scans) => updates.push(scans),
       onCost: () => {},
     });
     const rivals = await runCompetitors(search);
-    const voice = await runReviews(search.product);
+    const voice = await runReviews(search.product, DATA_LIMITS.max.tavilySearches);
     const decision = await runStrategist({ search, rivals, voice, currency: "USD" });
 
     expect(updates[0].every((scan) => scan.status === "scanning")).toBe(true);

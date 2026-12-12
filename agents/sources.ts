@@ -3,15 +3,17 @@ import { searchAmazon } from "@/lib/amazon";
 import { ApifyCapError, type OnCost } from "@/lib/apify";
 import type { Country } from "@/lib/countries";
 import { convertAmount } from "@/lib/currency";
+import type { DataLimits } from "@/lib/plans";
 import { getRates } from "@/lib/rates";
 import type { SearchOutput, SupplierOffer } from "@/lib/schemas/agents";
 import { SCANNED, type Competitor, type Scan, type ScanName } from "@/lib/schemas/report";
-import { valueOr } from "@/lib/settled";
+import { settleAll, valueOr } from "@/lib/settled";
 import { searchGoogleShopping } from "@/lib/serper";
 import { isPublicHost, searchShopifyStore } from "@/lib/shopify";
 import { searchWeb } from "@/lib/tavily";
 import { measureTrend, searchTikTok } from "@/lib/tiktok";
 import { withTimeout } from "@/lib/with-timeout";
+import { shoppingQueries, webQueries } from "./queries";
 
 const MARKETPLACE_SITES = ["amazon.com", "ebay.com", "walmart.com", "target.com", "etsy.com", "aliexpress.com", "temu.com"];
 const NOT_STORES = [...MARKETPLACE_SITES, "youtube.com", "reddit.com", "facebook.com", "pinterest.com", "tiktok.com"];
@@ -24,8 +26,8 @@ const APIFY_LIMIT_MS = 50_000;
 const STORES_LIMIT_MS = 20_000;
 
 export type ScanOptions = {
-  /** Supplier prices feed the profit margin, which only Max users see. */
-  withSuppliers: boolean;
+  /** How much each paid service may be asked for. Supplier prices feed the profit margin, which only Max users see. */
+  limits: DataLimits;
   /** The market every price is found in. Its currency is the report's. */
   country: Country;
   onScan: (scans: Scan[]) => void;
@@ -36,8 +38,9 @@ export type ScanOptions = {
 export async function scanMarketplaces(
   product: string,
   link: URL | null,
-  { withSuppliers, country, onScan, onCost }: ScanOptions,
+  { limits, country, onScan, onCost }: ScanOptions,
 ): Promise<Omit<SearchOutput, "product">> {
+  const withSuppliers = limits.aliexpressItems > 0;
   const included = SCANNED.filter((name) => name !== "AliExpress" || withSuppliers);
   const scans = new Map<ScanName, Scan>(included.map((name) => [name, { name, status: "scanning", count: 0 }]));
   const snapshot = () => [...scans.values()];
@@ -67,11 +70,11 @@ export async function scanMarketplaces(
   }
 
   const [google, amazon, stores, suppliers, videos] = await Promise.allSettled([
-    scan(["Walmart", "eBay", "Target", "Etsy", "Other"], searchGoogleShopping(product, country), GOOGLE_LIMIT_MS, (item, name) => item.marketplace === name),
-    scan(["Amazon"], searchAmazon(product, onCost, country), APIFY_LIMIT_MS),
-    scan(["Shopify"], searchShopifyStores(product, link, country), STORES_LIMIT_MS),
-    withSuppliers ? scan(["AliExpress"], searchAliExpress(product, onCost), APIFY_LIMIT_MS) : [],
-    scan(["TikTok"], searchTikTok(product, onCost), APIFY_LIMIT_MS),
+    scan(["Walmart", "eBay", "Target", "Etsy", "Other"], searchGoogleQueries(product, country, limits.serperQueries), GOOGLE_LIMIT_MS, (item, name) => item.marketplace === name),
+    scan(["Amazon"], searchAmazon(product, onCost, country, limits.amazonItems), APIFY_LIMIT_MS),
+    scan(["Shopify"], searchShopifyStores(product, link, country, webQueries(product, limits.tavilySearches).stores), STORES_LIMIT_MS),
+    withSuppliers ? scan(["AliExpress"], searchAliExpress(product, onCost, limits.aliexpressItems), APIFY_LIMIT_MS) : [],
+    scan(["TikTok"], searchTikTok(product, onCost, limits.tiktokVideos), APIFY_LIMIT_MS),
   ]);
 
   return {
@@ -81,6 +84,11 @@ export async function scanMarketplaces(
     scans: snapshot(),
     notes: describeFailures(snapshot()),
   };
+}
+
+/** Every Google Shopping query at once. */
+function searchGoogleQueries(product: string, country: Country, count: number): Promise<Competitor[]> {
+  return settleAll(shoppingQueries(product, count).map((query) => searchGoogleShopping(query, country)));
 }
 
 /** AliExpress prices are in dollars. The margin needs them in the report's currency, so a rate is used here, once. Without one there are no supplier prices. */
@@ -102,16 +110,17 @@ export function describeFailures(scans: Scan[]): string[] {
 }
 
 /** Finds independent stores on the web, then checks which run on Shopify and sell this. */
-async function searchShopifyStores(product: string, link: URL | null, country: Country): Promise<Competitor[]> {
-  const pages = await searchWeb({ purpose: "stores", query: `buy ${product} online store`, maxResults: 10, excludeDomains: NOT_STORES });
-  const hosts = storeHosts([...(link ? [link.href] : []), ...pages.map((page) => page.url)], country.currency === "USD");
+async function searchShopifyStores(product: string, link: URL | null, country: Country, queries: string[]): Promise<Competitor[]> {
+  const pages = await settleAll(queries.map((query) => searchWeb({ purpose: "stores", query, maxResults: 10, excludeDomains: NOT_STORES })));
+  // Each search can bring its own stores, so more searches look at more of them.
+  const hosts = storeHosts([...(link ? [link.href] : []), ...pages.map((page) => page.url)], country.currency === "USD", MAX_STORES * Math.max(1, queries.length));
   const results = await Promise.allSettled(hosts.map((host) => searchShopifyStore(host, product, country)));
   return results.flatMap(valueOr);
 }
 
-function storeHosts(urls: string[], dollarsOnly: boolean): string[] {
+function storeHosts(urls: string[], dollarsOnly: boolean, limit: number): string[] {
   const isStore = (host: string) =>
     isPublicHost(host) && (!dollarsOnly || DOLLAR_DOMAIN.test(host)) && !NOT_STORES.some((site) => host === site || host.endsWith(`.${site}`));
   const hosts = urls.map((url) => new URL(url).hostname.toLowerCase());
-  return [...new Set(hosts)].filter(isStore).slice(0, MAX_STORES);
+  return [...new Set(hosts)].filter(isStore).slice(0, limit);
 }

@@ -13,11 +13,13 @@ import { deliver } from "./transport";
 export const DAILY_EMAIL_LIMIT = 20;
 
 const LIMIT_REACHED = "54000";
+/** What the database raises when the person's plan doesn't include email reports. */
+const PLAN_REQUIRED = "42501";
 const RIVALS_SHOWN = 3;
 const COMPLAINTS_SHOWN = 3;
 
 export type EmailType = "manual" | "auto" | "price_alert";
-export type SendOutcome = "sent" | "skipped" | "limit" | "not_found" | "duplicate" | "failed";
+export type SendOutcome = "sent" | "skipped" | "limit" | "upgrade" | "not_found" | "duplicate" | "failed";
 
 type Request = {
   /** The owner of the report, and the only person it is ever sent to. */
@@ -54,10 +56,10 @@ async function send({ userId, reportId, type, alert, origin }: Request): Promise
     return "skipped";
   }
   const email = await buildEmail(userId, reportId, base, alert ?? null);
-  if (!email) return "not_found";
+  if (email === "upgrade" || !email) return email ?? "not_found";
 
   const slot = await claimSlot(userId, type, reportId);
-  if (slot === "limit" || slot === "duplicate") return slot;
+  if (slot === "limit" || slot === "duplicate" || slot === "upgrade") return slot;
 
   try {
     const { subject, html, text } = renderReportEmail(email.content);
@@ -73,7 +75,7 @@ async function send({ userId, reportId, type, alert, origin }: Request): Promise
 type Built = { to: string; content: ReportEmail };
 
 /** What this person's plan may see of their own finished report, or null if it isn't theirs or isn't ready. */
-async function buildEmail(userId: string, reportId: string, base: string, alert: string | null): Promise<Built | null> {
+async function buildEmail(userId: string, reportId: string, base: string, alert: string | null): Promise<Built | "upgrade" | null> {
   const admin = createAdminSupabase();
   const [profile, report] = await Promise.all([
     admin.from("profiles").select("email, plan, plan_override, plan_override_until").eq("id", userId).maybeSingle(),
@@ -83,11 +85,13 @@ async function buildEmail(userId: string, reportId: string, base: string, alert:
   if (!profile.data?.email || report.data?.status !== "done" || !report.data.verdict || report.data.score === null || !result.success) return null;
 
   const plan = effectivePlan(profile.data);
+  // Email reports are part of Pro. Free is turned away here, and again by the database when a slot is claimed.
+  if (!includesPlan(plan, "pro")) return "upgrade";
   const [insights, margin] = await Promise.all([
-    includesPlan(plan, "pro") ? admin.from("report_insights").select("content").eq("report_id", reportId).maybeSingle() : null,
+    admin.from("report_insights").select("content").eq("report_id", reportId).maybeSingle(),
     includesPlan(plan, "max") ? admin.from("report_margins").select("content").eq("report_id", reportId).maybeSingle() : null,
   ]);
-  const paid = insights ? insightsSchema.safeParse(insights.data?.content).data : undefined;
+  const paid = insightsSchema.safeParse(insights.data?.content).data;
   const profit = margin ? marginSchema.safeParse(margin.data?.content).data : undefined;
   const money = reportMoney(result.data, await getRates());
   const { convert } = money;
@@ -110,7 +114,7 @@ async function buildEmail(userId: string, reportId: string, base: string, alert:
       competitors: result.data.competitors
         .slice(0, RIVALS_SHOWN)
         .map(({ name, store, price, link }) => ({ name, store, price: convert(price), link })),
-      complaints: includesPlan(plan, "pro") ? (paid?.complaints.slice(0, COMPLAINTS_SHOWN).map(({ theme }) => theme) ?? []) : null,
+      complaints: paid?.complaints.slice(0, COMPLAINTS_SHOWN).map(({ theme }) => theme) ?? [],
       currency: money.currency,
       currencyNote: currencyNote(result.data.currency, currencyOf(result.data.country), money),
       reportUrl: `${base}/report/${reportId}`,
@@ -120,7 +124,7 @@ async function buildEmail(userId: string, reportId: string, base: string, alert:
   };
 }
 
-type Slot = string | "limit" | "duplicate";
+type Slot = string | "limit" | "duplicate" | "upgrade";
 
 /** Counts this email against the person's day before it's sent. */
 async function claimSlot(userId: string, type: EmailType, reportId: string): Promise<Slot> {
@@ -131,6 +135,7 @@ async function claimSlot(userId: string, type: EmailType, reportId: string): Pro
     p_limit: DAILY_EMAIL_LIMIT,
   });
   if (error?.code === LIMIT_REACHED) return "limit";
+  if (error?.code === PLAN_REQUIRED) return "upgrade";
   if (error) throw new Error(`Claiming an email slot failed: ${error.message}`);
   return data ?? "duplicate";
 }

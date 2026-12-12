@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { SignOutButton } from "@/components/app/sign-out-button";
 import { PageShell } from "@/components/page-shell";
 import { displayName } from "@/lib/display-name";
-import { PLANS } from "@/lib/plans";
+import { includesPlan, PLANS } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { getUser } from "@/lib/supabase/server";
 import { formatDate, pluralise } from "@/lib/utils";
@@ -41,8 +41,19 @@ export default async function ProfilePage() {
           <NameForm key={name} name={name} />
         </Card>
         <Card title="Email">
-          <p className="mt-3 mb-4 text-muted">Reports are sent to {email ?? "your email"}. You can also email one from its report page.</p>
-          <EmailReportsToggle initial={email_reports === true} />
+          {includesPlan(plan, "pro") ? (
+            <>
+              <p className="mt-3 mb-4 text-muted">Reports are sent to {email ?? "your email"}. You can also email one from its report page.</p>
+              <EmailReportsToggle initial={email_reports === true} />
+            </>
+          ) : (
+            <p className="mt-3 text-muted">
+              Email report is part of Pro.{" "}
+              <Link href="/subscription" className="font-semibold text-ink underline underline-offset-4">
+                See plans
+              </Link>
+            </p>
+          )}
         </Card>
         <Card title="Account">
           <dl className="mt-1 divide-y divide-line">

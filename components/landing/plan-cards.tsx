@@ -11,7 +11,9 @@ const FEATURES: Record<Plan, string[]> = {
     `${PLANS.pro.reports} reports a month`,
     "Full reports, with complaints and strategy",
     "Amazon data, rival by rival",
+    "AliExpress supplier data",
     "Saved reports and competitors",
+    "Email report",
   ],
   max: [
     `${PLANS.max.reports} reports a month`,
