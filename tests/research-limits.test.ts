@@ -141,3 +141,42 @@ describe("who may call these", () => {
     ).rejects.toThrow(/permission denied/);
   });
 });
+
+describe("failing stale reports", () => {
+  const stale = (minutes: number) =>
+    db.query("update public.reports set created_at = now() - make_interval(mins => $2) where user_id = $1", [USER, minutes]);
+  const staleCount = async () => (await db.query<{ n: number }>("select public.fail_stale_reports(10) as n")).rows[0].n;
+
+  it("fails a report stuck for over 10 minutes and returns its credit", async () => {
+    await begin();
+    await stale(11);
+    expect(await staleCount()).toBe(1);
+    expect(await used()).toBe(0);
+    const { rows } = await db.query<{ status: string }>("select status from public.reports where user_id = $1", [USER]);
+    expect(rows[0].status).toBe("failed");
+  });
+
+  it("leaves a report that is still within its time alone", async () => {
+    await begin();
+    await stale(9);
+    expect(await staleCount()).toBe(0);
+    expect(await used()).toBe(1);
+  });
+
+  it("leaves finished reports alone and returns each credit once", async () => {
+    const { report_id } = await begin();
+    await db.query("select public.complete_report($1, 'GO', 80, '{}', '{}', null)", [report_id]);
+    await stale(60);
+    expect(await staleCount()).toBe(0);
+    expect(await used()).toBe(1);
+  });
+
+  it("is refused for signed-in users", async () => {
+    await expect(
+      db.transaction(async (tx) => {
+        await tx.exec("set local role authenticated");
+        await tx.query("select public.fail_stale_reports(10)");
+      }),
+    ).rejects.toThrow(/permission denied/);
+  });
+});

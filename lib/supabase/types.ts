@@ -124,6 +124,7 @@ export type Database = {
         Args: { p_report_id: string; p_verdict: Verdict; p_score: number; p_result: Json; p_insights: Json; p_margin: Json };
         Returns: undefined;
       };
+      fail_stale_reports: { Args: { p_minutes?: number }; Returns: number };
       due_price_watches: { Args: { p_limit: number }; Returns: PriceWatchRow[] };
       fail_report: { Args: { p_report_id: string; p_capped?: boolean }; Returns: undefined };
       admin_set_plan: {

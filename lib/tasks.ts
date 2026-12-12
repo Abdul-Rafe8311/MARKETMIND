@@ -26,6 +26,16 @@ export async function failIfStale<T extends Pick<ReportRow, "id" | "status" | "c
   return { ...report, status: "failed" };
 }
 
+/** How long research may run before the daily job counts it as dead. The pipeline is stopped at 5 minutes. */
+const REAPED_AFTER_MINUTES = 10;
+
+/** Fails every report stuck running, which returns their credits. Returns how many. */
+export async function failStaleReports(): Promise<number> {
+  const { data, error } = await createAdminSupabase().rpc("fail_stale_reports", { p_minutes: REAPED_AFTER_MINUTES });
+  if (error) throw new Error(`Failing stale reports failed: ${error.message}`);
+  return data;
+}
+
 /** Everything in progress, newest first, and what recently went wrong. */
 export async function loadTasks(userId: string): Promise<{ active: Task[]; failed: FailedTask[] }> {
   const supabase = await createServerSupabase();
