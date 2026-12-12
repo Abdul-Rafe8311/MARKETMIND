@@ -1,4 +1,4 @@
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -8,6 +8,7 @@ import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { LockedInsights } from "@/components/report/locked-insights";
 import { EmailButton } from "@/components/report/email-button";
+import { PdfButton } from "@/components/report/pdf-button";
 import { MarketSection } from "@/components/report/market-section";
 import { MaxOffer } from "@/components/report/max-offer";
 import { PriceWatch } from "@/components/report/price-watch";
@@ -110,17 +111,6 @@ async function ReportBody({ report, profile, before }: ReportBodyProps) {
       <SourcesSection scans={scans} insights={insights?.content} notes={notes} />
       {insights && (isMax ? <PriceWatch reportId={report.id} /> : <MaxOffer reportId={report.id} />)}
     </>
-  );
-}
-
-function PdfButton({ reportId }: { reportId: string }) {
-  return (
-    <Button asChild variant="outline">
-      <a href={`/api/reports/${reportId}/pdf`}>
-        <Download aria-hidden className="size-5" />
-        Download PDF
-      </a>
-    </Button>
   );
 }
 
