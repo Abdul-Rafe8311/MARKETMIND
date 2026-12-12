@@ -6,7 +6,8 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Sample } from "@/lib/samples";
 import { cn } from "@/lib/utils";
-import { CompetitorsScreen, PriceScreen, ReviewsScreen, SearchScreen, VerdictScreen } from "./tour-screens";
+import { PriceScreen, VerdictScreen } from "./tour-price-screens";
+import { CompetitorsScreen, ReviewsScreen, SearchScreen } from "./tour-screens";
 
 const STEP_MS = 5000;
 const PAUSE_MS = 8000;
