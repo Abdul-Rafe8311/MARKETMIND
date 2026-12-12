@@ -1,6 +1,7 @@
 {
   "name": "marketmind",
   "version": "0.1.0",
+  "description": "MarketMind: AI agents research a product and tell sellers if it will sell, with competitors, customer voice and strategy.",
   "private": true,
   "scripts": {
     "dev": "next dev",
