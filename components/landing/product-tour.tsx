@@ -133,7 +133,7 @@ function Tabs({ active, finished, playing, onPick }: TabsProps) {
   }, [active]);
 
   return (
-    <div ref={list} role="tablist" aria-label="Steps of a research" className="mt-4 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:justify-between">
+    <div ref={list} role="tablist" aria-label="Steps of a research" className="relative mt-4 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:justify-between">
       {STEPS.map(({ label }, index) => {
         const selected = index === active;
         const done = finished || index < active;
