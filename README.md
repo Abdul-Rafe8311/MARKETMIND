@@ -157,3 +157,4 @@ public/       images and videos
 ## An honest note
 
 MarketMind never claims exact competitor sales numbers, because stores don't publish them. Review counts are shown as a sign of demand, and every figure is an estimate from public data. Check the numbers before you buy stock.
+
