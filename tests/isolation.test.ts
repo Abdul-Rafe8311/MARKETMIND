@@ -43,7 +43,9 @@ async function startReport(userId: string): Promise<string> {
 beforeAll(async () => {
   db = await PGlite.create();
   await db.exec(SUPABASE_STANDIN);
-  for (const file of readdirSync(MIGRATIONS).sort()) {
+  for (const file of readdirSync(MIGRATIONS)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()) {
     await db.exec(readFileSync(new URL(file, MIGRATIONS), "utf8"));
   }
   await db.query("insert into auth.users values ($1, 'a@example.com'), ($2, 'b@example.com')", [USER_A, USER_B]);

@@ -44,3 +44,10 @@ next-env.d.ts
 # BMAD agent skills, reinstall with: npx bmad-method install -m method -t claude-code -y
 /.claude/
 /skills-lock.json
+
+# Project instructions for Claude Code. Kept locally, not in the repo
+/CLAUDE.md
+
+# Test screenshots and browser tool state. README images live in docs/screenshots
+/*.png
+/.playwright-mcp/

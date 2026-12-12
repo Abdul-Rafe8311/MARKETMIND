@@ -36,7 +36,9 @@ async function queryAs(userId: string, sql: string): Promise<Results<Row>> {
 beforeAll(async () => {
   db = await PGlite.create();
   await db.exec(SUPABASE_STANDIN);
-  const files = readdirSync(MIGRATIONS).sort();
+  const files = readdirSync(MIGRATIONS)
+    .filter((name) => name.endsWith(".sql"))
+    .sort();
   for (const file of files.filter((name) => name < "0006")) await db.exec(readFileSync(new URL(file, MIGRATIONS), "utf8"));
   await db.query(
     `insert into auth.users (id, email, raw_user_meta_data, raw_app_meta_data, last_sign_in_at) values
