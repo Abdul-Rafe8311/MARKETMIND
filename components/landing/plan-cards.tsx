@@ -10,14 +10,15 @@ const FEATURES: Record<Plan, string[]> = {
   pro: [
     `${PLANS.pro.reports} reports a month`,
     "Full reports, with complaints and strategy",
-    "Amazon data, rival by rival",
-    "AliExpress supplier data",
+    "Deep web and shopping search",
+    "Amazon and AliExpress data, rival by rival",
+    "Report sent to your email",
     "Saved reports and competitors",
-    "Email report",
   ],
   max: [
     `${PLANS.max.reports} reports a month`,
     "Everything in Pro",
+    "Deeper search with more sources",
     "Profit margin analysis",
     "TikTok trend data",
     "Daily price watch",

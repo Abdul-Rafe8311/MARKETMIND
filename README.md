@@ -43,8 +43,8 @@ It is for people who are about to spend real money on stock: Shopify and other o
 | Plan | Price | Reports a month | Includes |
 | --- | --- | --- | --- |
 | Free | $0 | 3 | Verdict, market and competitors. Complaints and strategy are locked |
-| Pro | $10 a month | 20 | Full reports, customer voice, strategy and saved competitors |
-| Max | $30 a month | 50 | Everything in Pro, plus profit margin, price watch and PDF export |
+| Pro | $10 a month | 20 | Full reports with complaints and strategy, deep search, Amazon and AliExpress data, email report, saved reports and competitors |
+| Max | $30 a month | 50 | Everything in Pro, plus deeper search, profit margin, TikTok trends, price watch and PDF export |
 
 Every plan's reports reset monthly. Payments run through Stripe in test mode.
 
