@@ -1,5 +1,9 @@
 import "server-only";
+import { currencyNote } from "@/lib/currency";
+import { currencyOf } from "@/lib/countries";
 import { includesPlan, effectivePlan } from "@/lib/plans";
+import { getRates } from "@/lib/rates";
+import { reportMoney } from "@/lib/report-money";
 import { insightsSchema, marginSchema, reportResultSchema } from "@/lib/schemas/report";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { renderReportEmail, type ReportEmail } from "./template";
@@ -85,6 +89,8 @@ async function buildEmail(userId: string, reportId: string, base: string, alert:
   ]);
   const paid = insights ? insightsSchema.safeParse(insights.data?.content).data : undefined;
   const profit = margin ? marginSchema.safeParse(margin.data?.content).data : undefined;
+  const money = reportMoney(result.data, await getRates());
+  const { convert } = money;
 
   return {
     to: profile.data.email,
@@ -93,11 +99,20 @@ async function buildEmail(userId: string, reportId: string, base: string, alert:
       verdict: report.data.verdict,
       score: report.data.score,
       reason: result.data.reason,
-      market: result.data.market,
-      suggestedPrice: paid?.strategy.suggestedPrice ?? null,
-      margin: profit ? { percent: profit.percent, profit: profit.profit } : null,
-      competitors: result.data.competitors.slice(0, RIVALS_SHOWN).map(({ name, store, price, link }) => ({ name, store, price, link })),
+      market: {
+        ...result.data.market,
+        minPrice: convert(result.data.market.minPrice),
+        medianPrice: convert(result.data.market.medianPrice),
+        maxPrice: convert(result.data.market.maxPrice),
+      },
+      suggestedPrice: paid ? convert(paid.strategy.suggestedPrice) : null,
+      margin: profit ? { percent: profit.percent, profit: convert(profit.profit) } : null,
+      competitors: result.data.competitors
+        .slice(0, RIVALS_SHOWN)
+        .map(({ name, store, price, link }) => ({ name, store, price: convert(price), link })),
       complaints: includesPlan(plan, "pro") ? (paid?.complaints.slice(0, COMPLAINTS_SHOWN).map(({ theme }) => theme) ?? []) : null,
+      currency: money.currency,
+      currencyNote: currencyNote(result.data.currency, currencyOf(result.data.country), money),
       reportUrl: `${base}/report/${reportId}`,
       pricingUrl: `${base}/pricing`,
       alert,

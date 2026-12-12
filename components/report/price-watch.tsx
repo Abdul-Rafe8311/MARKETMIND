@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Section, SectionHeader } from "@/components/ui/section";
-import { describePriceChange } from "@/lib/price-change";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { PriceChangeText } from "./price-change-text";
 import { PriceHistory } from "./price-history";
 import { WatchButton } from "./watch-button";
 
@@ -19,7 +19,9 @@ export async function PriceWatch({ reportId }: { reportId: string }) {
     <Section id="price-watch" tone="blush">
       <SectionHeader title="Price watch" intro="We check what competitors charge every day, so you know when the market moves." />
       <Card>
-      {(watching || snapshots.length > 0) && <p className="mb-4 text-lg font-semibold">{describePriceChange(snapshots)}</p>}
+      {(watching || snapshots.length > 0) && <p className="mb-4 text-lg font-semibold">
+          <PriceChangeText snapshots={snapshots} />
+        </p>}
       {snapshots.length > 1 && (
         <PriceHistory
           points={snapshots.map((check) => ({ day: formatDay(check.checked_at), median: check.median_price }))}

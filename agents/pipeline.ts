@@ -2,7 +2,9 @@ import "server-only";
 import type { ReviewsOutput } from "@/lib/schemas/agents";
 import type { Insights, MarketFindings, ReportResult } from "@/lib/schemas/report";
 import type { OnCost, RunCost } from "@/lib/apify";
+import { searchMarketOf, type CountryCode } from "@/lib/countries";
 import { emailFinishedReport } from "@/lib/email/report-email";
+import { isMockMode } from "@/lib/fixtures";
 import { includesPlan } from "@/lib/plans";
 import { saveReportCost } from "@/lib/report-cost";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -14,7 +16,7 @@ import { runReviews } from "./reviews";
 import { runSearch } from "./search";
 import { runStrategist } from "./strategist";
 
-type Job = { reportId: string; userId: string; query: string; plan: Plan };
+type Job = { reportId: string; userId: string; query: string; plan: Plan; country: CountryCode };
 type Finding = { summary: string; output?: Note };
 /** A piece of progress worth showing. Later ones add to earlier ones. */
 type Note = { [key: string]: Json };
@@ -50,13 +52,17 @@ async function markFailed(reportId: string, foundNothing: boolean): Promise<{ me
   return (await admin.rpc("fail_report", { p_report_id: reportId })).error;
 }
 
-async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise<void> {
+async function research({ reportId, query, plan, country }: Job, onCost: OnCost): Promise<void> {
+  // Saved results are all in dollars, whatever the country, so in mock mode the report is too.
+  const searched = searchMarketOf(isMockMode ? "WW" : country);
+  const money = (value: number) => formatPrice(value, searched.currency);
   const search = await runStep(
     reportId,
     "search",
     (note) =>
       runSearch(query, {
         withSuppliers: includesPlan(plan, "max"),
+        country: searched,
         onProduct: (product) => note({ product }),
         onScan: (scans) => note({ scans }),
         onCost,
@@ -72,11 +78,12 @@ async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise
     "competitors",
     (note) => runCompetitors(search, (candidates) => note({ candidates })),
     (found) => ({
-      summary: `${pluralise(found.market.competitorCount, "competitor")}, from ${formatPrice(found.market.minPrice)} to ${formatPrice(found.market.maxPrice)}`,
+      summary: `${pluralise(found.market.competitorCount, "competitor")}, from ${money(found.market.minPrice)} to ${money(found.market.maxPrice)}`,
       output: {
         product: search.product,
         market: found.market,
         competitors: found.competitors,
+        currency: searched.currency,
       } satisfies MarketFindings,
     }),
   );
@@ -99,7 +106,7 @@ async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise
   const decision = await runStep(
     reportId,
     "strategist",
-    () => runStrategist({ search, rivals, voice }),
+    () => runStrategist({ search, rivals, voice, currency: searched.currency }),
     (found) => ({ summary: `Verdict: ${found.verdict}` }),
   );
 
@@ -113,6 +120,8 @@ async function research({ reportId, query, plan }: Job, onCost: OnCost): Promise
     scans: search.scans,
     trend: search.trend,
     notes: [...search.notes, ...voice.notes],
+    country,
+    currency: searched.currency,
   };
   const insights: Insights = {
     complaints: voice.complaints,

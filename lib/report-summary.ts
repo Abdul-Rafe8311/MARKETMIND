@@ -3,10 +3,13 @@ import { z } from "zod";
 import { loadCompletionTimes } from "./completion-times";
 import { countReports, type ReportStats } from "./report-stats";
 import { titleFor } from "./report-title";
+import { countryCodeSchema, currencyCodeSchema, type CountryCode } from "./countries";
+import { getRates } from "./rates";
+import { reportMoney } from "./report-money";
 import { marketSchema } from "./schemas/report";
 import { createServerSupabase } from "./supabase/server";
 import type { Verdict } from "./supabase/types";
-import { formatDate, formatPrice, pluralise } from "./utils";
+import { formatDate, pluralise } from "./utils";
 
 const MAX_REPORTS = 200;
 
@@ -20,8 +23,9 @@ export type ReportSummary = {
   date: string;
   detail: string;
   image: string | null;
-  /** Null on the free plan, where it's locked. */
-  suggestedPrice: number | null;
+  /** Already written in the report's own currency. Null on the free plan, where it's locked. */
+  suggestedPrice: string | null;
+  country: CountryCode;
 };
 
 // The database picks these few fields out of each report, so a long history doesn't mean sending every report's competitors and sources.
@@ -34,29 +38,36 @@ const rowSchema = z.object({
   product: z.string().nullable(),
   market: marketSchema,
   image: z.string().nullable().catch(null),
+  country: countryCodeSchema,
+  currency: currencyCodeSchema,
 });
 
 /** Finished reports only, newest first. */
 export async function loadReportSummaries(userId: string, limit = MAX_REPORTS): Promise<ReportSummary[]> {
-  const [rows, completed, prices] = await Promise.all([loadRows(userId, limit), loadCompletionTimes(), loadSuggestedPrices()]);
-  return rows.map(({ id, query, verdict, score, created_at, product, market, image }) => ({
-    id,
-    title: titleFor(query, product),
-    verdict,
-    score,
-    createdAt: created_at,
-    date: formatDate(completed.get(id) ?? created_at),
-    detail: `${pluralise(market.competitorCount, "listing")}, ${formatPrice(market.minPrice)} to ${formatPrice(market.maxPrice)}`,
-    image,
-    suggestedPrice: prices.get(id) ?? null,
-  }));
+  const [rows, completed, prices, rates] = await Promise.all([loadRows(userId, limit), loadCompletionTimes(), loadSuggestedPrices(), getRates()]);
+  return rows.map(({ id, query, verdict, score, created_at, product, market, image, country, currency }) => {
+    const { format } = reportMoney({ country, currency }, rates);
+    const price = prices.get(id);
+    return {
+      id,
+      title: titleFor(query, product),
+      verdict,
+      score,
+      createdAt: created_at,
+      date: formatDate(completed.get(id) ?? created_at),
+      detail: `${pluralise(market.competitorCount, "listing")}, ${format(market.minPrice)} to ${format(market.maxPrice)}`,
+      image,
+      suggestedPrice: price === undefined ? null : format(price),
+      country,
+    };
+  });
 }
 
 async function loadRows(userId: string, limit: number): Promise<z.infer<typeof rowSchema>[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("reports")
-    .select("id, query, verdict, score, created_at, product:result->product, market:result->market, image:result->competitors->0->image")
+    .select("id, query, verdict, score, created_at, product:result->product, market:result->market, image:result->competitors->0->image, country:result->country, currency:result->currency")
     .eq("user_id", userId)
     .eq("status", "done")
     .order("created_at", { ascending: false })

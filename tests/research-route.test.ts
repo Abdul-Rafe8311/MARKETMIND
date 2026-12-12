@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   profile: vi.fn(),
   runPipeline: vi.fn(),
+  saveCountry: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
@@ -14,7 +15,7 @@ vi.mock("@/lib/supabase/server", () => ({ getUser: mocks.getUser }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminSupabase: () => ({
     rpc: mocks.rpc,
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.profile }) }) }),
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: mocks.profile }) }), update: mocks.saveCountry }),
   }),
 }));
 
@@ -29,6 +30,7 @@ beforeEach(() => {
   mocks.getUser.mockResolvedValue({ id: "user-1" });
   mocks.profile.mockResolvedValue({ data: { plan: "pro", plan_override: null, plan_override_until: null } });
   mocks.rpc.mockResolvedValue({ data: { report_id: REPORT }, error: null });
+  mocks.saveCountry.mockReturnValue({ eq: async () => ({ error: null }) });
 });
 
 describe("POST /api/research", () => {
@@ -48,7 +50,36 @@ describe("POST /api/research", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ reportId: REPORT });
     expect(mocks.rpc).toHaveBeenCalledWith("begin_report", { p_user_id: "user-1", p_query: "ice roller" });
-    expect(mocks.runPipeline).toHaveBeenCalledWith({ reportId: REPORT, userId: "user-1", query: "ice roller", plan: "pro" });
+    expect(mocks.runPipeline).toHaveBeenCalledWith({ reportId: REPORT, userId: "user-1", query: "ice roller", plan: "pro", country: "WW" });
+  });
+
+  it("researches worldwide when no country is sent", async () => {
+    await post({ query: "ice roller" });
+    expect(mocks.runPipeline.mock.calls[0][0]).toMatchObject({ country: "WW" });
+  });
+
+  it("passes on a country from the list, and saves it on the report", async () => {
+    await post({ query: "ice roller", country: "FR" });
+    expect(mocks.runPipeline.mock.calls[0][0]).toMatchObject({ country: "FR" });
+    expect(mocks.saveCountry).toHaveBeenCalledWith({ country: "FR" });
+  });
+
+  it.each(["XX", "fr", "", null, 7, ["FR"], { code: "FR" }, "FR; drop table reports"])("defaults to worldwide for the country %j, and still starts", async (country) => {
+    const response = await post({ query: "ice roller", country });
+    expect(response.status).toBe(201);
+    expect(mocks.runPipeline.mock.calls[0][0]).toMatchObject({ country: "WW" });
+  });
+
+  it("charges nothing extra for a country", async () => {
+    await post({ query: "ice roller", country: "JP" });
+    expect(mocks.rpc).toHaveBeenCalledWith("begin_report", { p_user_id: "user-1", p_query: "ice roller" });
+  });
+
+  it("still starts before migration 0014, when the column is missing", async () => {
+    mocks.saveCountry.mockReturnValue({ eq: async () => ({ error: { code: "42703", message: "column does not exist" } }) });
+    const response = await post({ query: "ice roller", country: "FR" });
+    expect(response.status).toBe(201);
+    expect(mocks.runPipeline.mock.calls[0][0]).toMatchObject({ country: "FR" });
   });
 
   it("ignores any plan or limit the browser sends", async () => {

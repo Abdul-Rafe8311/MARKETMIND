@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { countryOf } from "@/lib/countries";
 import { searchAmazon } from "@/lib/amazon";
 import { normaliseQuery } from "@/lib/cache";
 import { saveReportCost } from "@/lib/report-cost";
@@ -67,12 +68,13 @@ beforeEach(() => {
 });
 
 const noCost = () => {};
-const scan = (withSuppliers: boolean) => scanMarketplaces("ice roller", null, { withSuppliers, onScan: () => {}, onCost: noCost });
+const US = countryOf("WW");
+const scan = (withSuppliers: boolean) => scanMarketplaces("ice roller", null, { withSuppliers, country: US, onScan: () => {}, onCost: noCost });
 
 describe("Apify spending", () => {
   it("asks Amazon for five products and no product pages", async () => {
     const runs = fakeApify({ spent: 1 });
-    expect(await searchAmazon("ice roller", noCost)).toMatchObject([{ price: 12, reviewCount: 90, marketplace: "Amazon" }]);
+    expect(await searchAmazon("ice roller", noCost, US)).toMatchObject([{ price: 12, reviewCount: 90, marketplace: "Amazon" }]);
     expect(runs[0].input).toMatchObject({ maxItems: 5, scrapeDetails: false });
   });
 
@@ -84,28 +86,28 @@ describe("Apify spending", () => {
 
   it("runs once for the same product, however it is typed", async () => {
     const runs = fakeApify({ spent: 1 });
-    await searchAmazon("Ice Roller", noCost);
-    await searchAmazon("  ice  roller! ", noCost);
+    await searchAmazon("Ice Roller", noCost, US);
+    await searchAmazon("  ice  roller! ", noCost, US);
     expect(runs).toHaveLength(1);
   });
 
   it("uses the cache even over the cap", async () => {
     fakeApify({ spent: 1 });
-    await searchAmazon("ice roller", noCost);
+    await searchAmazon("ice roller", noCost, US);
     fakeApify({ spent: 9 });
-    expect(await searchAmazon("ice roller", noCost)).toHaveLength(1);
+    expect(await searchAmazon("ice roller", noCost, US)).toHaveLength(1);
   });
 
   it("runs at the cap, but not above it", async () => {
-    expect(await (fakeApify({ spent: 7 }), searchAmazon("a one", noCost))).toHaveLength(1);
+    expect(await (fakeApify({ spent: 7 }), searchAmazon("a one", noCost, US))).toHaveLength(1);
     const runs = fakeApify({ spent: 7.01 });
-    await expect(searchAmazon("a two", noCost)).rejects.toThrow("cap");
+    await expect(searchAmazon("a two", noCost, US)).rejects.toThrow("cap");
     expect(runs).toHaveLength(0);
   });
 
   it("spends nothing when the bill can't be read", async () => {
     const runs = fakeApify({ spent: null });
-    await expect(searchAmazon("ice roller", noCost)).rejects.toThrow();
+    await expect(searchAmazon("ice roller", noCost, US)).rejects.toThrow();
     expect(runs).toHaveLength(0);
   });
 
@@ -131,7 +133,7 @@ describe("Apify spending", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     fakeApify({ spent: 1 });
     const costs: { actor: string; usd: number }[] = [];
-    await searchAmazon("ice roller", (cost) => costs.push(cost));
+    await searchAmazon("ice roller", (cost) => costs.push(cost), US);
     await saveReportCost("report-1", costs);
     expect(db.costs).toEqual([{ report_id: "report-1", apify_usd: 0.0014, runs: costs }]);
     expect(log.mock.calls[0][0]).toContain("$0.0014");

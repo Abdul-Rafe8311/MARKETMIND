@@ -43,6 +43,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 vi.mock("@/lib/supabase/server", () => ({ getUser: async () => (state.userId ? { id: state.userId } : null) }));
+vi.mock("@/lib/rates", async () => ({ getRates: async () => (await import("@/lib/currency")).MOCK_RATES }));
 vi.mock("resend", () => ({
   Resend: class {
     emails = { send: state.send };
@@ -128,6 +129,17 @@ describe("the Email this report button", () => {
     expect(message.html).toContain(`https://app.test/report/${REPORT}`);
     expect(message.text).toContain("View the full report");
     expect(state.tables.email_log).toHaveLength(1);
+  });
+
+  it("writes the prices in the currency of the country the report was researched for, with a note", async () => {
+    seed("max");
+    state.tables.reports[0].result = { ...result, country: "FR", currency: "USD" };
+    await post(REPORT);
+    const { text } = state.send.mock.calls[0][0];
+    expect(text.replace(/\s/g, " ")).toContain("Suggested price: 15,30 €");
+    expect(text).toContain("Prices converted to EUR at approximate rates.");
+    // The profit margin percent is the same in any currency.
+    expect(text).toContain("53%");
   });
 
   it("ignores any address in the request", async () => {

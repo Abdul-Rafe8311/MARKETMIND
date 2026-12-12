@@ -1,15 +1,20 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
 export const EXAMPLE_PRODUCTS = ["ice roller", "dog car seat", "posture corrector"];
 
-type ResearchFieldProps = Omit<ComponentProps<"input">, "id" | "name" | "type"> & { busy?: boolean };
+type ResearchFieldProps = Omit<ComponentProps<"input">, "id" | "name" | "type"> & {
+  busy?: boolean;
+  /** Sits before the box: above it on a phone, beside it on a wider screen. */
+  leading?: ReactNode;
+};
 
 /** The product box. Works inside a plain form or a scripted one. */
-export function ResearchField({ busy = false, disabled = false, ...input }: ResearchFieldProps) {
+export function ResearchField({ busy = false, disabled = false, leading, ...input }: ResearchFieldProps) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
+      {leading}
       <label htmlFor="q" className="sr-only">
         Product name or link
       </label>

@@ -10,6 +10,7 @@ import type { Plan } from "@/lib/supabase/types";
 import { effectivePlan, includesPlan, manualPlan, monthlyLimit, reportsLeft, unlockingPlan } from "@/lib/plans";
 import { pdfText } from "@/lib/pdf-text";
 import { describePriceChange } from "@/lib/price-change";
+import { formatPrice } from "@/lib/utils";
 import { marketplaceOf, parsePrice } from "@/lib/serper";
 import { isPublicHost, matchesQuery } from "@/lib/shopify";
 import { measureTrend } from "@/lib/tiktok";
@@ -59,6 +60,26 @@ describe("Google Shopping prices", () => {
     ["€12.99", null],
     ["", null],
   ])("reads %s", (price, amount) => expect(parsePrice(price)).toBe(amount));
+
+  it.each([
+    ["12,99 €", "EUR", 12.99],
+    ["1.299,00 €", "EUR", 1299],
+    ["1 299,00 €", "EUR", 1299],
+    ["£9.99", "GBP", 9.99],
+    ["₹1,299.00", "INR", 1299],
+    ["PKR 2,500", "PKR", 2500],
+    ["AED 45.00", "AED", 45],
+    ["R$ 59,90", "BRL", 59.9],
+    ["¥1,980", "JPY", 1980],
+    ["CA$24.99", "CAD", 24.99],
+    ["$24.99", "CAD", 24.99],
+    ["₺299,99", "TRY", 299.99],
+  ] as const)("reads %s as %s", (price, currency, amount) => expect(parsePrice(price, currency)).toBe(amount));
+
+  it("ignores a price in another currency", () => {
+    expect(parsePrice("£9.99", "EUR")).toBeNull();
+    expect(parsePrice("CA$24.99", "USD")).toBeNull();
+  });
 });
 
 describe("marketplaces", () => {
@@ -127,7 +148,7 @@ describe("price watch", () => {
     [checks(20, 20), "Median $20.00, no change"],
     [checks(20, 30, 18), "Median $18.00, down $2.00 since you started"],
     [checks(20, 21.5), "Median $21.50, up $1.50 since you started"],
-  ])("%j reads as %s", (snapshots, words) => expect(describePriceChange(snapshots)).toBe(words));
+  ])("%j reads as %s", (snapshots, words) => expect(describePriceChange(snapshots, (price) => formatPrice(price))).toBe(words));
 });
 
 describe("PDF text", () => {

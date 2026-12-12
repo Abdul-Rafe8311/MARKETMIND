@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { CurrencyProvider } from "@/components/report/currency-context";
+import { CurrencySwitch } from "@/components/report/currency-switch";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { LockedInsights } from "@/components/report/locked-insights";
@@ -18,6 +20,8 @@ import { SourcesSection } from "@/components/report/sources-section";
 import { UnlockingNotice } from "@/components/unlocking-notice";
 import { Button } from "@/components/ui/button";
 import { PageHero, Section } from "@/components/ui/section";
+import { currencyOf } from "@/lib/countries";
+import { getRates } from "@/lib/rates";
 import { includesPlan, unlockingPlan, type PaidPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
 import { LOCKED_SECTIONS, PAID_SECTIONS } from "@/lib/report-sections";
@@ -76,23 +80,28 @@ async function ReportBody({ report, profile, before }: ReportBodyProps) {
     );
   }
 
-  const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount } = result.data;
+  const { market, competitors, scans, trend, reason, notes, complaintCount, praiseCount, country, currency } = result.data;
   const isPaid = includesPlan(plan, "pro");
   const isMax = includesPlan(plan, "max");
-  const [insights, savedLinks] = isPaid ? await Promise.all([loadInsights(report.id), loadSavedLinks(profile.id)]) : [null, []];
+  const [[insights, savedLinks], rates] = await Promise.all([
+    isPaid ? Promise.all([loadInsights(report.id), loadSavedLinks(profile.id)]) : [null, []],
+    getRates(),
+  ]);
   const suggestedPrice = insights?.content.strategy.suggestedPrice;
   return (
-    <>
+    <CurrencyProvider original={currency} initial={currencyOf(country)} rates={rates} reportId={report.id}>
       <ReportHero
         title={title}
         date={formatDate(report.created_at)}
         market={market}
+        country={country}
         verdict={report.verdict}
         score={report.score}
         reason={reason}
         before={before}
         actions={
           <div className="flex flex-wrap items-start gap-3">
+            <CurrencySwitch />
             {isMax && <PdfButton reportId={report.id} />}
             <EmailButton reportId={report.id} />
           </div>
@@ -110,7 +119,7 @@ async function ReportBody({ report, profile, before }: ReportBodyProps) {
       )}
       <SourcesSection scans={scans} insights={insights?.content} notes={notes} />
       {insights && (isMax ? <PriceWatch reportId={report.id} /> : <MaxOffer reportId={report.id} />)}
-    </>
+    </CurrencyProvider>
   );
 }
 

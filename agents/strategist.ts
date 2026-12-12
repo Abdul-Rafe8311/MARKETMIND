@@ -1,12 +1,13 @@
 import { ask } from "@/lib/ai";
+import type { CurrencyCode } from "@/lib/countries";
 import { strategyAnswerSchema, type CompetitorsOutput, type ReviewsOutput, type SearchOutput, type StrategistOutput } from "@/lib/schemas/agents";
 import type { Margin, Theme } from "@/lib/schemas/report";
 import { GO_SCORE, RISKY_SCORE } from "@/lib/verdict";
 
-type StrategistInput = { search: SearchOutput; rivals: CompetitorsOutput; voice: ReviewsOutput };
+type StrategistInput = { search: SearchOutput; rivals: CompetitorsOutput; voice: ReviewsOutput; currency: CurrencyCode };
 
 /** Weighs the evidence into a verdict and a plan to beat the competition. */
-export async function runStrategist({ search, rivals, voice }: StrategistInput): Promise<StrategistOutput> {
+export async function runStrategist({ search, rivals, voice, currency }: StrategistInput): Promise<StrategistOutput> {
   const answer = await ask({
     name: "strategy",
     model: "smart",
@@ -20,6 +21,7 @@ Score it from 0 to 100:
 
 Review counts show demand. They are not sales: never state or estimate how many units anyone sells.
 Use only figures that appear in the data. Never make up a number.
+Every price in the data, and the price you suggest, is in ${currency}.
 Never mention supplier cost, profit or margin in your answer: those are shown separately.
 The reason is read by people who haven't paid. Argue for your score using only demand, the number of competitors and market prices. Never name or hint at a specific complaint, gap or improvement there.
 Write plainly, for someone with no jargon. Be direct when the answer is no.`,

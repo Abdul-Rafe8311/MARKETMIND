@@ -3,7 +3,8 @@
 import { ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import type { Competitor, Market } from "@/lib/schemas/report";
 import { assignRows } from "@/lib/shelf-layout";
-import { formatCount, formatPrice } from "@/lib/utils";
+import { formatCount } from "@/lib/utils";
+import { Price, useCurrency } from "./currency-context";
 
 const LABEL_HEIGHT = 22;
 const ROW_HEIGHT = 36;
@@ -19,6 +20,7 @@ type PriceShelfProps = {
 
 /** Every competitor's price, hung from a shelf rail at its true position. */
 export function PriceShelf({ competitors, market, suggestedPrice }: PriceShelfProps) {
+  const { format, formatWhole } = useCurrency().money;
   const sorted = competitors.toSorted((a, b) => a.price - b.price);
   const rows = assignRows(sorted.map((item) => item.price));
   const tickets: Ticket[] = sorted.map((item, index) => ({ ...item, row: rows[index] + 1 }));
@@ -39,7 +41,7 @@ export function PriceShelf({ competitors, market, suggestedPrice }: PriceShelfPr
               type="number"
               dataKey="price"
               domain={domain}
-              tickFormatter={(value: number) => `$${Math.round(value)}`}
+              tickFormatter={formatWhole}
               tickCount={5}
               axisLine={false}
               tickLine={false}
@@ -53,7 +55,7 @@ export function PriceShelf({ competitors, market, suggestedPrice }: PriceShelfPr
               strokeDasharray="4 4"
               label={{
                 ...labelAt(market.medianPrice, domain),
-                value: `Typical ${formatPrice(market.medianPrice)}`,
+                value: `Typical ${format(market.medianPrice)}`,
                 fontWeight: 600,
               }}
             />
@@ -65,7 +67,7 @@ export function PriceShelf({ competitors, market, suggestedPrice }: PriceShelfPr
                 label={{
                   ...labelAt(suggestedPrice, domain),
                   dy: -LABEL_HEIGHT,
-                  value: `Sell yours at ${formatPrice(suggestedPrice)}`,
+                  value: `Sell yours at ${format(suggestedPrice)}`,
                   fill: "var(--go)",
                   fontWeight: 800,
                 }}
@@ -126,7 +128,7 @@ function TicketTooltip({ active, payload }: TooltipProps) {
   return (
     <div className="tone-light max-w-52 rounded-2xl border border-line p-4 text-sm shadow-lift">
       <p className="font-semibold">{store}</p>
-      <p className="type-display mt-1 text-3xl text-brand">{formatPrice(price)}</p>
+      <p className="type-display mt-1 text-3xl text-brand"><Price value={price} /></p>
       <p className="mt-2">
         {rating === null ? "No rating" : `${rating.toFixed(1)} stars`}
         {reviewCount !== null && `, ${formatCount(reviewCount)} reviews`}

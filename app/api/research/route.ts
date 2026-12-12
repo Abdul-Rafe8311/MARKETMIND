@@ -2,6 +2,7 @@ import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { runPipeline } from "@/agents/pipeline";
+import { parseCountry, type CountryCode } from "@/lib/countries";
 import { effectivePlan } from "@/lib/plans";
 import { profileTag } from "@/lib/profile";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -9,7 +10,8 @@ import { getUser } from "@/lib/supabase/server";
 
 export const maxDuration = 300;
 
-const bodySchema = z.object({ query: z.string().trim().min(2).max(500) });
+// A country that isn't on the list, or none, means worldwide. Nothing else is read from the browser.
+const bodySchema = z.object({ query: z.string().trim().min(2).max(500), country: z.unknown().optional() });
 
 const BLOCKED_MESSAGES = {
   running: "You already have a report being researched. Wait for it to finish, then start the next one.",
@@ -28,12 +30,20 @@ function readStart(started: unknown): { reportId: string | null; blocked: keyof 
 
 /** PostgREST's code for a function the database doesn't have yet, so the site keeps working until migration 0009 is run. */
 const MISSING_FUNCTION = "PGRST202";
+/** Postgres's code for a column the table doesn't have yet. */
+const MISSING_COLUMN = "42703";
 
 async function beginReport(admin: ReturnType<typeof createAdminSupabase>, userId: string, query: string) {
   const started = await admin.rpc("begin_report", { p_user_id: userId, p_query: query });
   if (started.error?.code !== MISSING_FUNCTION) return started;
   const { data, error } = await admin.rpc("start_report", { p_user_id: userId, p_query: query });
   return { data: { report_id: data }, error };
+}
+
+/** Fine to skip: until migration 0014 is run the column doesn't exist, and the report keeps its country in its result. */
+async function saveCountry(admin: ReturnType<typeof createAdminSupabase>, reportId: string, country: CountryCode): Promise<void> {
+  const { error } = await admin.from("reports").update({ country }).eq("id", reportId);
+  if (error && error.code !== MISSING_COLUMN) console.error("Saving the report's country failed:", error.message);
 }
 
 export async function POST(request: Request) {
@@ -45,6 +55,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Enter a product name or paste a link." }, { status: 400 });
   }
   const { query } = body.data;
+  const country = parseCountry(body.data.country);
 
   const admin = createAdminSupabase();
   const { data: profile } = await admin.from("profiles").select("plan, plan_override, plan_override_until").eq("id", user.id).maybeSingle();
@@ -60,6 +71,7 @@ export async function POST(request: Request) {
   }
 
   revalidateTag(profileTag(user.id));
-  after(() => runPipeline({ reportId, userId: user.id, query, plan: profile ? effectivePlan(profile) : "free" }));
+  await saveCountry(admin, reportId, country);
+  after(() => runPipeline({ reportId, userId: user.id, query, plan: profile ? effectivePlan(profile) : "free", country }));
   return NextResponse.json({ reportId }, { status: 201 });
 }

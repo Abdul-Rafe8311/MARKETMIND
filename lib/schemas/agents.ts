@@ -75,7 +75,7 @@ export type ThemeAnswer = z.infer<typeof themeAnswerSchema>;
 export const strategyAnswerSchema = z.object({
   score: z.number().describe("0 to 100: how promising this is for a new small seller"),
   reason: z.string().describe("One plain sentence, under 30 words, about demand, competition and market prices only. Do not mention complaints, reviews' content, a suggested price, supplier cost or profit"),
-  suggestedPrice: z.number().describe("Launch price in US dollars"),
+  suggestedPrice: z.number().describe("Launch price, in the same currency as the competitor prices"),
   priceRationale: z.string().describe("One sentence"),
   angle: z.string().describe("Two or three sentences on how to beat these competitors"),
   hooks: z.array(z.string()).describe("Exactly 3 marketing hooks, each under 15 words"),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { currencyCodeSchema } from "../countries";
 import { competitorSchema, marketSchema, scanSchema } from "./report";
 
 // What each agent saves while it works. Free users can read all of it, so nothing locked may be added here.
@@ -14,6 +15,7 @@ export const competitorsProgressSchema = z.object({
   candidates: z.number().optional(),
   market: marketSchema.optional(),
   competitors: z.array(competitorSchema).default([]),
+  currency: currencyCodeSchema,
 });
 export type CompetitorsProgress = z.infer<typeof competitorsProgressSchema>;
 

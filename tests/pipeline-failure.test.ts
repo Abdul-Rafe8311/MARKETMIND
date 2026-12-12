@@ -15,7 +15,7 @@ vi.mock("@/lib/email/report-email", () => ({ emailFinishedReport: vi.fn() }));
 import { NoCompetitorsError } from "@/agents/errors";
 import { runPipeline } from "@/agents/pipeline";
 
-const job = { reportId: "r1", userId: "u1", query: "ice roller", plan: "free" } as const;
+const job = { reportId: "r1", userId: "u1", query: "ice roller", plan: "free", country: "WW" } as const;
 
 beforeEach(() => {
   vi.clearAllMocks();

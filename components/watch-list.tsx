@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CARD_LINK } from "@/components/ui/card";
 import { describePriceChange } from "@/lib/price-change";
+import { countryCodeSchema, currencyCodeSchema } from "@/lib/countries";
+import { getRates } from "@/lib/rates";
+import { reportMoney } from "@/lib/report-money";
 import { cn } from "@/lib/utils";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -27,6 +30,15 @@ export async function WatchList() {
     .in("report_id", ids)
     .order("checked_at");
 
+  const [{ data: reports }, rates] = await Promise.all([
+    supabase.from("reports").select("id, country:result->country, currency:result->currency").in("id", ids),
+    getRates(),
+  ]);
+  const moneyOf = (reportId: string) => {
+    const report = reports?.find(({ id }) => id === reportId);
+    return reportMoney({ country: countryCodeSchema.parse(report?.country), currency: currencyCodeSchema.parse(report?.currency) }, rates);
+  };
+
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
       {watches.map(({ report_id, product }) => (
@@ -37,7 +49,7 @@ export async function WatchList() {
           >
             <span className="block text-lg font-semibold first-letter:uppercase">{product}</span>
             <span className="mt-1 block text-muted">
-              {describePriceChange((snapshots ?? []).filter((check) => check.report_id === report_id))}
+              {describePriceChange((snapshots ?? []).filter((check) => check.report_id === report_id), moneyOf(report_id).format)}
             </span>
           </Link>
         </li>

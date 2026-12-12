@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { countryCodeSchema, currencyCodeSchema } from "../countries";
 
 const httpUrl = z.url({ protocol: /^https?$/ });
 
@@ -51,6 +52,8 @@ export const marketFindingsSchema = z.object({
   product: z.string(),
   market: marketSchema,
   competitors: z.array(competitorSchema),
+  /** The currency of every price in this report, as found. Display conversion never changes it. Older reports are in dollars. */
+  currency: currencyCodeSchema,
 });
 export type MarketFindings = z.infer<typeof marketFindingsSchema>;
 
@@ -62,6 +65,8 @@ export const reportResultSchema = marketFindingsSchema.extend({
   scans: z.array(scanSchema),
   trend: trendSchema.nullable(),
   notes: z.array(z.string()),
+  /** The country the seller chose. Reports made before the picker have none, which means worldwide. */
+  country: countryCodeSchema,
 });
 export type ReportResult = z.infer<typeof reportResultSchema>;
 

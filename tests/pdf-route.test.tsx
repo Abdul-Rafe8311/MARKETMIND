@@ -19,6 +19,7 @@ vi.mock("@/lib/supabase/server", () => ({
   getUser: async () => (state.userId ? { id: state.userId } : null),
   createServerSupabase: async () => ({ from: table }),
 }));
+vi.mock("@/lib/rates", async () => ({ getRates: async () => (await import("@/lib/currency")).MOCK_RATES }));
 vi.mock("@/lib/profile", () => ({ requireProfile: async () => ({ id: state.userId, plan: state.plan }) }));
 
 const MINE = "11111111-1111-4111-8111-111111111111";
@@ -83,7 +84,18 @@ describe("the PDF route", () => {
     expect(Number(response.headers.get("content-length"))).toBe(bytes.length);
   });
 
-  it("answers 404, with a message, for someone else's report", async () => {
+  it.each(["FR", "GB", "IN", "TR", "BR", "JP", "SA", "MX", "PK"] as const)("draws a report researched for %s, in that country's currency", async (country) => {
+    state.tables.reports[0].result = { ...result, country, currency: "USD" };
+    const response = await get(MINE);
+    expect(response.status).toBe(200);
+    expect(new TextDecoder().decode(new Uint8Array(await response.arrayBuffer()).slice(0, 5))).toBe("%PDF-");
+  });
+
+  it("draws an older report that has no country or currency", async () => {
+    expect((await get(MINE)).status).toBe(200);
+  });
+
+  it("answers 404, with a message, for someone else\'s report", async () => {
     const response = await get(THEIRS);
     expect(response.status).toBe(404);
     expect((await response.json()).error).toBeTruthy();

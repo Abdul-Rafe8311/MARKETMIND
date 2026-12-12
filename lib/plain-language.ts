@@ -1,5 +1,4 @@
 import type { Market, Trend } from "./schemas/report";
-import { formatPrice } from "./utils";
 
 /** What the number of competing listings means for a new seller. */
 export function describeCompetition({ competitorCount }: Market): string {
@@ -8,8 +7,8 @@ export function describeCompetition({ competitorCount }: Market): string {
   return "Crowded. You'll need to be clearly different.";
 }
 
-export function describePrices({ medianPrice }: Market): string {
-  return `Half of them charge under ${formatPrice(medianPrice)}.`;
+export function describePrices({ medianPrice }: Market, format: (price: number) => string): string {
+  return `Half of them charge under ${format(medianPrice)}.`;
 }
 
 /** Reviews are the only public clue to demand: stores don't publish sales. */

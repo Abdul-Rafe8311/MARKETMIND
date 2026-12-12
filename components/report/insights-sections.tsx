@@ -3,7 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Section, SectionHeader } from "@/components/ui/section";
 import type { Insights, Margin, Strategy, Theme } from "@/lib/schemas/report";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { Price } from "./currency-context";
 import { HookList } from "./hook-list";
 
 export function InsightsSections({ insights, margin }: { insights: Insights; margin: Margin | null }) {
@@ -72,7 +73,7 @@ function StrategySection({ strategy, margin }: { strategy: Strategy; margin: Mar
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <Card>
           <p className="text-sm font-semibold text-muted">Sell it for</p>
-          <p className="type-display mt-3 text-7xl text-brand">{formatPrice(strategy.suggestedPrice)}</p>
+          <p className="type-display mt-3 text-7xl text-brand"><Price value={strategy.suggestedPrice} /></p>
           <p className="mt-5 max-w-[46ch] leading-relaxed">{strategy.priceRationale}</p>
           {margin && <MarginEstimate margin={margin} />}
         </Card>
@@ -90,10 +91,10 @@ function MarginEstimate({ margin }: { margin: Margin }) {
   return (
     <dl className="mt-6 border-t border-line pt-5">
       <dt className="text-sm text-muted">Typical AliExpress cost</dt>
-      <dd className="font-semibold">{formatPrice(margin.supplierCost)}</dd>
+      <dd className="font-semibold"><Price value={margin.supplierCost} /></dd>
       <dt className="mt-4 text-sm text-muted">Estimated profit per sale</dt>
       <dd className="type-display mt-1 text-4xl">
-        {formatPrice(margin.profit)} ({margin.percent}%)
+        <Price value={margin.profit} /> ({margin.percent}%)
       </dd>
       <dd aria-hidden className="mt-3 flex h-2 overflow-hidden rounded-full bg-line">
         <span className="animate-grow origin-left rounded-full bg-brand" style={{ width: `${Math.max(0, Math.min(100, margin.percent))}%` }} />

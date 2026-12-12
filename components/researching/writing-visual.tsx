@@ -9,7 +9,7 @@ import { useTyped } from "./use-typed";
 export function WritingVisual({ workflow }: { workflow: Workflow }) {
   const { reviews, strategyWritten, stages } = workflow;
   const started = stages.writing.state !== "pending";
-  const text = started ? draftText(workflow, formatPrice) : "";
+  const text = started ? draftText(workflow, (value) => formatPrice(value, workflow.market.currency)) : "";
   const typed = useTyped(text);
   return (
     <>

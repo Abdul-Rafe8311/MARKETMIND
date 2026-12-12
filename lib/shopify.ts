@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { cachedList } from "./cache";
+import type { Country } from "./countries";
 import { fetchJson } from "./http";
 import { assertPublicAddress } from "./net-guard";
 import { competitorSchema, type Competitor } from "./schemas/report";
@@ -35,26 +36,26 @@ export async function assertPublicUrl(url: URL): Promise<void> {
 }
 
 /** Finds a store's products that match the query. Throws if the host is not a Shopify store. */
-export async function searchShopifyStore(host: string, query: string): Promise<Competitor[]> {
+export async function searchShopifyStore(host: string, query: string, { code, currency, gl }: Country): Promise<Competitor[]> {
   if (!isPublicHost(host)) return [];
   return cachedList({
     source: "shopify",
     fixture: `shopify-${host}`,
-    input: { host, query, country: "US" },
+    input: { host, query, country: code },
     schema: competitorSchema,
     fetcher: async () => {
       const [store, { products }] = await Promise.all([
         fetchJson({ url: `https://${host}/meta.json`, schema: storeSchema, timeoutMs: 6_000, guard: assertPublicUrl }),
         fetchJson({
           // Without a country, stores price in the currency of wherever this server is.
-          url: `https://${host}/products.json?limit=250&country=US`,
+          url: `https://${host}/products.json?limit=250&country=${gl.toUpperCase()}`,
           schema: productsSchema,
           timeoutMs: 6_000,
           guard: assertPublicUrl,
         }),
       ]);
       // Prices come without a currency, so a store in India would look 80 times too expensive.
-      if (store.currency !== "USD") return [];
+      if (store.currency !== currency) return [];
       return products
         .filter((product) => matchesQuery(product.title, query))
         .slice(0, 3)

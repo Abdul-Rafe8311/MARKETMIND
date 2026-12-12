@@ -1,4 +1,5 @@
 import type { Verdict } from "@/lib/supabase/types";
+import type { CurrencyCode } from "@/lib/countries";
 import { formatCount, formatPrice } from "@/lib/utils";
 
 /** Everything the email says. Built from what this person's plan may see, so nothing locked can leak into it. */
@@ -13,6 +14,10 @@ export type ReportEmail = {
   competitors: { name: string; store: string; price: number; link: string }[];
   /** Null when the plan doesn't include them. */
   complaints: string[] | null;
+  /** The currency every price above is in. */
+  currency: CurrencyCode;
+  /** Says the prices were converted, or that the exchange rate couldn't be loaded. */
+  currencyNote: string | null;
   reportUrl: string;
   pricingUrl: string;
   /** Set for price alerts: what changed. */
@@ -34,13 +39,14 @@ export function renderReportEmail(email: ReportEmail): RenderedEmail {
 }
 
 function priceLines(email: ReportEmail): [string, string][] {
-  const { market, suggestedPrice, margin } = email;
+  const { market, suggestedPrice, margin, currency } = email;
+  const price = (value: number) => formatPrice(value, currency);
   const lines: [string, string][] = [
-    ["Rivals charge", `${formatPrice(market.minPrice)} to ${formatPrice(market.maxPrice)}, median ${formatPrice(market.medianPrice)}`],
+    ["Rivals charge", `${price(market.minPrice)} to ${price(market.maxPrice)}, median ${price(market.medianPrice)}`],
     ["Sellers found", formatCount(market.competitorCount)],
   ];
-  if (suggestedPrice !== null) lines.push(["Suggested price", formatPrice(suggestedPrice)]);
-  if (margin) lines.push(["Profit margin", `${Math.round(margin.percent)}% (${formatPrice(margin.profit)} a sale)`]);
+  if (suggestedPrice !== null) lines.push(["Suggested price", price(suggestedPrice)]);
+  if (margin) lines.push(["Profit margin", `${Math.round(margin.percent)}% (${price(margin.profit)} a sale)`]);
   return lines;
 }
 
@@ -49,10 +55,11 @@ function renderText(email: ReportEmail): string {
   if (email.alert) parts.push(email.alert, "");
   parts.push(`Verdict: ${email.verdict}, ${email.score}/100`, email.reason, "");
   parts.push(...priceLines(email).map(([label, value]) => `${label}: ${value}`), "");
+  if (email.currencyNote) parts.push(email.currencyNote, "");
   if (email.competitors.length > 0) {
     parts.push(
       "Top competitors",
-      ...email.competitors.map((rival, index) => `${index + 1}. ${rival.name} (${rival.store}), ${formatPrice(rival.price)}\n   ${rival.link}`),
+      ...email.competitors.map((rival, index) => `${index + 1}. ${rival.name} (${rival.store}), ${formatPrice(rival.price, email.currency)}\n   ${rival.link}`),
       "",
     );
   }
@@ -77,7 +84,7 @@ function renderHtml(email: ReportEmail): string {
   const rivals = email.competitors
     .map(
       (rival) =>
-        `<tr><td style="${cell}"><a href="${escapeHtml(rival.link)}" style="color:${ink};font-weight:bold;">${escapeHtml(rival.name)}</a><br><span style="color:${muted};font-size:13px;">${escapeHtml(rival.store)}</span></td><td style="${cell}text-align:right;font-weight:bold;">${escapeHtml(formatPrice(rival.price))}</td></tr>`,
+        `<tr><td style="${cell}"><a href="${escapeHtml(rival.link)}" style="color:${ink};font-weight:bold;">${escapeHtml(rival.name)}</a><br><span style="color:${muted};font-size:13px;">${escapeHtml(rival.store)}</span></td><td style="${cell}text-align:right;font-weight:bold;">${escapeHtml(formatPrice(rival.price, email.currency))}</td></tr>`,
     )
     .join("");
   const complaints =
@@ -101,6 +108,7 @@ ${email.alert ? `<p style="margin:0 0 16px;padding:12px 14px;background:${shelf}
 <p style="margin:16px 0 0;line-height:1.5;">${escapeHtml(email.reason)}</p>
 ${heading("The numbers")}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${facts}</table>
+${email.currencyNote ? `<p style="margin:8px 0 0;font-size:13px;color:${muted};">${escapeHtml(email.currencyNote)}</p>` : ""}
 ${email.competitors.length > 0 ? `${heading("Top competitors")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rivals}</table>` : ""}
 ${email.complaints === null || email.complaints.length > 0 ? `${heading("Top complaints")}${complaints}` : ""}
 <p style="margin:32px 0 8px;"><a href="${escapeHtml(email.reportUrl)}" style="display:inline-block;background:${brand};color:${white};text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:8px;">View full report</a></p>

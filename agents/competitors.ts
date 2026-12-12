@@ -52,7 +52,7 @@ export async function keepRelevant<T extends { name: string; price: number }>(
   candidates: T[],
 ): Promise<T[]> {
   if (candidates.length === 0) return [];
-  const list = candidates.map((item, index) => `${index}. ${item.name.slice(0, 90)}, $${item.price}`).join("\n");
+  const list = candidates.map((item, index) => `${index}. ${item.name.slice(0, 90)}, ${item.price}`).join("\n");
   try {
     const { relevant } = await ask({
       name: `relevant-${kind}`,

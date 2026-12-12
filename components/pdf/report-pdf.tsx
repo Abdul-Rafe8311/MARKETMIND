@@ -2,6 +2,7 @@ import path from "node:path";
 import { Document, Font, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
 import { pdfText } from "@/lib/pdf-text";
+import { amazonFallbackNote, countryLabel } from "@/lib/countries";
 import type { FullReport, Margin, Strategy, Theme } from "@/lib/schemas/report";
 import { formatCount, formatPrice } from "@/lib/utils";
 
@@ -41,15 +42,19 @@ const styles = StyleSheet.create({
   footer: { position: "absolute", bottom: 18, left: 40, fontSize: 8, color: MUTED },
 });
 
-type ReportPdfProps = { title: string; report: FullReport };
+/** `report` has its prices already in the currency to print. `currencyNote` is the line to put under them. */
+type ReportPdfProps = { title: string; report: FullReport; currencyNote: string | null };
 
-export function ReportPdf({ title, report: { verdict, score, result, insights, margin } }: ReportPdfProps) {
-  const { market, competitors, reason, notes } = result;
+export function ReportPdf({ title, report: { verdict, score, result, insights, margin }, currencyNote }: ReportPdfProps) {
+  const { market, competitors, reason, notes, country, currency } = result;
+  const money = (value: number) => formatPrice(value, currency);
+  const fallbackNote = amazonFallbackNote(country);
   return (
     <Document title={`${pdfText(title)} - MarketMind`}>
       <Page size="A4" style={styles.page}>
         <Text style={styles.brand}>MarketMind</Text>
         <Text style={styles.title}>{pdfText(title)}: should you sell it?</Text>
+        <Text style={styles.muted}>Researched for: {countryLabel(country)}</Text>
         <View style={styles.verdict}>
           <Text style={styles.verdictText}>
             {verdict}, {score} out of 100
@@ -59,14 +64,15 @@ export function ReportPdf({ title, report: { verdict, score, result, insights, m
 
         <PdfSection title="The market">
           <Text>
-            {formatCount(market.competitorCount)} competing listings, from {formatPrice(market.minPrice)} to {formatPrice(market.maxPrice)}. Median{" "}
-            {formatPrice(market.medianPrice)}.
+            {formatCount(market.competitorCount)} competing listings, from {money(market.minPrice)} to {money(market.maxPrice)}. Median{" "}
+            {money(market.medianPrice)}.
           </Text>
           <Text>{formatCount(market.reviewVolume)} customer reviews, a sign of demand. Stores don&apos;t publish sales.</Text>
+          {currencyNote && <Text style={styles.muted}>{currencyNote}</Text>}
         </PdfSection>
 
         <PdfSection title="How to win">
-          <StrategyText strategy={insights.strategy} margin={margin} />
+          <StrategyText strategy={insights.strategy} margin={margin} money={money} />
         </PdfSection>
 
         <View style={[styles.section, styles.columns]}>
@@ -80,11 +86,12 @@ export function ReportPdf({ title, report: { verdict, score, result, insights, m
               <Link src={item.link} style={styles.name}>
                 {pdfText(item.name).slice(0, 90)}, {pdfText(item.store)}
               </Link>
-              <Text style={styles.number}>{formatPrice(item.price)}</Text>
+              <Text style={styles.number}>{money(item.price)}</Text>
               <Text style={styles.number}>{item.reviewCount === null ? "" : `${formatCount(item.reviewCount)} reviews`}</Text>
             </View>
           ))}
         </PdfSection>
+        {fallbackNote && <Text style={styles.muted}>{fallbackNote}</Text>}
         {notes.map((note) => (
           <Text key={note} style={styles.muted}>
             {pdfText(note)}
@@ -107,19 +114,19 @@ function PdfSection({ title, children }: { title: string; children: ReactNode })
   );
 }
 
-function StrategyText({ strategy, margin }: { strategy: Strategy; margin: Margin | null }) {
+function StrategyText({ strategy, margin, money }: { strategy: Strategy; margin: Margin | null; money: (value: number) => string }) {
   return (
     <>
       <Text style={styles.item}>
-        <Text style={styles.bold}>Sell it for {formatPrice(strategy.suggestedPrice)}. </Text>
+        <Text style={styles.bold}>Sell it for {money(strategy.suggestedPrice)}. </Text>
         {pdfText(strategy.priceRationale)}
       </Text>
       {margin && (
         <Text style={styles.item}>
           <Text style={styles.bold}>
-            About {formatPrice(margin.profit)} profit per sale ({margin.percent}%).{" "}
+            About {money(margin.profit)} profit per sale ({margin.percent}%).{" "}
           </Text>
-          Based on a typical AliExpress cost of {formatPrice(margin.supplierCost)}, before shipping, ads and fees.
+          Based on a typical AliExpress cost of {money(margin.supplierCost)}, before shipping, ads and fees.
         </Text>
       )}
       <Text style={styles.item}>{pdfText(strategy.angle)}</Text>

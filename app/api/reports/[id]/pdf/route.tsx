@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { ReportPdf } from "@/components/pdf/report-pdf";
 import { requirePlan } from "@/lib/api";
 import { loadFullReport } from "@/lib/full-report";
+import { getRates } from "@/lib/rates";
+import { inDisplayCurrency } from "@/lib/report-money";
 import { productTitle } from "@/lib/report-title";
 import type { FullReport } from "@/lib/schemas/report";
 
@@ -20,7 +22,8 @@ export async function GET(_request: Request, { params }: PdfRouteProps) {
   if (!report) return NextResponse.json({ error: "That report doesn't exist." }, { status: 404 });
 
   const { product } = report.result;
-  const pdf = await draw(product, report);
+  const { report: shown, note } = inDisplayCurrency(report, await getRates());
+  const pdf = await draw(product, shown, note);
   // Always an answer the button can show. A thrown error would come back as an empty page.
   if (!pdf) return NextResponse.json({ error: "The PDF couldn't be made. Try again in a moment." }, { status: 500 });
   const name =
@@ -38,9 +41,9 @@ export async function GET(_request: Request, { params }: PdfRouteProps) {
   });
 }
 
-async function draw(product: string, report: FullReport): Promise<Buffer | null> {
+async function draw(product: string, report: FullReport, currencyNote: string | null): Promise<Buffer | null> {
   try {
-    return await renderToBuffer(<ReportPdf title={productTitle(product)} report={report} />);
+    return await renderToBuffer(<ReportPdf title={productTitle(product)} report={report} currencyNote={currencyNote} />);
   } catch (error) {
     console.error("Drawing the PDF failed:", error);
     return null;

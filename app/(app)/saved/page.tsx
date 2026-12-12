@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { includesPlan } from "@/lib/plans";
 import { requireProfile } from "@/lib/profile";
+import { getRates } from "@/lib/rates";
+import { reportMoney } from "@/lib/report-money";
 import { loadSaved } from "@/lib/saved";
 
 export const metadata: Metadata = { title: "Saved products" };
@@ -28,7 +30,7 @@ export default async function SavedPage() {
 }
 
 async function SavedList({ userId }: { userId: string }) {
-  const saved = await loadSaved(userId);
+  const [saved, rates] = await Promise.all([loadSaved(userId), getRates()]);
   if (saved.length === 0) {
     return (
       <Card className="max-w-xl">
@@ -40,5 +42,13 @@ async function SavedList({ userId }: { userId: string }) {
     );
   }
   const savedLinks = saved.map(({ competitor }) => competitor.link);
-  return <CompetitorList items={saved.map(({ competitor, reportId }) => ({ competitor, saving: { reportId, savedLinks, locked: false } }))} />;
+  return (
+    <CompetitorList
+      items={saved.map(({ competitor, reportId, ...market }) => ({
+        competitor,
+        saving: { reportId, savedLinks, locked: false },
+        price: reportMoney(market, rates).format(competitor.price),
+      }))}
+    />
+  );
 }

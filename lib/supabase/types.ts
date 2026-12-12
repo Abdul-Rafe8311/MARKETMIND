@@ -42,6 +42,8 @@ export type ReportRow = {
   score: number | null;
   result: Json | null;
   created_at: string;
+  /** Missing until migration 0014 is run, which means worldwide. */
+  country?: string | null;
 };
 
 export type StepRow = {

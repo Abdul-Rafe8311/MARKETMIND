@@ -1,4 +1,5 @@
 import { ask } from "@/lib/ai";
+import type { Country } from "@/lib/countries";
 import { NoCompetitorsError } from "./errors";
 import { searchGoogleShopping } from "@/lib/serper";
 import { productAnswerSchema, type SearchOutput } from "@/lib/schemas/agents";
@@ -10,7 +11,7 @@ export type SearchOptions = ScanOptions & { onProduct: (product: string) => void
 /** Works out what the product is, then searches for it everywhere we look. */
 export async function runSearch(query: string, options: SearchOptions): Promise<SearchOutput> {
   const link = parseLink(query);
-  if (!link) await requireListings(query);
+  if (!link) await requireListings(query, options.country);
   const product = await identifyProduct(query, link);
   options.onProduct(product);
   return { product, ...(await scanMarketplaces(product, link, options)) };
@@ -20,8 +21,8 @@ export async function runSearch(query: string, options: SearchOptions): Promise<
  * The cheapest search first: Google Shopping alone. If it finds nothing for what was typed, stop before
  * any Apify, Tavily or Groq call is paid for. Its answer is cached, so the full search below reuses it.
  */
-async function requireListings(query: string): Promise<void> {
-  const listings = await searchGoogleShopping(query).catch(() => null);
+async function requireListings(query: string, country: Country): Promise<void> {
+  const listings = await searchGoogleShopping(query, country).catch(() => null);
   // A failed lookup says nothing about the market, so only an empty answer stops the report.
   if (listings?.length === 0) throw new NoCompetitorsError(`No competitors found for "${query}"`);
 }

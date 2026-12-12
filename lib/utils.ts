@@ -1,16 +1,17 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { CurrencyCode } from "./countries";
+import { formatMoney } from "./currency";
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const integer = new Intl.NumberFormat("en-US");
 
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
-export const formatPrice = (value: number): string => usd.format(value);
+export const formatPrice = (value: number, currency: CurrencyCode = "USD"): string => formatMoney(value, currency);
 export const formatCount = (value: number): string => integer.format(value);
 
 export const formatCompact = (value: number): string => compact.format(value);

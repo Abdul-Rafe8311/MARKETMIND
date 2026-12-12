@@ -1,6 +1,7 @@
 import "server-only";
 import { sendReportEmail } from "@/lib/email/report-email";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { parseCountry, searchMarketOf, type Country, type CurrencyCode } from "@/lib/countries";
 import { formatPrice } from "@/lib/utils";
 import { searchGoogleShoppingNow } from "@/lib/serper";
 import { dedupe, keepRelevant, measureMarket } from "./competitors";
@@ -12,17 +13,24 @@ const MAX_CHECKS_PER_RUN = 40;
 export const ALERT_CHANGE = 0.05;
 
 /** The sentence a price alert opens with, or null when the move is too small to matter. */
-export function describeAlert(previous: number | null, current: number): string | null {
+export function describeAlert(previous: number | null, current: number, currency: CurrencyCode = "USD"): string | null {
   if (previous === null || previous <= 0 || Math.abs(current - previous) / previous < ALERT_CHANGE) return null;
-  return `The typical price went ${current > previous ? "up" : "down"} from ${formatPrice(previous)} to ${formatPrice(current)}.`;
+  return `The typical price went ${current > previous ? "up" : "down"} from ${formatPrice(previous, currency)} to ${formatPrice(current, currency)}.`;
+}
+
+/** The market the report was researched in, so today's prices are in the same currency as its first ones. */
+async function marketOf(reportId: string): Promise<Country> {
+  const { data } = await createAdminSupabase().from("reports").select("country:result->country").eq("id", reportId).maybeSingle();
+  return searchMarketOf(parseCountry(data?.country));
 }
 
 /** Records what competitors charge for a product today, and returns the sentence for an alert if the price moved enough. */
 export async function recordPrices(reportId: string, product: string): Promise<string | null> {
-  const listings = await keepRelevant("rivals", product, dedupe(await searchGoogleShoppingNow(product)));
+  const market = await marketOf(reportId);
+  const listings = await keepRelevant("rivals", product, dedupe(await searchGoogleShoppingNow(product, market)));
   if (listings.length === 0) throw new Error(`No prices found for "${product}"`);
 
-  const market = measureMarket(listings);
+  const prices = measureMarket(listings);
   const { data: last } = await createAdminSupabase()
     .from("price_snapshots")
     .select("median_price")
@@ -32,13 +40,13 @@ export async function recordPrices(reportId: string, product: string): Promise<s
     .maybeSingle();
   const { error } = await createAdminSupabase().from("price_snapshots").insert({
     report_id: reportId,
-    min_price: market.minPrice,
-    median_price: market.medianPrice,
-    max_price: market.maxPrice,
-    listing_count: market.competitorCount,
+    min_price: prices.minPrice,
+    median_price: prices.medianPrice,
+    max_price: prices.maxPrice,
+    listing_count: prices.competitorCount,
   });
   if (error) throw new Error(error.message);
-  return describeAlert(last?.median_price ?? null, market.medianPrice);
+  return describeAlert(last?.median_price ?? null, prices.medianPrice, market.currency);
 }
 
 /** Emails the report's owner about a price move. A failure is logged and never stops the checks. */

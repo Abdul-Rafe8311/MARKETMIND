@@ -13,6 +13,7 @@ const report = (id: string, title: string, verdict: Verdict, score: number, day:
   detail: "",
   image: null,
   suggestedPrice: null,
+  country: "WW",
 });
 
 const REPORTS = [report("ice", "Ice roller", "GO", 75, 1), report("seat", "Dog car seat", "RISKY", 65, 3), report("bed", "Dog bed", "NO-GO", 20, 2)];

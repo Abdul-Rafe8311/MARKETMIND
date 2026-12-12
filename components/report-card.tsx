@@ -4,15 +4,17 @@ import { ScoreRing } from "@/components/report/score-ring";
 import { Thumbnail } from "@/components/report/thumbnail";
 import { VERDICT_TEXT, VerdictBadge } from "@/components/report/verdict-badge";
 import { CARD_LINK } from "@/components/ui/card";
+import { countryOf } from "@/lib/countries";
 import type { ReportSummary } from "@/lib/report-summary";
 import type { Verdict } from "@/lib/supabase/types";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 const CARD =
   cn(CARD_LINK, "group flex h-full min-h-36 flex-col justify-between gap-4");
 
 export function ReportCard({ report }: { report: ReportSummary }) {
-  const { id, title, date, detail, image, verdict, score, suggestedPrice } = report;
+  const { id, title, date, detail, image, verdict, score, suggestedPrice, country } = report;
+  const researched = countryOf(country);
   return (
     <Link href={`/report/${id}`} className={CARD}>
       <span className="flex items-start gap-4">
@@ -28,8 +30,11 @@ export function ReportCard({ report }: { report: ReportSummary }) {
       </span>
       <span className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <span className="text-sm">
-          {suggestedPrice !== null && <span className="block font-semibold">Sell it for {formatPrice(suggestedPrice)}</span>}
+          {suggestedPrice !== null && <span className="block font-semibold">Sell it for {suggestedPrice}</span>}
           <span className="text-muted">{detail}</span>
+          <span className="mt-1 block text-muted">
+            <span aria-hidden>{researched.flag} </span>Researched for: {researched.name}
+          </span>
         </span>
         <span className="inline-flex min-h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-on-brand">
           View report

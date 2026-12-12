@@ -1,3 +1,4 @@
+import { countryOf } from "@/lib/countries";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Scan } from "@/lib/schemas/report";
 
@@ -15,13 +16,14 @@ describe("a whole report in mock mode", () => {
     const updates: Scan[][] = [];
     const search = await runSearch("posture corrector", {
       withSuppliers: true,
+      country: countryOf("WW"),
       onProduct: () => {},
       onScan: (scans) => updates.push(scans),
       onCost: () => {},
     });
     const rivals = await runCompetitors(search);
     const voice = await runReviews(search.product);
-    const decision = await runStrategist({ search, rivals, voice });
+    const decision = await runStrategist({ search, rivals, voice, currency: "USD" });
 
     expect(updates[0].every((scan) => scan.status === "scanning")).toBe(true);
     expect(updates.at(-1)?.some((scan) => scan.status === "scanning")).toBe(false);

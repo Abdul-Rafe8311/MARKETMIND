@@ -4,7 +4,7 @@ import path from "node:path";
 import type { z } from "zod";
 
 // Never on the live site, where made-up results would look real.
-const isMockMode = process.env.MOCK_MODE === "true" && process.env.VERCEL_ENV !== "production";
+export const isMockMode = process.env.MOCK_MODE === "true" && process.env.VERCEL_ENV !== "production";
 const isRecording = process.env.RECORD_FIXTURES === "true";
 
 const FOLDER = path.join(process.cwd(), "fixtures");

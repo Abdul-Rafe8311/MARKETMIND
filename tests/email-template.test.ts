@@ -15,6 +15,8 @@ const base: ReportEmail = {
     { name: "Rival Three", store: "eBay", price: 25, link: "https://example.com/three" },
   ],
   complaints: ["Handle breaks", "Too small"],
+  currency: "USD",
+  currencyNote: null,
   reportUrl: "https://app.test/report/abc",
   pricingUrl: "https://app.test/pricing",
   alert: null,

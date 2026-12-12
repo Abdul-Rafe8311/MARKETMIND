@@ -46,7 +46,7 @@ export function readWorkflow(steps: WorkflowStep[], report: ReportStatus): Workf
   const outputOf = (agent: AgentName) => steps.find((step) => step.agent === agent)?.output;
 
   const search = read(searchProgressSchema, outputOf("search"), { scans: [] });
-  const market = read(competitorsProgressSchema, outputOf("competitors"), { competitors: [] });
+  const market = read(competitorsProgressSchema, outputOf("competitors"), { competitors: [], currency: "USD" });
   const reviews = read(reviewsProgressSchema, outputOf("reviews"), {});
   const strategyWritten = statusOf("strategist") === "done";
   const checks: Check[] = [

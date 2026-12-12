@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CompetitorSection } from "@/components/report/competitor-section";
 import { InsightsSections } from "@/components/report/insights-sections";
 import { MarketSection } from "@/components/report/market-section";
+import { CurrencyProvider } from "@/components/report/currency-context";
 import { ReportHero } from "@/components/report/report-hero";
 import { SectionNav } from "@/components/report/section-nav";
 import { SourcesSection } from "@/components/report/sources-section";
@@ -36,10 +37,12 @@ export default async function SamplePage({ params }: SamplePageProps) {
 
   return (
     <main>
+      <CurrencyProvider original={result.currency} initial={result.currency} rates={null} reportId={sample.slug}>
       <ReportHero
         title={sample.name}
         date={SAMPLES_DATE}
         market={market}
+        country={result.country}
         verdict={verdict}
         score={score}
         reason={result.reason}
@@ -50,6 +53,7 @@ export default async function SamplePage({ params }: SamplePageProps) {
       <CompetitorSection competitors={competitors} suggestedPrice={suggestedPrice} />
       <InsightsSections insights={insights} margin={margin} />
       <SourcesSection scans={result.scans} insights={insights} notes={result.notes} />
+      </CurrencyProvider>
       <Section tone="brand">
         <SectionHeader title="Now try yours" intro={`You get ${PLANS.free.reports} free reports a month.`} />
         <Button asChild size="lg">

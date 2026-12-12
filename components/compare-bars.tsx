@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Bar, BarChart, LabelList, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
 import { Tabs } from "@/components/ui/tabs";
-import { formatCompact, formatPrice } from "@/lib/utils";
+import { formatCompact } from "@/lib/utils";
+import { usePriceFormat } from "./report/currency-context";
 
 export type Metric = {
   key: string;
@@ -20,6 +21,7 @@ const NAME_LENGTH = 22;
 
 /** Items side by side on one measure, with buttons to change which. Items that don't have it are left out. */
 export function CompareBars({ metrics, items }: { metrics: Metric[]; items: BarItem[] }) {
+  const formatPrice = usePriceFormat();
   const usable = metrics.filter(({ key }) => items.some(({ values }) => values[key] != null));
   const [selected, setSelected] = useState(usable.at(0)?.key);
   const metric = usable.find(({ key }) => key === selected);

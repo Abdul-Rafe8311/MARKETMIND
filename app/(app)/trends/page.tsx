@@ -34,7 +34,7 @@ export default async function TrendsPage() {
     <PageShell>
       <h1 className="type-h1">Market trends</h1>
       <p className="mt-3 mb-6 max-w-[60ch] text-muted">
-        Your latest report on each product, side by side. Figures are from the day you ran each report.
+        Your latest report on each product, side by side. Figures are from the day you ran each report. Prices are in US dollars, converted at approximate rates.
       </p>
       <CompareBars
         metrics={METRICS}

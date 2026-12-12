@@ -2,9 +2,10 @@ import { ArrowRight, Lock } from "lucide-react";
 import Link from "next/link";
 import { Thumbnail } from "@/components/report/thumbnail";
 import { includesPlan } from "@/lib/plans";
+import { getRates } from "@/lib/rates";
+import { reportMoney } from "@/lib/report-money";
 import { loadSavedSafely } from "@/lib/saved";
 import type { ProfileRow } from "@/lib/supabase/types";
-import { formatPrice } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 
 const SHOWN = 3;
@@ -12,18 +13,18 @@ const SHOWN = 3;
 /** The latest saved products, on the dashboard. */
 export async function SavedPanel({ profile: { id, plan } }: { profile: ProfileRow }) {
   const isPaid = includesPlan(plan, "pro");
-  const saved = isPaid ? await loadSavedSafely(id) : [];
+  const [saved, rates] = await Promise.all([isPaid ? loadSavedSafely(id) : [], getRates()]);
   return (
     <Card title="Saved products">
       {saved.length > 0 ? (
         <ul className="mt-4 space-y-3">
-          {saved.slice(0, SHOWN).map(({ competitor }) => (
+          {saved.slice(0, SHOWN).map(({ competitor, country, currency }) => (
             <li key={competitor.link} className="flex items-center gap-3">
               <Thumbnail src={competitor.image} />
               <span className="min-w-0 text-sm">
                 <span className="line-clamp-2 font-semibold break-words">{competitor.name}</span>
                 <span className="text-muted">
-                  {formatPrice(competitor.price)}, {competitor.store}
+                  {reportMoney({ country, currency }, rates).format(competitor.price)}, {competitor.store}
                 </span>
               </span>
             </li>

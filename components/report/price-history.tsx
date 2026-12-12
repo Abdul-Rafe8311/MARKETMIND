@@ -1,11 +1,12 @@
 "use client";
 
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatPrice } from "@/lib/utils";
+import { useCurrency } from "./currency-context";
 
 type PricePoint = { day: string; median: number };
 
 export function PriceHistory({ points }: { points: PricePoint[] }) {
+  const { format, formatWhole } = useCurrency().money;
   const tick = { fill: "var(--muted)", fontSize: 14 };
   return (
     <div className="mt-5 h-56">
@@ -14,13 +15,13 @@ export function PriceHistory({ points }: { points: PricePoint[] }) {
           <XAxis dataKey="day" axisLine={false} tickLine={false} tick={tick} minTickGap={32} />
           <YAxis
             domain={["auto", "auto"]}
-            tickFormatter={formatPrice}
+            tickFormatter={formatWhole}
             axisLine={false}
             tickLine={false}
             tick={tick}
             width={64}
           />
-          <Tooltip formatter={(value) => [formatPrice(Number(value)), "Median price"]} />
+          <Tooltip formatter={(value) => [format(Number(value)), "Median price"]} />
           <Line dataKey="median" stroke="var(--ink)" strokeWidth={2} dot={{ r: 4 }} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
