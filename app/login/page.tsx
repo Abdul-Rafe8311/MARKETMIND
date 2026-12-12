@@ -6,7 +6,6 @@ import { productFromPath, safeNextPath } from "@/lib/paths";
 import { isGoogleEnabled } from "@/lib/supabase/google";
 import { getUser } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
-import { PLANS } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -19,8 +18,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const product = productFromPath(nextPath);
 
   return (
-    <LoginLayout subtitle={product ? `Sign in to research ${product}.` : `Sign in or sign up. ${PLANS.free.reports} free reports a month.`}>
-      {error && <LoginError>That sign-in didn&apos;t work. Send a new link, and open it in this browser.</LoginError>}
+    <LoginLayout subtitle={product ? `Log in to research ${product}.` : "Log in to your account."}>
+      {error && <LoginError>That sign-in didn&apos;t work. Open emailed links in the browser you asked from, or log in below.</LoginError>}
       <LoginForm nextPath={nextPath} withGoogle={await isGoogleEnabled()} />
     </LoginLayout>
   );

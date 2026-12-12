@@ -29,7 +29,7 @@ function Pricing() {
         actions={{
           free: (
             <Button asChild variant="outline" className="w-full">
-              <Link href="/dashboard">Start free</Link>
+              <Link href="/signup">Start free</Link>
             </Button>
           ),
           pro: (

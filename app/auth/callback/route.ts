@@ -17,8 +17,10 @@ export async function GET(request: NextRequest) {
   // Someone else may still be signed in here. Keeping them would open their account to whoever used this link.
   await clearSession("local");
 
-  const login = new URL("/login", request.url);
+  // A reset link that failed goes back to where a new one is asked for.
+  const isReset = next === "/reset-password";
+  const login = new URL(isReset ? "/forgot-password" : "/login", request.url);
   login.searchParams.set("error", "expired");
-  login.searchParams.set("next", next);
+  if (!isReset) login.searchParams.set("next", next);
   return NextResponse.redirect(login, NO_STORE);
 }

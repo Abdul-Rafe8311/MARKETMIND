@@ -6,6 +6,9 @@ const values = {
   NEXT_PUBLIC_STRIPE_PRICE_MAX: process.env.NEXT_PUBLIC_STRIPE_PRICE_MAX,
 };
 
+/** The live site's address. Empty when not set, and then links come back to the address the visitor is on. */
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "";
+
 /** Empty until it's set, so sign-in can fall back to Supabase's Google page. */
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 

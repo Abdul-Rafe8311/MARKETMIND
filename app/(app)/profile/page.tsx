@@ -19,7 +19,7 @@ export default async function ProfilePage() {
   const name = user ? displayName(user) : "";
   const facts = [
     ["Email", email ?? "Not set"],
-    ["Signs in with", user?.app_metadata.provider === "google" ? "Google" : "Email link"],
+    ["Signs in with", user?.app_metadata.provider === "google" ? "Google" : "Email"],
     ["Plan", PLANS[plan].name],
     ["Used this month", pluralise(reports_used, "report")],
     ["Joined", formatDate(created_at)],

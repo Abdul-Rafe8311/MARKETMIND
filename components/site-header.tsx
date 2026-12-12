@@ -52,7 +52,7 @@ function SignedOut() {
         <Link href="/login">Log in</Link>
       </Button>
       <Button asChild>
-        <Link href="/dashboard">Start free</Link>
+        <Link href="/signup">Start free</Link>
       </Button>
     </>
   );

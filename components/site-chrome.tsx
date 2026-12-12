@@ -3,9 +3,11 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-/** The navbar above and the footer below, on every page except the full-screen login. */
+const FULL_SCREEN = ["/login", "/signup", "/forgot-password", "/reset-password"];
+
+/** The navbar above and the footer below, on every page except the full-screen sign-in pages. */
 export function SiteChrome({ header, footer, children }: { header: ReactNode; footer: ReactNode; children: ReactNode }) {
-  const bare = usePathname() === "/login";
+  const bare = FULL_SCREEN.includes(usePathname());
   return (
     <>
       {!bare && header}

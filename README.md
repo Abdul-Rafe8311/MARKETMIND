@@ -13,7 +13,7 @@
 | | |
 | --- | --- |
 | ![Home page](docs/screenshots/home.png) | ![Login page](docs/screenshots/login.png) |
-| Home | Sign in with Google or an email link |
+| Home | Sign in with Google or email and password (or sign up by magic link) |
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Agents researching a product](docs/screenshots/researching.png) |
 | Dashboard | The four agents at work, live |
 | ![A report's verdict](docs/screenshots/report.png) | ![Plans and pricing](docs/screenshots/plans.png) |
@@ -86,7 +86,7 @@ A source that fails is skipped, so one bad source never fails the whole report. 
 ## Tech stack
 
 - Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS
-- Supabase: Postgres, Auth (Google and email link), Realtime, row-level security
+- Supabase: Postgres, Auth (Google, email and password, magic link), Realtime, row-level security
 - Groq through the Vercel AI SDK, with Zod schemas for every agent
 - Serper, Tavily and Apify for search, reviews and marketplace data
 - Stripe Checkout and webhooks (test mode)
@@ -100,7 +100,7 @@ A source that fails is skipped, so one bad source never fails the whole report. 
 2. `npm install`
 3. `cp .env.example .env` and fill it in. Each key has a comment saying where to get it.
 4. In the Supabase SQL editor, run every file in `supabase/migrations/` once, in order (`0001` to `0015`).
-5. In Supabase, add `http://localhost:3000/**` to the redirect URLs. Email sign-in works without more setup, and Google needs an OAuth client.
+5. In Supabase, add `http://localhost:3000/**` to the redirect URLs. Keep the Email provider and "Confirm email" turned on. Google needs an OAuth client. On the live site, add `https://<your-domain>/auth/callback**` to the redirect URLs too.
 6. `npm run dev` and open http://localhost:3000
 
 For payments, create Pro ($10) and Max ($30) prices in Stripe test mode and add a webhook to `/api/stripe/webhook` for `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`. Test card: `4242 4242 4242 4242`.

@@ -19,7 +19,7 @@ function FreeAction({ current }: { current: Plan | null }) {
   if (current) return <BillingButton variant="outline">Cancel in billing</BillingButton>;
   return (
     <Button asChild variant="outline" className="w-full">
-      <Link href="/login">Start free</Link>
+      <Link href="/signup">Start free</Link>
     </Button>
   );
 }

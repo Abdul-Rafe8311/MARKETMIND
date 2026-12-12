@@ -1,127 +1,51 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Field, errorProps } from "@/components/field";
-import { LoginDivider, LoginError } from "@/components/login/login-parts";
-import { PhoneField, type PhoneValue } from "@/components/phone-field";
+import { Busy, LoginDivider, LoginError, TextLink } from "@/components/login/login-parts";
+import { PasswordField } from "@/components/login/password-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { checkEmail, checkName, checkPhone, DEFAULT_COUNTRY } from "@/lib/phone";
-import { GOOGLE_CLIENT_ID } from "@/lib/public-env";
+import { authHref, emailError, focusFirstInvalid, TOO_MANY_TRIES, WRONG_LOGIN } from "@/lib/auth";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
-import { GoogleButton } from "./google-button";
+import { GoogleSignIn } from "./google-sign-in";
 
-type Details = { name: string; email: string; phone: PhoneValue };
-type Errors = { name: string | null; email: string | null; phone: string | null };
+type Errors = { email: string | null; password: string | null };
 
-const NO_ERRORS: Errors = { name: null, email: null, phone: null };
-
-/** The message for one field, or null when it's fine. */
-function check(field: keyof Errors, details: Details): string | null {
-  const result =
-    field === "name"
-      ? checkName(details.name)
-      : field === "email"
-        ? checkEmail(details.email)
-        : checkPhone(details.phone.country, details.phone.number);
-  return result.ok ? null : result.error;
-}
-
-type FormState = { step: "idle" | "opening-google" | "sending" | "sent"; error: string | null };
-
-function callbackUrl(nextPath: string): string {
-  const url = new URL("/auth/callback", window.location.origin);
-  url.searchParams.set("next", nextPath);
-  return url.toString();
+function loginMessage(error: { status?: number; code?: string }): string {
+  if (error.status === 429) return TOO_MANY_TRIES;
+  // Supabase says this only when the password was right, so it gives nothing away.
+  if (error.code === "email_not_confirmed") return "Confirm your email first. Open the link we sent when you signed up.";
+  if (error.status === 400) return WRONG_LOGIN;
+  return "Log in didn't work. Check your connection and try again.";
 }
 
 export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoogle: boolean }) {
-  const [details, setDetails] = useState<Details>({ name: "", email: "", phone: { country: DEFAULT_COUNTRY, number: "" } });
-  const [errors, setErrors] = useState<Errors>(NO_ERRORS);
-  const [state, setState] = useState<FormState>({ step: "idle", error: null });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<Errors>({ email: null, password: null });
+  const [failure, setFailure] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
-  /** Only used until the Google client ID is set. Google names Supabase on this route. */
-  async function signInThroughSupabase() {
-    setState({ step: "opening-google", error: null });
-    const { error } = await createBrowserSupabase().auth.signInWithOAuth({
-      provider: "google",
-      // Without the prompt, Google silently reuses the last account.
-      options: { redirectTo: callbackUrl(nextPath), queryParams: { prompt: "select_account" } },
-    });
-    if (error) setState({ step: "idle", error: "Google sign-in didn't open. Use your email instead." });
-  }
-
-  const update = (patch: Partial<Details>) => setDetails((current) => ({ ...current, ...patch }));
-  /** Shows a field's message once it has been left, and clears it as soon as it's fixed. */
-  const validate = (field: keyof Errors) => setErrors((current) => ({ ...current, [field]: check(field, details) }));
-  const clearError = (field: keyof Errors) => setErrors((current) => (current[field] ? { ...current, [field]: null } : current));
-
-  async function sendLink(event: FormEvent) {
+  async function logIn(event: FormEvent) {
     event.preventDefault();
-    const found: Errors = { name: check("name", details), email: check("email", details), phone: check("phone", details) };
+    const found: Errors = { email: emailError(email), password: password ? null : "Enter your password." };
     setErrors(found);
-    if (found.name || found.email || found.phone) {
-      document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-      return;
-    }
-    const name = checkName(details.name);
-    const phone = checkPhone(details.phone.country, details.phone.number);
-    if (!name.ok || !phone.ok) return;
+    if (found.email || found.password) return focusFirstInvalid();
 
-    setState({ step: "sending", error: null });
-    const { error } = await createBrowserSupabase().auth.signInWithOtp({
-      email: details.email.trim(),
-      // Saved on the profile when the account is created. People who already have one keep what they have.
-      options: { emailRedirectTo: callbackUrl(nextPath), data: { full_name: name.value, phone: phone.value } },
-    });
-    if (!error) return setState({ step: "sent", error: null });
-    setState({
-      step: "idle",
-      error:
-        error.status === 429 ? "Too many emails sent. Wait a minute and try again." : "The link couldn't be sent. Check the address and try again.",
-    });
-  }
-
-  if (state.step === "sent") {
-    return (
-      <div role="status" className="mt-8 rounded-3xl bg-shelf p-5 sm:p-6">
-        <p className="type-h3">Check your inbox</p>
-        <p className="mt-1 break-words">We sent a sign-in link to {details.email.trim()}. Open it in this browser.</p>
-        <Button variant="outline" className="mt-4" onClick={() => setState({ step: "idle", error: null })}>
-          Use a different email
-        </Button>
-      </div>
-    );
+    setSending(true);
+    setFailure(null);
+    const { error } = await createBrowserSupabase().auth.signInWithPassword({ email: email.trim(), password });
+    // A full page load, so nothing from an earlier visitor stays in memory.
+    if (!error) return window.location.assign(nextPath);
+    setSending(false);
+    setFailure(loginMessage(error));
   }
 
   return (
     <div className="mt-8 space-y-6">
-      {state.error && <LoginError>{state.error}</LoginError>}
-      {withGoogle && GOOGLE_CLIENT_ID && <GoogleButton clientId={GOOGLE_CLIENT_ID} nextPath={nextPath} />}
-      {withGoogle && !GOOGLE_CLIENT_ID && (
-        <Button size="lg" className="w-full" disabled={state.step !== "idle"} onClick={signInThroughSupabase}>
-          {state.step === "opening-google" ? <Busy>Opening Google</Busy> : "Continue with Google"}
-        </Button>
-      )}
-      {withGoogle && <LoginDivider />}
-      <form onSubmit={sendLink} noValidate className="space-y-4">
-        <p className="font-semibold">Get a sign-in link by email</p>
-        <Field id="name" label="Full name" error={errors.name}>
-          <Input
-            id="name"
-            name="name"
-            autoComplete="name"
-            placeholder="Your full name"
-            value={details.name}
-            onChange={(event) => {
-              update({ name: event.target.value });
-              clearError("name");
-            }}
-            onBlur={() => validate("name")}
-            {...errorProps("name", errors.name)}
-          />
-        </Field>
+      {failure && <LoginError>{failure}</LoginError>}
+      <form onSubmit={logIn} method="post" noValidate className="space-y-4">
         <Field id="email" label="Email" error={errors.email}>
           <Input
             id="email"
@@ -129,38 +53,42 @@ export function LoginForm({ nextPath, withGoogle }: { nextPath: string; withGoog
             type="email"
             autoComplete="email"
             placeholder="you@yourstore.com"
-            value={details.email}
+            value={email}
             onChange={(event) => {
-              update({ email: event.target.value });
-              clearError("email");
+              setEmail(event.target.value);
+              setErrors((current) => ({ ...current, email: null }));
             }}
-            onBlur={() => validate("email")}
             {...errorProps("email", errors.email)}
           />
         </Field>
-        <PhoneField
-          id="phone"
-          value={details.phone}
-          error={errors.phone}
-          onChange={(phone) => {
-            update({ phone });
-            clearError("phone");
-          }}
-          onBlur={() => validate("phone")}
-        />
-        <Button variant={withGoogle ? "outline" : "default"} className="w-full" disabled={state.step !== "idle"}>
-          {state.step === "sending" ? <Busy>Sending</Busy> : "Email me a link"}
+        <div>
+          <PasswordField
+            label="Password"
+            autoComplete="current-password"
+            value={password}
+            error={errors.password}
+            onChange={(value) => {
+              setPassword(value);
+              setErrors((current) => ({ ...current, password: null }));
+            }}
+          />
+          <p className="mt-2 text-right text-sm">
+            <TextLink href={authHref("/forgot-password", nextPath)}>Forgot password?</TextLink>
+          </p>
+        </div>
+        <Button size="lg" className="w-full" disabled={sending}>
+          {sending ? <Busy>Logging in</Busy> : "Log in"}
         </Button>
       </form>
+      {withGoogle && (
+        <>
+          <LoginDivider />
+          <GoogleSignIn nextPath={nextPath} />
+        </>
+      )}
+      <p className="text-center">
+        New here? <TextLink href={authHref("/signup", nextPath)}>Sign up</TextLink>
+      </p>
     </div>
-  );
-}
-
-function Busy({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <Loader2 aria-hidden className="size-5 animate-spin" />
-      {children}
-    </>
   );
 }
