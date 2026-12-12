@@ -86,7 +86,7 @@ A source that fails is skipped, so one bad source never fails the whole report. 
 1. `git clone https://github.com/Abdul-Rafe8311/MARKETMIND.git && cd MARKETMIND`
 2. `npm install`
 3. `cp .env.example .env` and fill it in. Each key has a comment saying where to get it.
-4. In the Supabase SQL editor, run every file in `supabase/migrations/` once, in order (`0001` to `0008`).
+4. In the Supabase SQL editor, run every file in `supabase/migrations/` once, in order (`0001` to `0013`).
 5. In Supabase, add `http://localhost:3000/**` to the redirect URLs. Email sign-in works without more setup, and Google needs an OAuth client.
 6. `npm run dev` and open http://localhost:3000
 
