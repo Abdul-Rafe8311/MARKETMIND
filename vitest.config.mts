@@ -1,3 +1,4 @@
+// Vitest setup for the tests in tests/.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
