@@ -61,10 +61,11 @@ export function ExplainerButton() {
                 playsInline
                 preload="metadata"
                 className="size-full"
-                onError={() => setMissing(true)}
+                // Only the video's own load error counts, never one passed up from the captions track.
+                onError={({ target, currentTarget }) => target === currentTarget && currentTarget.error && setMissing(true)}
               >
-                {/* Captions are optional: a missing file must not count as a missing video. */}
-                <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default onError={(event) => event.stopPropagation()} />
+                {/* Captions are optional: the file may not exist. */}
+                <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default />
               </video>
             )}
           </div>
