@@ -52,5 +52,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // Static files never need a session; the Stripe webhook authenticates by signature.
-  matcher: ["/((?!_next/static|_next/image|icon.svg|login-product.svg|api/stripe/webhook).*)"],
+  matcher: ["/((?!_next/static|_next/image|video/|.*\\.(?:mp4|jpg|vtt|webp|png|svg)$|api/stripe/webhook).*)"],
 };

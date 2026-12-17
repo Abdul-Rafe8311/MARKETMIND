@@ -62,7 +62,12 @@ export function ExplainerButton() {
                 preload="metadata"
                 className="size-full"
                 // Only the video's own load error counts, never one passed up from the captions track.
-                onError={({ target, currentTarget }) => target === currentTarget && currentTarget.error && setMissing(true)}
+                onError={({ target, currentTarget }) => {
+                  const { error, networkState } = currentTarget;
+                  if (target !== currentTarget || !error) return;
+                  console.error("Explainer video failed", { code: error.code, message: error.message, networkState });
+                  setMissing(true);
+                }}
               >
                 {/* Captions are optional: the file may not exist. */}
                 <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default />
